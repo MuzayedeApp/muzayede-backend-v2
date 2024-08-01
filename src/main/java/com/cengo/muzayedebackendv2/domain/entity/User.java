@@ -1,0 +1,64 @@
+package com.cengo.muzayedebackendv2.domain.entity;
+
+import com.cengo.muzayedebackendv2.domain.entity.base.BaseEntity;
+import com.cengo.muzayedebackendv2.service.validation.UniqueEmail;
+import com.cengo.muzayedebackendv2.service.validation.UniquePhone;
+import com.cengo.muzayedebackendv2.service.validation.ValidTckn;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import jakarta.validation.constraints.*;
+import lombok.*;
+
+import java.time.LocalDate;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
+@Entity
+@Table(name = "users")
+@ValidTckn
+public class User extends BaseEntity {
+
+    @NotBlank
+    @Column(name = "name", nullable = false)
+    private String name;
+
+    @NotBlank
+    @Column(name = "surname", nullable = false)
+    private String surname;
+
+    @NotBlank
+    @Column(name = "password", nullable = false)
+    private String password;
+
+    @Email
+    @UniqueEmail
+    @NotBlank
+    @Column(name = "email", unique = true, nullable = false)
+    private String email;
+
+    @NotBlank
+    @UniquePhone
+    @Column(name = "phone", unique = true, nullable = false)
+    private String phone;
+
+    @NotBlank
+    @Column(name = "address", nullable = false)
+    private String address;
+
+    @Past
+    @NotNull
+    @JsonFormat(pattern = "dd-MM-yyyy")
+    @Column(name = "birth_date")
+    private LocalDate birthDate;
+
+    @Column(name = "approved")
+    private Boolean approved;
+
+    @Transient
+    private Long idNumber;
+}

@@ -1,0 +1,23 @@
+package com.cengo.muzayedebackendv2.exception.message;
+
+import lombok.Getter;
+
+@Getter
+public enum ErrorMessage implements BaseErrorMessage{
+    ITEM_NOT_FOUND("Verilen Id ile eşleşen kayıt bulunamadı.", "Id kontrol ediniz!"),
+    MAIL_NOT_SEND("Mail servisi yanıt vermeyi durdurdu.", "Mail gönderilemedi!");
+
+    private final String message;
+    private final String title;
+
+
+    ErrorMessage(String message, String title) {
+        this.message = message;
+        this.title = title;
+    }
+
+    @Override
+    public String toString() {
+        return title + " | " + message;
+    }
+}
