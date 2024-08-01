@@ -11,6 +11,6 @@ import java.util.Map;
 public class ValidationConfig {
     @Bean
     public HibernatePropertiesCustomizer hibernatePropertiesCustomizer(LocalValidatorFactoryBean validator) {
-        return (Map<String, Object> hibernateProperties) -> hibernateProperties.put("javax.persistence.validation.factory", validator);
+        return (Map<String, Object> hibernateProperties) -> hibernateProperties.put("jakarta.persistence.validation.factory", validator);
     }
 }

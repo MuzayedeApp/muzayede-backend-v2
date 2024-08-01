@@ -41,8 +41,8 @@ public class User extends BaseEntity {
     @Column(name = "email", unique = true, nullable = false)
     private String email;
 
-    @NotBlank
     @UniquePhone
+    @NotBlank
     @Column(name = "phone", unique = true, nullable = false)
     private String phone;
 
