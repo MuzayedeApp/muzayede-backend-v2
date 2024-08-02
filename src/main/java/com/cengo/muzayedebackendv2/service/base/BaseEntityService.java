@@ -2,6 +2,7 @@ package com.cengo.muzayedebackendv2.service.base;
 
 import com.cengo.muzayedebackendv2.domain.entity.base.BaseEntity;
 import com.cengo.muzayedebackendv2.exception.ItemNotFoundException;
+import lombok.Getter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -10,6 +11,7 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
+@Getter
 public abstract class BaseEntityService<E extends BaseEntity, R extends JpaRepository<E, UUID>> {
     private final R repository;
 

@@ -1,8 +1,11 @@
 package com.cengo.muzayedebackendv2.service;
 
+import com.cengo.muzayedebackendv2.domain.dto.UserDTO;
 import com.cengo.muzayedebackendv2.domain.entity.User;
 import com.cengo.muzayedebackendv2.domain.request.UserSaveRequest;
 import com.cengo.muzayedebackendv2.domain.response.UserResponse;
+import com.cengo.muzayedebackendv2.exception.BadRequestException;
+import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
 import com.cengo.muzayedebackendv2.mapper.UserMapper;
 import com.cengo.muzayedebackendv2.repository.UserRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
@@ -15,13 +18,13 @@ import java.util.UUID;
 @Service
 public class UserService extends BaseEntityService<User, UserRepository> {
     private final VerificationService verificationService;
+    private final UserMapper userMapper;
 
-    private static final UserMapper userMapper = UserMapper.INSTANCE;
 
-
-    protected UserService(UserRepository repository, VerificationService verificationService) {
+    protected UserService(UserRepository repository, VerificationService verificationService, UserMapper userMapper) {
         super(repository);
         this.verificationService = verificationService;
+        this.userMapper = userMapper;
     }
 
     public UserResponse saveUser(UserSaveRequest userSaveRequest) {
@@ -31,6 +34,12 @@ public class UserService extends BaseEntityService<User, UserRepository> {
         verificationService.sendVerificationRequest(savedUser);
         return userMapper.convertToUserResponse(savedUser);
     }
+
+    public UserDTO getUserByEmail(String email) throws BadRequestException {
+        User user = getRepository().findByEmailIgnoreCase(email).orElseThrow(() -> new BadRequestException(ErrorMessage.LOGIN_ERROR_INVALID_MAIL));
+        return userMapper.convertToUserDTO(user);
+    }
+
 
     public void resendVerification(UUID userId) {
         User user = getById(userId);

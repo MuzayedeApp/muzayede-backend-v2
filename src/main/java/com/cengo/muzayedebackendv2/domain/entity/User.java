@@ -1,14 +1,13 @@
 package com.cengo.muzayedebackendv2.domain.entity;
 
 import com.cengo.muzayedebackendv2.domain.entity.base.BaseEntity;
+import com.cengo.muzayedebackendv2.domain.entity.enums.UserRole;
 import com.cengo.muzayedebackendv2.domain.validation.UniqueEmail;
 import com.cengo.muzayedebackendv2.domain.validation.UniquePhone;
 import com.cengo.muzayedebackendv2.domain.validation.ValidTckn;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
@@ -32,6 +31,7 @@ public class User extends BaseEntity {
     private String surname;
 
     @NotBlank
+    @JsonIgnore
     @Column(name = "password", nullable = false)
     private String password;
 
@@ -58,6 +58,10 @@ public class User extends BaseEntity {
 
     @Column(name = "approved")
     private Boolean approved;
+
+    @Column(name = "role")
+    @Enumerated(EnumType.STRING)
+    private UserRole role;
 
     @Transient
     private Long idNumber;
