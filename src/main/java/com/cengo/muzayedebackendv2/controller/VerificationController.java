@@ -21,8 +21,7 @@ public class VerificationController {
 
     @GetMapping("/{token}")
     public ResponseEntity<VerificationResponse> verify(@PathVariable UUID token) {
-        VerificationResponse response = verificationService.verifyToken(token);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(verificationService.verifyToken(token));
     }
 
     @PostMapping("/resend/{userId}")

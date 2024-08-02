@@ -1,4 +1,4 @@
-package com.cengo.muzayedebackendv2.service.validation;
+package com.cengo.muzayedebackendv2.domain.validation;
 
 import com.cengo.muzayedebackendv2.repository.UserRepository;
 import jakarta.persistence.EntityManager;

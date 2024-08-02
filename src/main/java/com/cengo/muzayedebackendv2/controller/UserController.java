@@ -20,8 +20,7 @@ public class UserController {
 
     @PostMapping
     public ResponseEntity<UserResponse> save(@RequestBody @Valid UserSaveRequest userSaveRequest) {
-        UserResponse user = userService.saveUser(userSaveRequest);
-        return ResponseEntity.ok(user);
+        return ResponseEntity.ok(userService.saveUser(userSaveRequest));
     }
 
 

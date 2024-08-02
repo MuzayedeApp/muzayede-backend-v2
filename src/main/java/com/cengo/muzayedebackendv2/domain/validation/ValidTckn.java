@@ -1,4 +1,4 @@
-package com.cengo.muzayedebackendv2.service.validation;
+package com.cengo.muzayedebackendv2.domain.validation;
 
 import com.cengo.muzayedebackendv2.client.tckn.TcknClient;
 import com.cengo.muzayedebackendv2.client.tckn.TcknVerifyRequest;
@@ -36,7 +36,6 @@ public @interface ValidTckn {
             if (user.getIdNumber() == null){
                 return true;
             }
-
             TcknVerifyRequest tcknVerifyRequest = new TcknVerifyRequest(user.getIdNumber(), user.getName(), user.getSurname(), user.getBirthDate().getYear());
             TcknVerifyResponse response = tcknClient.verify(tcknVerifyRequest);
 
