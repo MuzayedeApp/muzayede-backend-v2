@@ -12,5 +12,5 @@ import java.util.UUID;
 @Repository
 public interface VerificationRepository extends JpaRepository<VerificationToken, UUID> {
     Optional<VerificationToken> findByToken(UUID token);
-    List<VerificationToken> findAllByCreatedDateBefore(LocalDateTime currentDate);
+    List<VerificationToken> findAllByExpiryDateBefore(LocalDateTime currentDate);
 }

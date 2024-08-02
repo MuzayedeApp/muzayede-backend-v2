@@ -61,7 +61,7 @@ public class VerificationService {
     @Scheduled(fixedDelay = 600000)
     public void deleteExpiredTokens() {
         List<VerificationToken> expiredTokens = verificationRepository
-                .findAllByCreatedDateBefore(LocalDateTime.now().minusMinutes(60));
+                .findAllByExpiryDateBefore(LocalDateTime.now());
         verificationRepository.deleteAll(expiredTokens);
     }
 

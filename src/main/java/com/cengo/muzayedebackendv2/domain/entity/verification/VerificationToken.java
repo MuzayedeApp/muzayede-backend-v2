@@ -19,8 +19,8 @@ public class VerificationToken {
     private UUID userId;
     @Column(name = "token")
     private UUID token = UUID.randomUUID();
-    @Column(name = "created_date")
-    private LocalDateTime createdDate = LocalDateTime.now();
+    @Column(name = "expiry_date")
+    private LocalDateTime expiryDate = LocalDateTime.now().plusMinutes(60);
 
     public VerificationToken(UUID userId) {
         this.userId = userId;
