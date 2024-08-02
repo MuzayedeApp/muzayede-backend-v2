@@ -1,13 +1,14 @@
 package com.cengo.muzayedebackendv2.service;
 
-import com.cengo.muzayedebackendv2.domain.dto.UserDTO;
 import com.cengo.muzayedebackendv2.domain.entity.User;
 import com.cengo.muzayedebackendv2.domain.request.UserSaveRequest;
+import com.cengo.muzayedebackendv2.domain.response.UserLoginResponse;
 import com.cengo.muzayedebackendv2.domain.response.UserResponse;
 import com.cengo.muzayedebackendv2.exception.BadRequestException;
 import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
 import com.cengo.muzayedebackendv2.mapper.UserMapper;
 import com.cengo.muzayedebackendv2.repository.UserRepository;
+import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.service.verification.VerificationService;
 import org.springframework.stereotype.Service;
@@ -35,9 +36,13 @@ public class UserService extends BaseEntityService<User, UserRepository> {
         return userMapper.convertToUserResponse(savedUser);
     }
 
-    public UserDTO getUserByEmail(String email) throws BadRequestException {
+    public UserLoginResponse getLoggedInUser(UUID userId) {
+        return userMapper.convertToUserLogin(getById(userId));
+    }
+
+    public UserPrincipal getUserByEmail(String email) throws BadRequestException {
         User user = getRepository().findByEmailIgnoreCase(email).orElseThrow(() -> new BadRequestException(ErrorMessage.LOGIN_ERROR_INVALID_MAIL));
-        return userMapper.convertToUserDTO(user);
+        return userMapper.convertToUserPrincipal(user);
     }
 
 

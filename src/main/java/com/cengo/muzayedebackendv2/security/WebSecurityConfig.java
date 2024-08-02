@@ -1,5 +1,6 @@
 package com.cengo.muzayedebackendv2.security;
 
+import com.cengo.muzayedebackendv2.domain.entity.enums.UserRole;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -35,6 +36,8 @@ public class WebSecurityConfig {
                 .authorizeHttpRequests(registry -> registry
                         .requestMatchers("/api/v1/users/**").permitAll()
                         .requestMatchers("/api/v1/auth/**").permitAll()
+                        .requestMatchers("/api/v1/admin").hasRole(UserRole.ADMIN.getRole())
+                        .requestMatchers("/api/v1").hasRole(UserRole.USER.getRole())
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 

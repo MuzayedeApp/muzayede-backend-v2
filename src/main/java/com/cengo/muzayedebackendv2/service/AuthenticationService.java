@@ -12,10 +12,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class AuthenticationService {
     private final JwtService jwtService;
+    private final UserService userService;
     private final AuthenticationManager authenticationManager;
 
-    public AuthenticationService(JwtService jwtService, AuthenticationManager authenticationManager) {
+    public AuthenticationService(JwtService jwtService, UserService userService, AuthenticationManager authenticationManager) {
         this.jwtService = jwtService;
+        this.userService = userService;
         this.authenticationManager = authenticationManager;
     }
 
@@ -26,10 +28,12 @@ public class AuthenticationService {
         );
         SecurityContextHolder.getContext().setAuthentication(authentication);
         var principal = (UserPrincipal) authentication.getPrincipal();
+        var user = userService.getLoggedInUser(principal.getUserId());
 
         var token = jwtService.issue(principal);
         return LoginResponse.builder()
                 .token(token)
+                .user(user)
                 .build();
     }
 }

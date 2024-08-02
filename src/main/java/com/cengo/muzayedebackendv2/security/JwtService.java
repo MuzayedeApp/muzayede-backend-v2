@@ -22,13 +22,14 @@ public class JwtService {
     }
 
     public String issue(UserPrincipal user) {
+        var role = user.getAuthorities().stream()
+                .map(Object::toString)
+                .toList();
         return JWT.create()
                 .withSubject(user.getUserId().toString())
                 .withExpiresAt(Instant.now().plus(Duration.of(1, ChronoUnit.DAYS)))
                 .withClaim("email", user.getEmail())
-                .withClaim("password", user.getPassword())
-                .withClaim("approved", user.getApproved())
-                .withClaim("role", user.getAuthorities().toString())
+                .withClaim("role", role)
                 .sign(Algorithm.HMAC256(jwtProperties.secretKey()));
     }
 
@@ -39,18 +40,20 @@ public class JwtService {
     }
 
     public UserPrincipal convert(DecodedJWT jwt) {
+        var authorities = getAuthorities(jwt).stream()
+                .map(SimpleGrantedAuthority::new)
+                .toList();
+
         return UserPrincipal.builder()
                 .userId(UUID.fromString(jwt.getSubject()))
                 .email(jwt.getClaim("email").asString())
-                .password(jwt.getClaim("password").asString())
-                .approved(jwt.getClaim("approved").asBoolean())
-                .authorities(getAuthorities(jwt))
+                .authorities(authorities)
                 .build();
     }
 
-    private List<SimpleGrantedAuthority> getAuthorities(DecodedJWT jwt) {
-        var claim = jwt.getClaim("roles");
+    private List<String> getAuthorities(DecodedJWT jwt) {
+        var claim = jwt.getClaim("role");
         if (claim.isNull() || claim.isMissing()) return List.of();
-        return claim.asList(SimpleGrantedAuthority.class);
+        return claim.asList(String.class);
     }
 }

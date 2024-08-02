@@ -1,9 +1,9 @@
 package com.cengo.muzayedebackendv2.mapper;
 
-import com.cengo.muzayedebackendv2.domain.dto.UserDTO;
 import com.cengo.muzayedebackendv2.domain.entity.User;
 import com.cengo.muzayedebackendv2.domain.entity.enums.UserRole;
 import com.cengo.muzayedebackendv2.domain.request.UserSaveRequest;
+import com.cengo.muzayedebackendv2.domain.response.UserLoginResponse;
 import com.cengo.muzayedebackendv2.domain.response.UserResponse;
 import com.cengo.muzayedebackendv2.mapper.password.EncodedMapping;
 import com.cengo.muzayedebackendv2.mapper.password.PasswordEncoderMapper;
@@ -18,19 +18,20 @@ import java.util.List;
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = "spring", uses = {PasswordEncoderMapper.class})
 public interface UserMapper {
     @Mapping(target = "approved", constant = "false")
+    @Mapping(target = "role", constant = "USER")
     @Mapping(target = "password", qualifiedBy = EncodedMapping.class)
     User convertToUser(UserSaveRequest request);
 
     UserResponse convertToUserResponse(User user);
 
-    UserDTO convertToUserDTO(User user);
-
     @Mapping(target = "authorities", source = "role", qualifiedByName = "mapAuthorities")
     @Mapping(target = "userId", source = "id")
-    UserPrincipal convertToUserPrincipal(UserDTO user);
+    UserPrincipal convertToUserPrincipal(User user);
 
     @Named("mapAuthorities")
     default List<GrantedAuthority> mapAuthorities(UserRole role) {
-        return List.of(new SimpleGrantedAuthority(String.valueOf(role)));
+        return List.of(new SimpleGrantedAuthority(role.toString()));
     }
+
+    UserLoginResponse convertToUserLogin(User user);
 }
