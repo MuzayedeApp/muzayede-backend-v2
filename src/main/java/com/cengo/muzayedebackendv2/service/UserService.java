@@ -9,6 +9,8 @@ import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.service.verification.VerificationService;
 import org.springframework.stereotype.Service;
 
+import java.util.UUID;
+
 
 @Service
 public class UserService extends BaseEntityService<User, UserRepository> {
@@ -28,6 +30,11 @@ public class UserService extends BaseEntityService<User, UserRepository> {
         User savedUser = save(user);
         verificationService.sendVerificationRequest(savedUser);
         return userMapper.convertToUserResponse(savedUser);
+    }
+
+    public void resendVerification(UUID userId) {
+        User user = getById(userId);
+        verificationService.sendVerificationRequest(user);
     }
 
 }
