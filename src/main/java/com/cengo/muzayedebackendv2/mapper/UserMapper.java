@@ -26,6 +26,7 @@ public interface UserMapper {
 
     @Mapping(target = "authorities", source = "role", qualifiedByName = "mapAuthorities")
     @Mapping(target = "userId", source = "id")
+    @Mapping(target= "isAdmin", constant = "false")
     UserPrincipal convertToUserPrincipal(User user);
 
     @Named("mapAuthorities")

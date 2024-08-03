@@ -4,17 +4,11 @@ import lombok.Getter;
 
 @Getter
 public enum UserRole {
-    USER("USER"),
-    ADMIN("ADMIN");
-
-    private final String role;
-
-    UserRole(String role) {
-        this.role = role;
-    }
+    USER,
+    ADMIN;
 
     @Override
     public String toString() {
-        return "ROLE_" + this.role;
+        return "ROLE_" + this.name();
     }
 }

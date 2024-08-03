@@ -5,6 +5,7 @@ import lombok.Builder;
 @Builder
 public record LoginResponse (
         String token,
-        UserLoginResponse user
+        UserLoginResponse user,
+        Boolean admin
 ) {
 }

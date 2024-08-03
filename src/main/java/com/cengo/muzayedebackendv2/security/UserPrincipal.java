@@ -17,6 +17,7 @@ public class UserPrincipal implements UserDetails {
     @JsonIgnore
     private final String password;
     private final Boolean approved;
+    private final Boolean isAdmin;
     private final Collection<? extends GrantedAuthority> authorities;
 
     @Override

@@ -28,9 +28,15 @@ public class AuthenticationService {
         );
         SecurityContextHolder.getContext().setAuthentication(authentication);
         var principal = (UserPrincipal) authentication.getPrincipal();
-        var user = userService.getLoggedInUser(principal.getUserId());
-
         var token = jwtService.issue(principal);
+
+        if (Boolean.TRUE.equals(principal.getIsAdmin())) {
+            return LoginResponse.builder()
+                    .token(token)
+                    .admin(true)
+                    .build();
+        }
+        var user = userService.getLoggedInUser(principal.getUserId());
         return LoginResponse.builder()
                 .token(token)
                 .user(user)
