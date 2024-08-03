@@ -1,6 +1,7 @@
 package com.cengo.muzayedebackendv2.security;
 
 import com.cengo.muzayedebackendv2.domain.entity.enums.UserRole;
+import com.cengo.muzayedebackendv2.exception.advicer.UnauthorizedHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -19,11 +20,15 @@ public class WebSecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final UserDetailServiceImpl userDetailService;
     private final PasswordEncoder passwordEncoder;
+    private final UnauthorizedHandler unauthorizedHandler;
 
-    public WebSecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter, UserDetailServiceImpl userDetailService, PasswordEncoder passwordEncoder) {
+
+    public WebSecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter, UserDetailServiceImpl userDetailService,
+                             PasswordEncoder passwordEncoder, UnauthorizedHandler unauthorizedHandler) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.userDetailService = userDetailService;
         this.passwordEncoder = passwordEncoder;
+        this.unauthorizedHandler = unauthorizedHandler;
     }
 
     @Bean
@@ -33,6 +38,10 @@ public class WebSecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .formLogin(AbstractHttpConfigurer::disable)
                 .securityMatcher("/api/v1/**")
+                .exceptionHandling(handler -> handler
+                        .authenticationEntryPoint(unauthorizedHandler)
+                        .accessDeniedHandler(unauthorizedHandler)
+                )
                 .authorizeHttpRequests(registry -> registry
                         .requestMatchers("/api/v1/users/**").permitAll()
                         .requestMatchers("/api/v1/auth/**").permitAll()

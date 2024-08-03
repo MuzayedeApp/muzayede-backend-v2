@@ -6,8 +6,10 @@ import lombok.Getter;
 public enum ErrorMessage implements BaseErrorMessage{
     ITEM_NOT_FOUND("Verilen Id ile eşleşen kayıt bulunamadı.", "Id kontrol ediniz!"),
     MAIL_NOT_SEND("Mail servisi yanıt vermeyi durdurdu.", "Mail gönderilemedi!"),
-    LOGIN_ERROR_INVALID_MAIL("Bu mail adresiyle kayıtlı bir kullanıcı bulunamadı", "Giriş Başarısız"),
-    LOGIN_ERROR_INVALID_PASSWORD("Şifre doğru değil tekrar deneyiniz", "Giriş Başarısız");
+    FORBIDDEN_REQUEST("Erişim reddedildi.", "Yetkisiz Erişim"),
+    TOKEN_EXPIRED("Tokenın süresi doldu.", "Token Hatası"),
+    TOKEN_INVALID("Token geçerli değil.", "Token Hatası");
+
 
 
     private final String message;

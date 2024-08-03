@@ -1,18 +1,27 @@
 package com.cengo.muzayedebackendv2.exception.advicer;
 
+import com.auth0.jwt.exceptions.JWTVerificationException;
+import com.auth0.jwt.exceptions.TokenExpiredException;
 import com.cengo.muzayedebackendv2.exception.advicer.response.ErrorResponse;
 import com.cengo.muzayedebackendv2.exception.advicer.response.FieldErrorResponse;
 import com.cengo.muzayedebackendv2.exception.base.BaseException;
+import com.cengo.muzayedebackendv2.exception.message.BaseErrorMessage;
+import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
+import com.cengo.muzayedebackendv2.exception.message.LoginErrorMessage;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
 
 import java.time.Instant;
+import java.util.List;
 
 @ControllerAdvice
 public class GlobalExceptionController {
@@ -20,16 +29,7 @@ public class GlobalExceptionController {
     @ExceptionHandler({BaseException.class})
     public ResponseEntity<ErrorResponse> handleException(BaseException ex, WebRequest request) {
         var baseErrorMessage = ex.getBaseErrorMessage();
-
-        var errorResponse = ErrorResponse.builder()
-                .timestamp(Instant.now())
-                .title(baseErrorMessage.getTitle())
-                .message(baseErrorMessage.getMessage())
-                .description(request.getDescription(false))
-                .httpCode(ex.getHttpStatus().value())
-                .build();
-
-        return new ResponseEntity<>(errorResponse, new HttpHeaders(), ex.getHttpStatus());
+        return getErrorResponse(baseErrorMessage.getTitle(), baseErrorMessage.getMessage(), ex.getHttpStatus(), request);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -38,14 +38,7 @@ public class GlobalExceptionController {
                 .map(violation -> violation.getField() + ": " + violation.getDefaultMessage())
                 .toList();
 
-        var errorResponse = FieldErrorResponse.builder()
-                .timestamp(Instant.now())
-                .errors(errors)
-                .description(request.getDescription(false))
-                .httpCode(HttpStatus.BAD_REQUEST.value())
-                .build();
-
-        return new ResponseEntity<>(errorResponse, new HttpHeaders(), HttpStatus.BAD_REQUEST);
+        return getFieldErrorResponse(errors, request);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
@@ -59,6 +52,52 @@ public class GlobalExceptionController {
                 })
                 .toList();
 
+        return getFieldErrorResponse(errors, request);
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleAuthenticationException(WebRequest request) {
+        var baseErrorMessage = LoginErrorMessage.INVALID_PASSWORD;
+        return getErrorResponse(baseErrorMessage.getTitle(), baseErrorMessage.getMessage(), HttpStatus.BAD_REQUEST, request);
+    }
+
+    @ExceptionHandler({AccessDeniedException.class, DisabledException.class})
+    public ResponseEntity<ErrorResponse> handleForbiddenException(Exception ex, WebRequest request) {
+        BaseErrorMessage baseErrorMessage = switch (ex) {
+            case AccessDeniedException ignored -> ErrorMessage.FORBIDDEN_REQUEST;
+            case DisabledException ignored -> LoginErrorMessage.NOT_APPROVED;
+            default -> throw new IllegalStateException("Unexpected exception: " + ex);
+        };
+
+        return getErrorResponse(baseErrorMessage.getTitle(), baseErrorMessage.getMessage(), HttpStatus.FORBIDDEN, request);
+    }
+
+    @ExceptionHandler(TokenExpiredException.class)
+    public ResponseEntity<ErrorResponse> handleTokenExpiredException(WebRequest request) {
+        var baseErrorMessage = ErrorMessage.TOKEN_EXPIRED;
+        return getErrorResponse(baseErrorMessage.getTitle(), baseErrorMessage.getMessage(), HttpStatus.UNAUTHORIZED, request);
+    }
+
+    @ExceptionHandler(JWTVerificationException.class)
+    public ResponseEntity<ErrorResponse> handleJWTVerificationException(WebRequest request) {
+        var baseErrorMessage = ErrorMessage.TOKEN_INVALID;
+        return getErrorResponse(baseErrorMessage.getTitle(), baseErrorMessage.getMessage(), HttpStatus.FORBIDDEN, request);
+    }
+
+    private ResponseEntity<ErrorResponse> getErrorResponse(String title, String message,
+                                                               HttpStatus httpStatus, WebRequest request) {
+        var errorResponse = ErrorResponse.builder()
+                .timestamp(Instant.now())
+                .title(title)
+                .message(message)
+                .description(request.getDescription(false))
+                .httpCode(httpStatus.value())
+                .build();
+
+        return new ResponseEntity<>(errorResponse, new HttpHeaders(), httpStatus);
+    }
+
+    private ResponseEntity<FieldErrorResponse> getFieldErrorResponse(List<String> errors, WebRequest request) {
         var errorResponse = FieldErrorResponse.builder()
                 .timestamp(Instant.now())
                 .errors(errors)
@@ -68,6 +107,4 @@ public class GlobalExceptionController {
 
         return new ResponseEntity<>(errorResponse, new HttpHeaders(), HttpStatus.BAD_REQUEST);
     }
-
-
 }

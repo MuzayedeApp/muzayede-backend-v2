@@ -5,7 +5,7 @@ import com.cengo.muzayedebackendv2.domain.request.UserSaveRequest;
 import com.cengo.muzayedebackendv2.domain.response.UserLoginResponse;
 import com.cengo.muzayedebackendv2.domain.response.UserResponse;
 import com.cengo.muzayedebackendv2.exception.BadRequestException;
-import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
+import com.cengo.muzayedebackendv2.exception.message.LoginErrorMessage;
 import com.cengo.muzayedebackendv2.mapper.UserMapper;
 import com.cengo.muzayedebackendv2.repository.UserRepository;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
@@ -41,7 +41,7 @@ public class UserService extends BaseEntityService<User, UserRepository> {
     }
 
     public UserPrincipal getUserByEmail(String email) throws BadRequestException {
-        User user = getRepository().findByEmailIgnoreCase(email).orElseThrow(() -> new BadRequestException(ErrorMessage.LOGIN_ERROR_INVALID_MAIL));
+        User user = getRepository().findByEmailIgnoreCase(email).orElseThrow(() -> new BadRequestException(LoginErrorMessage.INVALID_MAIL));
         return userMapper.convertToUserPrincipal(user);
     }
 
