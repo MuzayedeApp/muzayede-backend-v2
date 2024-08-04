@@ -48,7 +48,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         if (request.getCookies() != null && Objects.equals(request.getRequestURI(), "/api/v1/auth/refresh")) {
-            var refreshToken = Arrays.stream(request.getCookies()).filter(cookie -> Objects.equals(cookie.getName(), "__rt")).findFirst().orElse(null);
+            var refreshToken = Arrays.stream(request.getCookies()).filter(cookie -> Objects.equals(cookie.getName(), "r_t_")).findFirst().orElse(null);
             if (refreshToken != null){
                 return Optional.of(refreshToken.getValue());
             }
