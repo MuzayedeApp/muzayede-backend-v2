@@ -5,12 +5,15 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
+import java.util.Arrays;
+import java.util.Objects;
 import java.util.Optional;
 
 @Component
@@ -26,10 +29,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(@Nonnull HttpServletRequest request, @Nonnull HttpServletResponse response, @Nonnull FilterChain filterChain) {
-        try{
+        try {
             getJwtFromRequest(request)
-                    .map(jwtService::decode)
-                    .map(jwtService::convert)
+                    .map(jwtService::verifyToken)
                     .map(UserPrincipalAuthToken::new)
                     .ifPresent(authentication -> SecurityContextHolder.getContext().setAuthentication(authentication));
 
@@ -40,10 +42,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private Optional<String> getJwtFromRequest(HttpServletRequest request) {
-        String token = request.getHeader("Authorization");
+        String token = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (StringUtils.hasText(token) && token.startsWith("Bearer ")) {
             return Optional.of(token.substring(7));
         }
+
+        if (request.getCookies() != null && Objects.equals(request.getRequestURI(), "/api/v1/auth/refresh")) {
+            var refreshToken = Arrays.stream(request.getCookies()).filter(cookie -> Objects.equals(cookie.getName(), "__rt")).findFirst().orElse(null);
+            if (refreshToken != null){
+                return Optional.of(refreshToken.getValue());
+            }
+        }
+
         return Optional.empty();
     }
 }

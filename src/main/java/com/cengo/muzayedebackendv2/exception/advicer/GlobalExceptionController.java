@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -61,10 +62,11 @@ public class GlobalExceptionController {
         return getErrorResponse(baseErrorMessage.getTitle(), baseErrorMessage.getMessage(), HttpStatus.BAD_REQUEST, request);
     }
 
-    @ExceptionHandler({AccessDeniedException.class, DisabledException.class})
+    @ExceptionHandler({AccessDeniedException.class, InsufficientAuthenticationException.class, DisabledException.class})
     public ResponseEntity<ErrorResponse> handleForbiddenException(Exception ex, WebRequest request) {
         BaseErrorMessage baseErrorMessage = switch (ex) {
             case AccessDeniedException ignored -> ErrorMessage.FORBIDDEN_REQUEST;
+            case InsufficientAuthenticationException ignored -> ErrorMessage.FORBIDDEN_REQUEST;
             case DisabledException ignored -> LoginErrorMessage.NOT_APPROVED;
             default -> throw new IllegalStateException("Unexpected exception: " + ex);
         };

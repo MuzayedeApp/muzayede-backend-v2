@@ -44,6 +44,7 @@ public class WebSecurityConfig {
                 )
                 .authorizeHttpRequests(registry -> registry
                         .requestMatchers("/api/v1/users/**").permitAll()
+                        .requestMatchers("/api/v1/auth/refresh").hasAuthority("REFRESH")
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers("/api/v1/admin").hasRole(UserRole.ADMIN.name())
                         .requestMatchers("/api/v1").hasRole(UserRole.USER.name())

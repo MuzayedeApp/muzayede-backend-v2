@@ -40,7 +40,7 @@ public class UserService extends BaseEntityService<User, UserRepository> {
         return userMapper.convertToUserLogin(getById(userId));
     }
 
-    public UserPrincipal getUserByEmail(String email) throws BadRequestException {
+    public UserPrincipal getUserByEmail(String email) {
         User user = getRepository().findByEmailIgnoreCase(email).orElseThrow(() -> new BadRequestException(LoginErrorMessage.INVALID_MAIL));
         return userMapper.convertToUserPrincipal(user);
     }

@@ -25,21 +25,28 @@ public class JwtService {
         var role = user.getAuthorities().stream()
                 .map(Object::toString)
                 .toList();
-        return JWT.create()
-                .withSubject(user.getUserId().toString())
-                .withExpiresAt(Instant.now().plus(Duration.of(1, ChronoUnit.DAYS)))
-                .withClaim("email", user.getEmail())
-                .withClaim("role", role)
-                .sign(Algorithm.HMAC256(jwtProperties.secretKey()));
+        var expires = Instant.now().plus(Duration.of(10, ChronoUnit.MINUTES));
+        return getJwtToken(user, expires, role);
     }
 
-    public DecodedJWT decode(String token) {
+    public String issueRefreshToken(UserPrincipal user) {
+        var role = List.of("REFRESH");
+        var expires = Instant.now().plus(Duration.of(1, ChronoUnit.DAYS));
+
+        return getJwtToken(user, expires, role);
+    }
+
+    public UserPrincipal verifyToken(String token) {
+        return convert(decode(token));
+    }
+
+    private DecodedJWT decode(String token) {
         return JWT.require(Algorithm.HMAC256(jwtProperties.secretKey()))
                 .build()
                 .verify(token);
     }
 
-    public UserPrincipal convert(DecodedJWT jwt) {
+    private UserPrincipal convert(DecodedJWT jwt) {
         var authorities = getAuthorities(jwt).stream()
                 .map(SimpleGrantedAuthority::new)
                 .toList();
@@ -49,6 +56,15 @@ public class JwtService {
                 .email(jwt.getClaim("email").asString())
                 .authorities(authorities)
                 .build();
+    }
+
+    private String getJwtToken(UserPrincipal user, Instant expires, List<String> role) {
+        return JWT.create()
+                .withSubject(user.getUserId().toString())
+                .withExpiresAt(expires)
+                .withClaim("email", user.getEmail())
+                .withClaim("role", role)
+                .sign(Algorithm.HMAC256(jwtProperties.secretKey()));
     }
 
     private List<String> getAuthorities(DecodedJWT jwt) {
