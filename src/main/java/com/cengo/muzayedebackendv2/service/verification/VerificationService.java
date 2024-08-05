@@ -31,7 +31,7 @@ public class VerificationService {
     public void sendVerificationRequest(User user) {
         VerificationToken verificationToken = new VerificationToken(user.getId());
         verificationRepository.save(verificationToken);
-        mailTemplateService.sendVerificationMail(user.getEmail(), verificationToken.getToken(), user.getId());
+        mailTemplateService.sendVerificationMail(user, verificationToken.getToken());
     }
 
     public VerificationResponse verifyToken(UUID token) {

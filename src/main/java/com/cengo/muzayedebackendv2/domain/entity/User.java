@@ -65,4 +65,8 @@ public class User extends BaseEntity {
 
     @Transient
     private Long idNumber;
+
+    public String getFullName() {
+        return name + " " + surname;
+    }
 }
