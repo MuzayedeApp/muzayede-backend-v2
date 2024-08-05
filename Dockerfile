@@ -11,6 +11,9 @@ RUN ./mvnw package -DskipTests
 
 
 FROM eclipse-temurin:21-jre-alpine AS production
+RUN addgroup -S usergroup \
+    && adduser -S user -G usergroup
 EXPOSE 8080
 COPY --from=build /app/target/muzayede-backend-v2-*.jar /muzayede.jar
+USER user
 CMD ["java", "-Djava.security.egd=file:/dev/./urandom", "-jar", "/muzayede.jar"]
