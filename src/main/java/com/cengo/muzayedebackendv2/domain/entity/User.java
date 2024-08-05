@@ -20,6 +20,8 @@ import java.time.LocalDate;
 @Entity
 @Table(name = "users")
 @ValidTckn
+@UniqueEmail
+@UniquePhone
 public class User extends BaseEntity {
 
     @NotBlank
@@ -36,12 +38,10 @@ public class User extends BaseEntity {
     private String password;
 
     @Email
-    @UniqueEmail
     @NotBlank
     @Column(name = "email", unique = true, nullable = false)
     private String email;
 
-    @UniquePhone
     @NotBlank
     @Column(name = "phone", unique = true, nullable = false)
     private String phone;

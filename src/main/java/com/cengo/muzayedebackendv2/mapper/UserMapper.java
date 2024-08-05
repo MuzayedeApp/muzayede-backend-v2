@@ -3,6 +3,7 @@ package com.cengo.muzayedebackendv2.mapper;
 import com.cengo.muzayedebackendv2.domain.entity.User;
 import com.cengo.muzayedebackendv2.domain.entity.enums.UserRole;
 import com.cengo.muzayedebackendv2.domain.request.UserSaveRequest;
+import com.cengo.muzayedebackendv2.domain.request.UserUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.UserLoginResponse;
 import com.cengo.muzayedebackendv2.domain.response.UserResponse;
 import com.cengo.muzayedebackendv2.mapper.password.EncodedMapping;
@@ -29,10 +30,12 @@ public interface UserMapper {
     @Mapping(target= "isAdmin", constant = "false")
     UserPrincipal convertToUserPrincipal(User user);
 
+    UserLoginResponse convertToUserLogin(User user);
+
+    void updateUser(@MappingTarget User user, UserUpdateRequest request);
+
     @Named("mapAuthorities")
     default List<GrantedAuthority> mapAuthorities(UserRole role) {
         return List.of(new SimpleGrantedAuthority(role.toString()));
     }
-
-    UserLoginResponse convertToUserLogin(User user);
 }

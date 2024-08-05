@@ -6,6 +6,8 @@ import com.cengo.muzayedebackendv2.domain.response.VerificationResponse;
 import com.cengo.muzayedebackendv2.repository.UserRepository;
 import com.cengo.muzayedebackendv2.repository.VerificationRepository;
 import com.cengo.muzayedebackendv2.service.mail.MailTemplateService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +20,7 @@ public class VerificationService {
     private final VerificationRepository verificationRepository;
     private final UserRepository userRepository;
     private final MailTemplateService mailTemplateService;
+    private final Logger logger = LoggerFactory.getLogger(VerificationService.class);
 
     public VerificationService(VerificationRepository verificationRepository, UserRepository userRepository, MailTemplateService mailTemplateService) {
         this.verificationRepository = verificationRepository;
@@ -62,6 +65,7 @@ public class VerificationService {
     public void deleteExpiredTokens() {
         List<VerificationToken> expiredTokens = verificationRepository
                 .findAllByExpiryDateBefore(LocalDateTime.now());
+        logger.info("Deleting expired tokens: {}", expiredTokens);
         verificationRepository.deleteAll(expiredTokens);
     }
 

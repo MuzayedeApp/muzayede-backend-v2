@@ -1,5 +1,6 @@
 package com.cengo.muzayedebackendv2.domain.validation;
 
+import com.cengo.muzayedebackendv2.domain.entity.User;
 import com.cengo.muzayedebackendv2.repository.UserRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.FlushModeType;
@@ -13,9 +14,10 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import java.util.UUID;
 
 @Constraint(validatedBy = UniquePhone.Validator.class)
-@Target({ ElementType.FIELD })
+@Target({ ElementType.TYPE })
 @Retention(RetentionPolicy.RUNTIME)
 public @interface UniquePhone {
     String message() default "Bu telefon numarası ile ilişkili bir hesap zaten var!";
@@ -24,7 +26,7 @@ public @interface UniquePhone {
 
     Class<? extends Payload>[] payload() default {};
 
-    class Validator implements ConstraintValidator<UniquePhone, String> {
+    class Validator implements ConstraintValidator<UniquePhone, User> {
         @PersistenceContext
         private EntityManager entityManager;
         private final UserRepository userRepository;
@@ -34,12 +36,15 @@ public @interface UniquePhone {
         }
 
         @Override
-        public boolean isValid(String phone, ConstraintValidatorContext constraintValidatorContext) {
+        public boolean isValid(User user, ConstraintValidatorContext constraintValidatorContext) {
+            UUID id = user.getId();
+            String phone = user.getPhone();
+
             entityManager.setFlushMode(FlushModeType.COMMIT);
-            var validation = !userRepository.existsByPhone(phone);
+            var existUser = userRepository.findByPhone(phone);
             entityManager.setFlushMode(FlushModeType.AUTO);
 
-            return validation;
+            return existUser.map(u -> u.getId().equals(id)).orElse(true);
         }
     }
 }

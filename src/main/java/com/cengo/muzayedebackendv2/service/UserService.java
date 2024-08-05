@@ -2,6 +2,7 @@ package com.cengo.muzayedebackendv2.service;
 
 import com.cengo.muzayedebackendv2.domain.entity.User;
 import com.cengo.muzayedebackendv2.domain.request.UserSaveRequest;
+import com.cengo.muzayedebackendv2.domain.request.UserUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.UserLoginResponse;
 import com.cengo.muzayedebackendv2.domain.response.UserResponse;
 import com.cengo.muzayedebackendv2.exception.BadRequestException;
@@ -34,6 +35,17 @@ public class UserService extends BaseEntityService<User, UserRepository> {
         User savedUser = save(user);
         verificationService.sendVerificationRequest(savedUser);
         return userMapper.convertToUserResponse(savedUser);
+    }
+
+    public UserResponse getUserById(UUID id) {
+        return userMapper.convertToUserResponse(getById(id));
+    }
+
+    public UserResponse updateUser(UUID userId, UserUpdateRequest userUpdateRequest) {
+        User user = getById(userId);
+        userMapper.updateUser(user, userUpdateRequest);
+
+        return userMapper.convertToUserResponse(save(user));
     }
 
     public UserLoginResponse getLoggedInUser(UUID userId) {
