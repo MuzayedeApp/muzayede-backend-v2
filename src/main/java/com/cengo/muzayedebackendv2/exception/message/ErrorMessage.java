@@ -3,7 +3,7 @@ package com.cengo.muzayedebackendv2.exception.message;
 import lombok.Getter;
 
 @Getter
-public enum ErrorMessage implements BaseErrorMessage{
+public enum ErrorMessage implements BaseErrorMessage {
     ITEM_NOT_FOUND("Verilen Id ile eşleşen kayıt bulunamadı.", "Id kontrol ediniz!"),
     MAIL_NOT_SEND("Mail servisi yanıt vermeyi durdurdu.", "Mail gönderilemedi!"),
     FORBIDDEN_REQUEST("Erişim reddedildi.", "Yetkisiz Erişim"),
