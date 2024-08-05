@@ -6,7 +6,9 @@ import lombok.Builder;
 import java.util.UUID;
 
 @Builder
-public record VerificationResponse(Boolean verified,
-                                   UUID userId,
-                                   String reason) {
+public record VerificationResponse(
+        Boolean verified,
+        UUID userId,
+        String reason
+) {
 }
