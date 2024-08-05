@@ -13,7 +13,6 @@ public record UserResponse (
         String phone,
         String address,
         @JsonFormat(pattern = "dd-MM-yyyy")
-        LocalDate birthDate,
-        Boolean approved
+        LocalDate birthDate
 ) {
 }
