@@ -16,4 +16,4 @@ RUN addgroup -S usergroup \
 EXPOSE 8080
 COPY --from=build /app/target/muzayede-backend-v2-*.jar /muzayede.jar
 USER user
-CMD ["java", "-Djava.security.egd=file:/dev/./urandom", "-jar", "/muzayede.jar"]
+CMD ["java", "-Djava.security.egd=file:/dev/./urandom", "-Duser.timezone=Europe/Istanbul", "-jar", "/muzayede.jar"]

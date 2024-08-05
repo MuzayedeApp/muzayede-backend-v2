@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @ControllerAdvice
@@ -89,7 +89,7 @@ public class GlobalExceptionController {
     private ResponseEntity<ErrorResponse> getErrorResponse(String title, String message,
                                                                HttpStatus httpStatus, WebRequest request) {
         var errorResponse = ErrorResponse.builder()
-                .timestamp(Instant.now())
+                .timestamp(LocalDateTime.now())
                 .title(title)
                 .message(message)
                 .description(request.getDescription(false))
@@ -101,7 +101,7 @@ public class GlobalExceptionController {
 
     private ResponseEntity<FieldErrorResponse> getFieldErrorResponse(List<String> errors, WebRequest request) {
         var errorResponse = FieldErrorResponse.builder()
-                .timestamp(Instant.now())
+                .timestamp(LocalDateTime.now())
                 .errors(errors)
                 .description(request.getDescription(false))
                 .httpCode(HttpStatus.BAD_REQUEST.value())
