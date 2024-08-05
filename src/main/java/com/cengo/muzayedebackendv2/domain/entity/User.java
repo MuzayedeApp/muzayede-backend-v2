@@ -13,12 +13,12 @@ import lombok.*;
 
 import java.time.LocalDate;
 
+@Entity
+@Table(name = "users")
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
 @Setter
-@Entity
-@Table(name = "users")
 @ValidTckn
 @UniqueEmail
 @UniquePhone
@@ -53,13 +53,15 @@ public class User extends BaseEntity {
     @Past
     @NotNull
     @JsonFormat(pattern = "dd-MM-yyyy")
-    @Column(name = "birth_date")
+    @Column(name = "birth_date", nullable = false)
     private LocalDate birthDate;
 
-    @Column(name = "approved")
+    @NotNull
+    @Column(name = "approved", nullable = false)
     private Boolean approved;
 
-    @Column(name = "role")
+    @NotNull
+    @Column(name = "role", nullable = false)
     @Enumerated(EnumType.STRING)
     private UserRole role;
 
