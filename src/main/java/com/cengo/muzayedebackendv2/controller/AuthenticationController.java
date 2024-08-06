@@ -4,7 +4,7 @@ import com.cengo.muzayedebackendv2.domain.request.LoginRequest;
 import com.cengo.muzayedebackendv2.domain.response.LoginResponse;
 import com.cengo.muzayedebackendv2.security.permission.PermitAll;
 import com.cengo.muzayedebackendv2.security.permission.RefreshPermit;
-import com.cengo.muzayedebackendv2.service.AuthenticationService;
+import com.cengo.muzayedebackendv2.service.authentication.AuthenticationService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;

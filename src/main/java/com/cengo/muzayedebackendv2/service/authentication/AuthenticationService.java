@@ -1,10 +1,11 @@
-package com.cengo.muzayedebackendv2.service;
+package com.cengo.muzayedebackendv2.service.authentication;
 
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.cengo.muzayedebackendv2.domain.request.LoginRequest;
 import com.cengo.muzayedebackendv2.domain.response.LoginResponse;
 import com.cengo.muzayedebackendv2.security.JwtService;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
+import com.cengo.muzayedebackendv2.service.UserService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
