@@ -9,6 +9,7 @@ public enum ErrorMessage implements BaseErrorMessage {
     FORBIDDEN_REQUEST("Erişim reddedildi.", "Yetkisiz Erişim"),
     TOKEN_EXPIRED("Tokenın süresi doldu.", "Token Hatası"),
     TOKEN_INVALID("Token geçerli değil.", "Token Hatası"),
+    MULTIPART_FILE("Multipart isteği gerekli alanları gönderilmedi.", "Hatalı istek!"),
     FILE_NOT_UPLOADED("Dosya okunurken hata meydan geldi.", "Dosya yüklenemedi");
 
 

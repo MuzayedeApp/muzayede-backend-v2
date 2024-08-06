@@ -20,6 +20,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -84,6 +86,17 @@ public class GlobalExceptionController {
     public ResponseEntity<ErrorResponse> handleJWTVerificationException(WebRequest request) {
         var baseErrorMessage = ErrorMessage.TOKEN_INVALID;
         return getErrorResponse(baseErrorMessage.getTitle(), baseErrorMessage.getMessage(), HttpStatus.FORBIDDEN, request);
+    }
+
+    @ExceptionHandler({MultipartException.class, MissingServletRequestPartException.class})
+    public ResponseEntity<ErrorResponse> handleMultipartException(WebRequest request) {
+        var baseErrorMessage = ErrorMessage.MULTIPART_FILE;
+        return getErrorResponse(baseErrorMessage.getTitle(), baseErrorMessage.getMessage(), HttpStatus.BAD_REQUEST, request);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleException(Exception ex, WebRequest request) {
+        return getErrorResponse("Internal Server Error", ex.getLocalizedMessage(), HttpStatus.INTERNAL_SERVER_ERROR, request);
     }
 
     private ResponseEntity<ErrorResponse> getErrorResponse(String title, String message,
