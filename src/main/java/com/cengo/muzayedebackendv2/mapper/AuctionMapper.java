@@ -10,8 +10,10 @@ import org.mapstruct.ReportingPolicy;
 
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = "spring")
 public interface AuctionMapper {
+
+    @Mapping(target = "state", constant = "INITIAL")
     Auction convertToAuction(AuctionSaveRequest request);
 
     @Mapping(target = "id", source = "auction.id")
-    AuctionResponse convertToAuctionResponse(Auction auction, AssetResponse asset);
+    AuctionResponse convertToAuctionResponse(Auction auction, AssetResponse coverImage);
 }

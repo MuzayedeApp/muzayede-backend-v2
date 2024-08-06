@@ -1,6 +1,7 @@
 package com.cengo.muzayedebackendv2.domain.request;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDateTime;
 
@@ -8,7 +9,7 @@ import java.time.LocalDateTime;
 public record AuctionSaveRequest (
         @NotBlank String name,
         @NotBlank String description,
-        @NotBlank LocalDateTime startDate,
-        @NotBlank LocalDateTime endDate
+        @NotNull LocalDateTime startDate,
+        @NotNull LocalDateTime endDate
 ) {
 }
