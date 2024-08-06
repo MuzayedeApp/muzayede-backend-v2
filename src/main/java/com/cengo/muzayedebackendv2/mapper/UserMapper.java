@@ -32,6 +32,8 @@ public interface UserMapper {
 
     UserLoginResponse convertToUserLogin(User user);
 
+    SendVerificationDTO convertToVerificationRequest(User savedUser);
+
     void updateUser(@MappingTarget User user, UserUpdateRequest request);
 
     @Named("mapAuthorities")

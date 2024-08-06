@@ -1,5 +1,6 @@
 package com.cengo.muzayedebackendv2.service;
 
+import com.cengo.muzayedebackendv2.domain.dto.SendVerificationDTO;
 import com.cengo.muzayedebackendv2.domain.entity.User;
 import com.cengo.muzayedebackendv2.domain.request.UserSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.UserUpdateRequest;
@@ -33,7 +34,8 @@ public class UserService extends BaseEntityService<User, UserRepository> {
         User user = userMapper.convertToUser(userSaveRequest);
 
         User savedUser = save(user);
-        verificationService.sendVerificationRequest(savedUser);
+        SendVerificationDTO request = userMapper.convertToVerificationRequest(savedUser);
+        verificationService.sendVerificationRequest(request);
         return userMapper.convertToUserResponse(savedUser);
     }
 
@@ -60,7 +62,8 @@ public class UserService extends BaseEntityService<User, UserRepository> {
 
     public void resendVerification(UUID userId) {
         User user = getById(userId);
-        verificationService.sendVerificationRequest(user);
+        SendVerificationDTO request = userMapper.convertToVerificationRequest(user);
+        verificationService.sendVerificationRequest(request);
     }
 
 }

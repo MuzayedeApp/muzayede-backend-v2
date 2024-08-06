@@ -1,11 +1,13 @@
 package com.cengo.muzayedebackendv2.service.verification;
 
+import com.cengo.muzayedebackendv2.domain.dto.SendVerificationDTO;
 import com.cengo.muzayedebackendv2.domain.entity.User;
 import com.cengo.muzayedebackendv2.domain.entity.verification.VerificationToken;
 import com.cengo.muzayedebackendv2.domain.response.VerificationResponse;
 import com.cengo.muzayedebackendv2.repository.UserRepository;
 import com.cengo.muzayedebackendv2.repository.VerificationRepository;
 import com.cengo.muzayedebackendv2.service.mail.MailTemplateService;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -28,10 +30,10 @@ public class VerificationService {
         this.mailTemplateService = mailTemplateService;
     }
 
-    public void sendVerificationRequest(User user) {
-        VerificationToken verificationToken = new VerificationToken(user.getId());
+    public void sendVerificationRequest(@Valid SendVerificationDTO request) {
+        VerificationToken verificationToken = new VerificationToken(request.id());
         verificationRepository.save(verificationToken);
-        mailTemplateService.sendVerificationMail(user, verificationToken.getToken());
+        mailTemplateService.sendVerificationMail(request, verificationToken.getToken());
     }
 
     public VerificationResponse verifyToken(UUID token) {
