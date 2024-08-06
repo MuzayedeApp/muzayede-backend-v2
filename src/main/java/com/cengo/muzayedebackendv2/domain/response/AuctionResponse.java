@@ -9,6 +9,6 @@ public record AuctionResponse(
         String description,
         LocalDateTime startDate,
         LocalDateTime endDate,
-        AssetResponse coverImage
+        AssetResponse coverAsset
 ) {
 }
