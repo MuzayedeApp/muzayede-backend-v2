@@ -2,7 +2,10 @@ package com.cengo.muzayedebackendv2.domain.entity;
 
 import com.cengo.muzayedebackendv2.domain.entity.base.BaseEntity;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AuctionState;
+import com.cengo.muzayedebackendv2.domain.validation.NonConflictAuction;
+import com.cengo.muzayedebackendv2.domain.validation.ValidTimes;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -18,6 +21,8 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @Getter
 @Setter
+@ValidTimes
+@NonConflictAuction
 public class Auction extends BaseEntity {
 
     @NotBlank
@@ -28,10 +33,12 @@ public class Auction extends BaseEntity {
     @Column(name = "description", nullable = false)
     private String description;
 
+    @Future
     @NotNull
     @Column(name = "start_date", nullable = false)
     private LocalDateTime startDate;
 
+    @Future
     @NotNull
     @Column(name = "end_date", nullable = false)
     private LocalDateTime endDate;
