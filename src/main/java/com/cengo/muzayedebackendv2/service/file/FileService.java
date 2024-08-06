@@ -24,6 +24,7 @@ public class FileService {
             var fis = file.getInputStream();
             ObjectMetadata objectMetadata = new ObjectMetadata();
             objectMetadata.setContentType(file.getContentType());
+            objectMetadata.setContentLength(file.getSize());
 
             PutObjectRequest putObjectRequest = new PutObjectRequest(bucketName, fileName, fis, objectMetadata);
 

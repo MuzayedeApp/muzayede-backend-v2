@@ -41,7 +41,7 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
     }
 
     private String uploadFile(UUID assetId, MultipartFile file) {
-        var fileKey = String.valueOf(assetId);
+        String fileKey = String.valueOf(assetId);
         fileService.uploadFile(file, fileKey);
         return appProperties.awsBaseUrl() + fileKey;
     }

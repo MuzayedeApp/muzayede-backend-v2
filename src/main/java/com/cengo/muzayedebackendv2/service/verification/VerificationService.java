@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
@@ -28,8 +29,9 @@ public class VerificationService {
     private final MailTemplateService mailTemplateService;
     private final Logger logger = LoggerFactory.getLogger(VerificationService.class);
 
-
+    @Async
     public void sendVerificationRequest(@Valid SendVerificationDTO request) {
+        logger.info("Sending verification request");
         VerificationToken verificationToken = new VerificationToken(request.id());
         verificationRepository.save(verificationToken);
         mailTemplateService.sendVerificationMail(request, verificationToken.getToken());
