@@ -14,6 +14,7 @@ import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.service.verification.VerificationService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -30,6 +31,7 @@ public class UserService extends BaseEntityService<User, UserRepository> {
         this.userMapper = userMapper;
     }
 
+    @Transactional
     public UserResponse saveUser(UserSaveRequest userSaveRequest) {
         User user = save(userMapper.convertToUser(userSaveRequest));
 
@@ -38,15 +40,16 @@ public class UserService extends BaseEntityService<User, UserRepository> {
         return userMapper.convertToUserResponse(user);
     }
 
-    public UserResponse getUserById(UUID id) {
-        return userMapper.convertToUserResponse(getById(id));
-    }
-
+    @Transactional
     public UserResponse updateUser(UUID userId, UserUpdateRequest userUpdateRequest) {
         User user = getById(userId);
         userMapper.updateUser(user, userUpdateRequest);
 
         return userMapper.convertToUserResponse(save(user));
+    }
+
+    public UserResponse getUserById(UUID id) {
+        return userMapper.convertToUserResponse(getById(id));
     }
 
     public UserLoginResponse getLoggedInUser(UUID userId) {
