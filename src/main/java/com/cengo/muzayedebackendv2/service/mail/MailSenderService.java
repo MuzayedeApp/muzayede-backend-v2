@@ -12,10 +12,12 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 
 import java.io.UnsupportedEncodingException;
 
 @Service
+@Validated
 public class MailSenderService {
     @Value("${spring.mail.from}")
     private String mailFrom;

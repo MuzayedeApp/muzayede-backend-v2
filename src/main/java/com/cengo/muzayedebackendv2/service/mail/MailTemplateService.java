@@ -6,6 +6,7 @@ import com.cengo.muzayedebackendv2.domain.enums.MailTemplate;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 
@@ -14,6 +15,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @Service
+@Validated
 public class MailTemplateService {
     @Value("${spring.mail.access.url}")
     private String baseUrl;
