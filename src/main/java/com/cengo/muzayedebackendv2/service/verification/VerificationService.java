@@ -8,6 +8,7 @@ import com.cengo.muzayedebackendv2.repository.UserRepository;
 import com.cengo.muzayedebackendv2.repository.VerificationRepository;
 import com.cengo.muzayedebackendv2.service.mail.MailTemplateService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -19,6 +20,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 @Validated
 public class VerificationService {
     private final VerificationRepository verificationRepository;
@@ -26,11 +28,6 @@ public class VerificationService {
     private final MailTemplateService mailTemplateService;
     private final Logger logger = LoggerFactory.getLogger(VerificationService.class);
 
-    public VerificationService(VerificationRepository verificationRepository, UserRepository userRepository, MailTemplateService mailTemplateService) {
-        this.verificationRepository = verificationRepository;
-        this.userRepository = userRepository;
-        this.mailTemplateService = mailTemplateService;
-    }
 
     public void sendVerificationRequest(@Valid SendVerificationDTO request) {
         VerificationToken verificationToken = new VerificationToken(request.id());

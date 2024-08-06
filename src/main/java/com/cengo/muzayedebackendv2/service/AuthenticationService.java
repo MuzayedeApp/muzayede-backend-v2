@@ -8,6 +8,7 @@ import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -17,16 +18,11 @@ import java.util.Arrays;
 import java.util.Objects;
 
 @Service
+@RequiredArgsConstructor
 public class AuthenticationService {
     private final JwtService jwtService;
     private final UserService userService;
     private final AuthenticationManager authenticationManager;
-
-    public AuthenticationService(JwtService jwtService, UserService userService, AuthenticationManager authenticationManager) {
-        this.jwtService = jwtService;
-        this.userService = userService;
-        this.authenticationManager = authenticationManager;
-    }
 
 
     public LoginResponse authenticate(LoginRequest request, HttpServletResponse response) {

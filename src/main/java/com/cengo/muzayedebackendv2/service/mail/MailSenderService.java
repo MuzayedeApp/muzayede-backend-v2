@@ -5,6 +5,7 @@ import com.cengo.muzayedebackendv2.exception.MailNotSendException;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,6 +18,7 @@ import org.springframework.validation.annotation.Validated;
 import java.io.UnsupportedEncodingException;
 
 @Service
+@RequiredArgsConstructor
 @Validated
 public class MailSenderService {
     @Value("${spring.mail.from}")
@@ -28,10 +30,6 @@ public class MailSenderService {
     private final JavaMailSender mailSender;
     private final Logger logger = LoggerFactory.getLogger(MailSenderService.class);
 
-
-    public MailSenderService(JavaMailSender mailSender) {
-        this.mailSender = mailSender;
-    }
 
     @Async
     public void sendEmail(@Valid SendEmailDTO request) {

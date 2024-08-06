@@ -4,6 +4,7 @@ import com.cengo.muzayedebackendv2.domain.dto.SendEmailDTO;
 import com.cengo.muzayedebackendv2.domain.dto.SendVerificationDTO;
 import com.cengo.muzayedebackendv2.domain.enums.MailTemplate;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
@@ -15,6 +16,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 @Validated
 public class MailTemplateService {
     @Value("${spring.mail.access.url}")
@@ -25,11 +27,6 @@ public class MailTemplateService {
 
     private final SpringTemplateEngine thymeleafTemplateEngine;
     private final MailSenderService mailSenderService;
-
-    public MailTemplateService(SpringTemplateEngine thymeleafTemplateEngine, MailSenderService mailSenderService) {
-        this.thymeleafTemplateEngine = thymeleafTemplateEngine;
-        this.mailSenderService = mailSenderService;
-    }
 
 
     public void sendVerificationMail(@Valid SendVerificationDTO request, UUID token) {
