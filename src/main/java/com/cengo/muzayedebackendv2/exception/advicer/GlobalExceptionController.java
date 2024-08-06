@@ -94,10 +94,6 @@ public class GlobalExceptionController {
         return getErrorResponse(baseErrorMessage.getTitle(), baseErrorMessage.getMessage(), HttpStatus.BAD_REQUEST, request);
     }
 
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> handleException(Exception ex, WebRequest request) {
-        return getErrorResponse("Internal Server Error", ex.getLocalizedMessage(), HttpStatus.INTERNAL_SERVER_ERROR, request);
-    }
 
     private ResponseEntity<ErrorResponse> getErrorResponse(String title, String message,
                                                                HttpStatus httpStatus, WebRequest request) {
