@@ -130,6 +130,12 @@
             <version>4.4.0</version>
         </dependency>
 
+        <!-- Amazon S3 -->
+        <dependency>
+            <groupId>com.amazonaws</groupId>
+            <artifactId>aws-java-sdk-s3</artifactId>
+            <version>1.12.767</version>
+        </dependency>
 
 
     </dependencies>

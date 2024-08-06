@@ -8,7 +8,8 @@ public enum ErrorMessage implements BaseErrorMessage {
     MAIL_NOT_SEND("Mail servisi yanıt vermeyi durdurdu.", "Mail gönderilemedi!"),
     FORBIDDEN_REQUEST("Erişim reddedildi.", "Yetkisiz Erişim"),
     TOKEN_EXPIRED("Tokenın süresi doldu.", "Token Hatası"),
-    TOKEN_INVALID("Token geçerli değil.", "Token Hatası");
+    TOKEN_INVALID("Token geçerli değil.", "Token Hatası"),
+    FILE_NOT_UPLOADED("Dosya okunurken hata meydan geldi.", "Dosya yüklenemedi");
 
 
 
