@@ -31,12 +31,11 @@ public class UserService extends BaseEntityService<User, UserRepository> {
     }
 
     public UserResponse saveUser(UserSaveRequest userSaveRequest) {
-        User user = userMapper.convertToUser(userSaveRequest);
+        User user = save(userMapper.convertToUser(userSaveRequest));
 
-        User savedUser = save(user);
-        SendVerificationDTO request = userMapper.convertToVerificationRequest(savedUser);
+        SendVerificationDTO request = userMapper.convertToVerificationRequest(user);
         verificationService.sendVerificationRequest(request);
-        return userMapper.convertToUserResponse(savedUser);
+        return userMapper.convertToUserResponse(user);
     }
 
     public UserResponse getUserById(UUID id) {
