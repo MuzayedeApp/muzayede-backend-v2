@@ -8,4 +8,6 @@ import java.util.UUID;
 
 @Repository
 public interface AssetRepository extends JpaRepository<Asset, UUID> {
+    Asset findByReferenceId(UUID referenceId);
+
 }

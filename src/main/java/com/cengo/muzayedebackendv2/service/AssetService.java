@@ -40,6 +40,11 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
         return assetMapper.convertToAssetResponse(asset);
     }
 
+    public AssetResponse getAssetByReferenceId(UUID referenceId) {
+        return assetMapper.convertToAssetResponse(getRepository().findByReferenceId(referenceId));
+    }
+
+
     private String uploadFile(UUID assetId, MultipartFile file) {
         String fileKey = String.valueOf(assetId);
         fileService.uploadFile(file, fileKey);

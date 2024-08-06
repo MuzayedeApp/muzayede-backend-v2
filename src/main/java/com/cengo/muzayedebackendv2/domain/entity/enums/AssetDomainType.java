@@ -5,7 +5,7 @@ import java.util.Arrays;
 
 public enum AssetDomainType {
     ARTIST_PROFILE(AssetMimeType.IMAGE),
-    ARTIST_WORK,
+    ARTIST_WORK(AssetMimeType.IMAGE, AssetMimeType.VIDEO),
     PRODUCT_MEDIA(AssetMimeType.IMAGE, AssetMimeType.VIDEO),
     AUCTION_COVER_IMAGE(AssetMimeType.IMAGE);
 
