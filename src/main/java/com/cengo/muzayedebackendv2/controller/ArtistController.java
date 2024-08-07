@@ -2,11 +2,16 @@ package com.cengo.muzayedebackendv2.controller;
 
 import com.cengo.muzayedebackendv2.domain.request.ArtistSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.ArtistUpdateRequest;
+import com.cengo.muzayedebackendv2.domain.response.ArtistNameResponse;
+import com.cengo.muzayedebackendv2.domain.response.ArtistPageResponse;
 import com.cengo.muzayedebackendv2.domain.response.ArtistResponse;
 import com.cengo.muzayedebackendv2.security.permission.AdminRole;
+import com.cengo.muzayedebackendv2.security.permission.UserRole;
 import com.cengo.muzayedebackendv2.service.ArtistService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -34,5 +39,23 @@ public class ArtistController {
     public ResponseEntity<ArtistResponse> update(@PathVariable UUID artistId,
                                                  @RequestBody @Valid ArtistUpdateRequest artistUpdateRequest) {
         return ResponseEntity.ok(artistService.updateArtist(artistId, artistUpdateRequest));
+    }
+
+    @UserRole
+    @GetMapping
+    public ResponseEntity<Page<ArtistPageResponse>> getAllArtists(Pageable pageable) {
+        return ResponseEntity.ok(artistService.getAllArtists(pageable));
+    }
+
+    @AdminRole
+    @GetMapping("/name")
+    public ResponseEntity<List<ArtistNameResponse>> getAllArtistNames() {
+        return ResponseEntity.ok(artistService.getArtistNames());
+    }
+
+    @UserRole
+    @GetMapping("/{artistId}")
+    public ResponseEntity<ArtistResponse> getArtist(@PathVariable UUID artistId) {
+        return ResponseEntity.ok(artistService.getArtistById(artistId));
     }
 }

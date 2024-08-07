@@ -3,9 +3,7 @@ package com.cengo.muzayedebackendv2.mapper;
 import com.cengo.muzayedebackendv2.domain.entity.Artist;
 import com.cengo.muzayedebackendv2.domain.request.ArtistSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.ArtistUpdateRequest;
-import com.cengo.muzayedebackendv2.domain.response.ArtistBiographyVideoResponse;
-import com.cengo.muzayedebackendv2.domain.response.ArtistResponse;
-import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
+import com.cengo.muzayedebackendv2.domain.response.*;
 import org.mapstruct.*;
 
 import java.util.List;
@@ -22,6 +20,9 @@ public interface ArtistMapper {
     @Mapping(target = "biography", source = "artist.biography", qualifiedByName = "mapByteArrayToString")
     ArtistResponse convertToArtistResponse(Artist artist, AssetResponse profileImage,
                                            List<AssetResponse> workImage, List<ArtistBiographyVideoResponse> videoUrls);
+
+    @Mapping(target = "id", source = "artist.id")
+    ArtistPageResponse convertToArtistPageResponse(Artist artist, AssetResponse profileImage);
 
     @Mapping(target = "summary", source = "summary", qualifiedByName = "mapStringToByteArray")
     @Mapping(target = "biography", source = "biography", qualifiedByName = "mapStringToByteArray")

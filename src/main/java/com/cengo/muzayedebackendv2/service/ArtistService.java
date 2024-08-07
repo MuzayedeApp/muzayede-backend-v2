@@ -7,12 +7,12 @@ import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
 import com.cengo.muzayedebackendv2.domain.request.ArtistDescriptionVideoRequest;
 import com.cengo.muzayedebackendv2.domain.request.ArtistSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.ArtistUpdateRequest;
-import com.cengo.muzayedebackendv2.domain.response.ArtistBiographyVideoResponse;
-import com.cengo.muzayedebackendv2.domain.response.ArtistResponse;
-import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
+import com.cengo.muzayedebackendv2.domain.response.*;
 import com.cengo.muzayedebackendv2.mapper.ArtistMapper;
 import com.cengo.muzayedebackendv2.repository.ArtistRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -50,12 +50,31 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
     public ArtistResponse updateArtist(UUID artistId, ArtistUpdateRequest artistUpdateRequest) {
         Artist artist = getById(artistId);
         artistMapper.updateArtist(artist, artistUpdateRequest);
+        save(artist);
 
+        return getArtistById(artistId);
+    }
+
+    public ArtistResponse getArtistById(UUID artistId) {
+        Artist artist = getById(artistId);
         var profileImageAsset = assetService.getAssetByReferenceIdAndType(artistId, AssetDomainType.ARTIST_PROFILE);
         var workImageAssets = assetService.getAssetsByReferenceIdAndType(artistId, AssetDomainType.ARTIST_WORK);
         var videos = videoService.getVideosByArtistId(artistId);
 
         return artistMapper.convertToArtistResponse(artist, profileImageAsset, workImageAssets, videos);
+    }
+
+    public Page<ArtistPageResponse> getAllArtists(Pageable pageable) {
+        Page<Artist> artists = findAll(pageable);
+
+        return artists.map(artist -> {
+                    var profileImageAsset = assetService.getAssetByReferenceIdAndType(artist.getId(), AssetDomainType.ARTIST_PROFILE);
+                    return artistMapper.convertToArtistPageResponse(artist, profileImageAsset);
+                });
+    }
+
+    public List<ArtistNameResponse> getArtistNames() {
+        return getRepository().findAllByOrderByFullName();
     }
 
 
