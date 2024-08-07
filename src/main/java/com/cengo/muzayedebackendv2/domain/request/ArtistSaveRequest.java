@@ -8,6 +8,6 @@ public record ArtistSaveRequest(
         @NotBlank String fullName,
         @NotBlank String summary,
         @NotBlank String biography,
-        List<String> descriptionVideoUrls
+        List<ArtistDescriptionVideoRequest> descriptionVideos
 ) {
 }

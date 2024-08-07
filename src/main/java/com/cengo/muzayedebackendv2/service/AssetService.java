@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -38,6 +39,11 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
         asset.setUrl(url);
 
         return assetMapper.convertToAssetResponse(asset);
+    }
+
+    @Transactional
+    public List<AssetResponse> createAssets(@Valid List<SaveAssetDTO> saveRequests) {
+        return saveRequests.stream().map(this::saveAsset).toList();
     }
 
     public AssetResponse getAssetByReferenceId(UUID referenceId) {
