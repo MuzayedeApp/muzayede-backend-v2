@@ -41,6 +41,13 @@ public class ArtistController {
         return ResponseEntity.ok(artistService.updateArtist(artistId, artistUpdateRequest));
     }
 
+    @AdminRole
+    @DeleteMapping("/{artistId}")
+    public ResponseEntity<Object> delete(@PathVariable UUID artistId) {
+        artistService.deleteArtist(artistId);
+        return ResponseEntity.ok().build();
+    }
+
     @UserRole
     @GetMapping
     public ResponseEntity<Page<ArtistPageResponse>> getAllArtists(Pageable pageable) {

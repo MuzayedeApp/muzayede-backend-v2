@@ -55,6 +55,10 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
         return getArtistById(artistId);
     }
 
+    public void deleteArtist(UUID artistId) {
+        delete(artistId);
+    }
+
     public ArtistResponse getArtistById(UUID artistId) {
         Artist artist = getById(artistId);
         var profileImageAsset = assetService.getAssetByReferenceIdAndType(artistId, AssetDomainType.ARTIST_PROFILE);
