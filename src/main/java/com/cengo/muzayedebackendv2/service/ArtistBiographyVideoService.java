@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @Validated
@@ -31,4 +32,7 @@ public class ArtistBiographyVideoService extends BaseEntityService<ArtistBiograp
     }
 
 
+    public List<ArtistBiographyVideoResponse> getVideosByArtistId(UUID artistId) {
+        return artistBiographyVideoMapper.convertToVideoResponses(getRepository().findAllByArtistId(artistId));
+    }
 }

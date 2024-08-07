@@ -42,10 +42,11 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
         return auctionMapper.convertToAuctionResponse(auction, asset);
     }
 
+    @Transactional
     public AuctionResponse updateAuction(UUID auctionId, AuctionUpdateRequest auctionUpdateRequest) {
         Auction auction = getById(auctionId);
         auctionMapper.updateAuction(auction, auctionUpdateRequest);
-        AssetResponse coverAsset = assetService.getAssetByReferenceId(auctionId);
+        var coverAsset = assetService.getAssetByReferenceIdAndType(auctionId, AssetDomainType.AUCTION_COVER_IMAGE);
 
         return auctionMapper.convertToAuctionResponse(save(auction), coverAsset);
     }

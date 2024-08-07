@@ -3,6 +3,7 @@ package com.cengo.muzayedebackendv2.service;
 import com.cengo.muzayedebackendv2.config.properties.AppProperties;
 import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
 import com.cengo.muzayedebackendv2.domain.entity.Asset;
+import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.mapper.AssetMapper;
 import com.cengo.muzayedebackendv2.repository.AssetRepository;
@@ -42,14 +43,26 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
     }
 
     @Transactional
-    public List<AssetResponse> createAssets(@Valid List<SaveAssetDTO> saveRequests) {
+    public List<AssetResponse> saveAssets(@Valid List<SaveAssetDTO> saveRequests) {
         return saveRequests.stream().map(this::saveAsset).toList();
     }
 
-    public AssetResponse getAssetByReferenceId(UUID referenceId) {
-        return assetMapper.convertToAssetResponse(getRepository().findByReferenceId(referenceId));
+
+    public AssetResponse getAssetByReferenceIdAndType(UUID referenceId, AssetDomainType type) {
+        if (type == AssetDomainType.AUCTION_COVER_IMAGE) {
+            return getAssetByReferenceId(referenceId);
+        }
+        return assetMapper.convertToAssetResponse(getRepository().findByReferenceIdAndDomainType(referenceId, type));
     }
 
+    public List<AssetResponse> getAssetsByReferenceIdAndType(UUID referenceId, AssetDomainType type) {
+        return assetMapper.convertToAssetResponses(getRepository().findAllByReferenceIdAndDomainType(referenceId, type));
+    }
+
+
+    private AssetResponse getAssetByReferenceId(UUID referenceId) {
+        return assetMapper.convertToAssetResponse(getRepository().findByReferenceId(referenceId));
+    }
 
     private String uploadFile(UUID assetId, MultipartFile file) {
         String fileKey = String.valueOf(assetId);

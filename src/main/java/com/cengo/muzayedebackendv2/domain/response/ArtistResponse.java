@@ -1,11 +1,15 @@
 package com.cengo.muzayedebackendv2.domain.response;
 
+import java.util.List;
 import java.util.UUID;
 
 public record ArtistResponse(
         UUID id,
         String fullName,
         String summary,
-        AssetResponse profileImage
+        String biography,
+        AssetResponse profileImage,
+        List<AssetResponse> workImage,
+        List<ArtistBiographyVideoResponse> videoUrls
 ) {
 }

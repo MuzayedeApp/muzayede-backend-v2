@@ -10,6 +10,8 @@ import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = "spring")
 public interface AssetMapper {
 
@@ -18,6 +20,8 @@ public interface AssetMapper {
 
     @Mapping(target = "type", source = "mimeType")
     AssetResponse convertToAssetResponse(Asset asset);
+
+    List<AssetResponse> convertToAssetResponses(List<Asset> assets);
 
 
     @Named("mapMimeType")

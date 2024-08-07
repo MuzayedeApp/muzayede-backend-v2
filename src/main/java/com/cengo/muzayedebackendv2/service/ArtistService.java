@@ -6,6 +6,8 @@ import com.cengo.muzayedebackendv2.domain.entity.Artist;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
 import com.cengo.muzayedebackendv2.domain.request.ArtistDescriptionVideoRequest;
 import com.cengo.muzayedebackendv2.domain.request.ArtistSaveRequest;
+import com.cengo.muzayedebackendv2.domain.request.ArtistUpdateRequest;
+import com.cengo.muzayedebackendv2.domain.response.ArtistBiographyVideoResponse;
 import com.cengo.muzayedebackendv2.domain.response.ArtistResponse;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.mapper.ArtistMapper;
@@ -37,11 +39,23 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
     public ArtistResponse saveArtist(ArtistSaveRequest request, MultipartFile profileImage, List<MultipartFile> images) {
         Artist artist = save(artistMapper.convertToArtist(request));
 
-        AssetResponse profileImageAsset = saveArtistProfileImage(profileImage, artist.getId());
-        saveArtistWorkImages(images, artist.getId());
-        saveArtistVideos(request.descriptionVideos(), artist.getId());
+        var profileImageAsset = saveArtistProfileImage(profileImage, artist.getId());
+        var workImageAssets = saveArtistWorkImages(images, artist.getId());
+        var videos = saveArtistVideos(request.descriptionVideos(), artist.getId());
 
-        return artistMapper.convertToArtistResponse(artist, profileImageAsset);
+        return artistMapper.convertToArtistResponse(artist, profileImageAsset, workImageAssets, videos);
+    }
+
+    @Transactional
+    public ArtistResponse updateArtist(UUID artistId, ArtistUpdateRequest artistUpdateRequest) {
+        Artist artist = getById(artistId);
+        artistMapper.updateArtist(artist, artistUpdateRequest);
+
+        var profileImageAsset = assetService.getAssetByReferenceIdAndType(artistId, AssetDomainType.ARTIST_PROFILE);
+        var workImageAssets = assetService.getAssetsByReferenceIdAndType(artistId, AssetDomainType.ARTIST_WORK);
+        var videos = videoService.getVideosByArtistId(artistId);
+
+        return artistMapper.convertToArtistResponse(artist, profileImageAsset, workImageAssets, videos);
     }
 
 
@@ -55,7 +69,7 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
         );
     }
 
-    private void saveArtistWorkImages(List<MultipartFile> images, UUID artistId) {
+    private List<AssetResponse> saveArtistWorkImages(List<MultipartFile> images, UUID artistId) {
         List<SaveAssetDTO> assetsToSave = IntStream.range(0, images.size())
                 .mapToObj( index ->
                         SaveAssetDTO.builder()
@@ -66,10 +80,10 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
                                 .build()
                 ).toList();
 
-        assetService.createAssets(assetsToSave);
+        return assetService.saveAssets(assetsToSave);
     }
 
-    private void saveArtistVideos(List<ArtistDescriptionVideoRequest> videos, UUID artistId) {
+    private List<ArtistBiographyVideoResponse> saveArtistVideos(List<ArtistDescriptionVideoRequest> videos, UUID artistId) {
         List<SaveVideoDTO> videosToSave = IntStream.range(0, videos.size())
                 .mapToObj(index ->
                         SaveVideoDTO.builder()
@@ -80,6 +94,6 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
                                 .build()
                 ).toList();
 
-        videoService.saveVideos(videosToSave);
+        return videoService.saveVideos(videosToSave);
     }
 }
