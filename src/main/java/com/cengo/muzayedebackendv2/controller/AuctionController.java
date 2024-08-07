@@ -2,15 +2,20 @@ package com.cengo.muzayedebackendv2.controller;
 
 import com.cengo.muzayedebackendv2.domain.request.AuctionSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.AuctionUpdateRequest;
+import com.cengo.muzayedebackendv2.domain.response.AuctionDraftResponse;
 import com.cengo.muzayedebackendv2.domain.response.AuctionResponse;
 import com.cengo.muzayedebackendv2.security.permission.AdminRole;
+import com.cengo.muzayedebackendv2.security.permission.PermitAll;
 import com.cengo.muzayedebackendv2.service.AuctionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -33,4 +38,29 @@ public class AuctionController {
                                                   @RequestBody @Valid AuctionUpdateRequest auctionUpdateRequest) {
         return ResponseEntity.ok(auctionService.updateAuction(auctionId, auctionUpdateRequest));
     }
+
+    @DeleteMapping("/{auctionId}")
+    public ResponseEntity<Object> delete(@PathVariable UUID auctionId) {
+        auctionService.deleteAuction(auctionId);
+        return ResponseEntity.ok().build();
+    }
+
+    @AdminRole
+    @GetMapping("/drafts")
+    public ResponseEntity<List<AuctionDraftResponse>> getDraftAuctions() {
+        return ResponseEntity.ok(auctionService.getDraftAuctions());
+    }
+
+    @PermitAll
+    @GetMapping("/current")
+    public ResponseEntity<AuctionResponse> getCurrentAuction() {
+        return ResponseEntity.ok(auctionService.getCurrentAuction());
+    }
+
+    @PermitAll
+    @GetMapping("/pasts")
+    public ResponseEntity<Page<AuctionResponse>> getPastAuctions(Pageable pageable) {
+        return ResponseEntity.ok(auctionService.getPastAuctions(pageable));
+    }
+
 }

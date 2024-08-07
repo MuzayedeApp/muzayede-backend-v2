@@ -2,6 +2,7 @@ package com.cengo.muzayedebackendv2.service.base;
 
 import com.cengo.muzayedebackendv2.domain.entity.base.BaseEntity;
 import com.cengo.muzayedebackendv2.exception.ItemNotFoundException;
+import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
 import lombok.Getter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -43,7 +44,7 @@ public abstract class BaseEntityService<E extends BaseEntity, R extends JpaRepos
         if (optionalE.isPresent()) {
             entity = optionalE.get();
         } else {
-            throw new ItemNotFoundException();
+            throw new ItemNotFoundException(ErrorMessage.ITEM_NOT_FOUND);
         }
         return entity;
     }
@@ -54,6 +55,10 @@ public abstract class BaseEntityService<E extends BaseEntity, R extends JpaRepos
 
     protected void delete(UUID id) {
         repository.deleteById(id);
+    }
+
+    protected void deleteAll(List<UUID> ids) {
+        ids.forEach(this::delete);
     }
 
 }

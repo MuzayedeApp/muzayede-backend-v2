@@ -49,6 +49,20 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         return getLotById(lotId);
     }
 
+    @Transactional
+    public void deleteAllByAuctionId(UUID auctionId) {
+        List<Lot> lots = getRepository().findAllByAuctionId(auctionId);
+        lots.stream().map(Lot::getId).forEach(this::deleteLot);
+
+        deleteAll(lots.stream().map(Lot::getId).toList());
+    }
+
+    @Transactional
+    public void deleteLot(UUID lotId) {
+        assetService.deleteAllByReferenceId(lotId);
+        delete(lotId);
+    }
+
     public LotResponse getLotById(UUID lotId) {
         Lot lot = getById(lotId);
         var coverImageAsset = assetService.getAssetByReferenceIdAndType(lotId, AssetDomainType.LOT_COVER);

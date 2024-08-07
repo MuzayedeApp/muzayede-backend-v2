@@ -11,13 +11,18 @@ public enum ErrorMessage implements BaseErrorMessage {
     TOKEN_INVALID("Token geçerli değil.", "Token Hatası!"),
     MULTIPART_FILE("Multipart isteği gerekli alanları gönderilmedi.", "Hatalı istek!"),
     FILE_NOT_UPLOADED("Dosya okunurken hata meydan geldi.", "Dosya yüklenemedi!"),
-    FILE_NOT_DELETED("Bu dosya tipi silinemez.", "Dosya silinemedi!");
+    FILE_NOT_DELETED("Bu dosya tipi silinemez.", "Dosya silinemedi!"),
+    CURRENT_AUCTION_NOT_FOUND("Aktif müzayedemiz bulunmamaktadır. Yakında görüşmek dileğiyle...");
 
 
 
     private final String message;
     private final String title;
 
+    ErrorMessage(String message) {
+        this.message = message;
+        this.title = null;
+    }
 
     ErrorMessage(String message, String title) {
         this.message = message;

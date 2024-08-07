@@ -4,6 +4,7 @@ import com.cengo.muzayedebackendv2.domain.entity.Auction;
 import com.cengo.muzayedebackendv2.domain.request.AuctionSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.AuctionUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
+import com.cengo.muzayedebackendv2.domain.response.AuctionDraftResponse;
 import com.cengo.muzayedebackendv2.domain.response.AuctionResponse;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -18,5 +19,8 @@ public interface AuctionMapper {
     @Mapping(target = "id", source = "auction.id")
     AuctionResponse convertToAuctionResponse(Auction auction, AssetResponse coverAsset);
 
+    AuctionDraftResponse convertToAuctionDraftResponse(Auction auction);
+
     void updateAuction(@MappingTarget Auction auction, AuctionUpdateRequest auctionUpdateRequest);
+
 }

@@ -1,7 +1,7 @@
 package com.cengo.muzayedebackendv2.domain.entity.enums;
 
 public enum LotState {
-    INITIAL,
+    DRAFT,
     ON_SALE,
     SOLD,
     NOT_SOLD,

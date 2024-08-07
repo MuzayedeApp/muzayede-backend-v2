@@ -70,6 +70,14 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
     }
 
     @Transactional
+    public void deleteAllByReferenceId(UUID referenceId) {
+        List<Asset> assets = getRepository().findAllByReferenceId(referenceId);
+        assets.stream().map(asset -> String.valueOf(asset.getId())).toList().forEach(fileService::deleteFile);
+
+        deleteAll(assets.stream().map(Asset::getId).toList());
+    }
+
+    @Transactional
     public void deleteAsset(UUID assetId) {
         var asset = getById(assetId);
         if (Boolean.FALSE.equals(asset.getDomainType().isDeletable()) ) {
