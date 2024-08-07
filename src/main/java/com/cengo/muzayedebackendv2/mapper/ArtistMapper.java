@@ -19,7 +19,7 @@ public interface ArtistMapper {
     @Mapping(target = "summary", source = "artist.summary", qualifiedByName = "mapByteArrayToString")
     @Mapping(target = "biography", source = "artist.biography", qualifiedByName = "mapByteArrayToString")
     ArtistResponse convertToArtistResponse(Artist artist, AssetResponse profileImage,
-                                           List<AssetResponse> workImage, List<ArtistBiographyVideoResponse> videoUrls);
+                                           List<AssetResponse> workAssets, List<ArtistBiographyVideoResponse> videoUrls);
 
     @Mapping(target = "id", source = "artist.id")
     ArtistPageResponse convertToArtistPageResponse(Artist artist, AssetResponse profileImage);
