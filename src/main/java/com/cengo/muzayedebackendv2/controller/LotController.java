@@ -36,6 +36,13 @@ public class LotController {
         return ResponseEntity.ok(lotService.updateLot(lotId, lotUpdateRequest));
     }
 
+    @AdminRole
+    @DeleteMapping("/{lotId}")
+    public ResponseEntity<LotResponse> delete(@PathVariable UUID lotId) {
+        lotService.deleteLot(lotId);
+        return ResponseEntity.ok().build();
+    }
+
     @UserRole
     @GetMapping("/{lotId}")
     public ResponseEntity<LotResponse> getLot(@PathVariable UUID lotId) {

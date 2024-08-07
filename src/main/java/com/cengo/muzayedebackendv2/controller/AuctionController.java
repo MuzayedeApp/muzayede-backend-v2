@@ -39,6 +39,7 @@ public class AuctionController {
         return ResponseEntity.ok(auctionService.updateAuction(auctionId, auctionUpdateRequest));
     }
 
+    @AdminRole
     @DeleteMapping("/{auctionId}")
     public ResponseEntity<Object> delete(@PathVariable UUID auctionId) {
         auctionService.deleteAuction(auctionId);
