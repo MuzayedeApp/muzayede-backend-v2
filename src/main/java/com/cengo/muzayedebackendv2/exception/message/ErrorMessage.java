@@ -6,11 +6,12 @@ import lombok.Getter;
 public enum ErrorMessage implements BaseErrorMessage {
     ITEM_NOT_FOUND("Verilen Id ile eşleşen kayıt bulunamadı.", "Id kontrol ediniz!"),
     MAIL_NOT_SEND("Mail servisi yanıt vermeyi durdurdu.", "Mail gönderilemedi!"),
-    FORBIDDEN_REQUEST("Erişim reddedildi.", "Yetkisiz Erişim"),
-    TOKEN_EXPIRED("Tokenın süresi doldu.", "Token Hatası"),
-    TOKEN_INVALID("Token geçerli değil.", "Token Hatası"),
+    FORBIDDEN_REQUEST("Erişim reddedildi.", "Yetkisiz Erişim!"),
+    TOKEN_EXPIRED("Tokenın süresi doldu.", "Token Hatası!"),
+    TOKEN_INVALID("Token geçerli değil.", "Token Hatası!"),
     MULTIPART_FILE("Multipart isteği gerekli alanları gönderilmedi.", "Hatalı istek!"),
-    FILE_NOT_UPLOADED("Dosya okunurken hata meydan geldi.", "Dosya yüklenemedi");
+    FILE_NOT_UPLOADED("Dosya okunurken hata meydan geldi.", "Dosya yüklenemedi!"),
+    FILE_NOT_DELETED("Bu dosya tipi silinemez.", "Dosya silinemedi!");
 
 
 

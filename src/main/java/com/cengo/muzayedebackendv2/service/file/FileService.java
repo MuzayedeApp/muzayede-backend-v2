@@ -35,6 +35,7 @@ public class FileService {
 
     }
 
+    @Retryable(maxAttempts = 5)
     public void deleteFile(String fileName) {
         awsS3Client.deleteObject(bucketName, fileName);
     }

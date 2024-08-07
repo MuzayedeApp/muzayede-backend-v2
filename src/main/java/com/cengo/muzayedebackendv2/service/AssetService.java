@@ -4,7 +4,10 @@ import com.cengo.muzayedebackendv2.config.properties.AppProperties;
 import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
 import com.cengo.muzayedebackendv2.domain.entity.Asset;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
+import com.cengo.muzayedebackendv2.domain.entity.enums.AssetMimeType;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
+import com.cengo.muzayedebackendv2.exception.BadRequestException;
+import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
 import com.cengo.muzayedebackendv2.mapper.AssetMapper;
 import com.cengo.muzayedebackendv2.repository.AssetRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
@@ -17,6 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 @Service
 @Validated
@@ -34,6 +38,11 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
     }
 
     @Transactional
+    public List<AssetResponse> saveAssets(@Valid List<SaveAssetDTO> saveRequests) {
+        return saveRequests.stream().map(this::saveAsset).toList();
+    }
+
+    @Transactional
     public AssetResponse saveAsset(@Valid SaveAssetDTO saveRequest) {
         Asset asset = save(assetMapper.convertToAsset(saveRequest));
         String url = uploadFile(asset.getId(), saveRequest.file());
@@ -41,12 +50,6 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
 
         return assetMapper.convertToAssetResponse(asset);
     }
-
-    @Transactional
-    public List<AssetResponse> saveAssets(@Valid List<SaveAssetDTO> saveRequests) {
-        return saveRequests.stream().map(this::saveAsset).toList();
-    }
-
 
     public AssetResponse getAssetByReferenceIdAndType(UUID referenceId, AssetDomainType type) {
         if (type == AssetDomainType.AUCTION_COVER_IMAGE) {
@@ -57,6 +60,45 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
 
     public List<AssetResponse> getAssetsByReferenceIdAndType(UUID referenceId, AssetDomainType type) {
         return assetMapper.convertToAssetResponses(getRepository().findAllByReferenceIdAndDomainTypeOrderByOrderNo(referenceId, type));
+    }
+
+    public AssetResponse updateAsset(UUID assetId, MultipartFile file) {
+        var asset = getById(assetId);
+        uploadFile(assetId, file);
+        asset.setMimeType(AssetMimeType.fromFile(file));
+        return assetMapper.convertToAssetResponse(save(asset));
+    }
+
+    @Transactional
+    public void deleteAsset(UUID assetId) {
+        var asset = getById(assetId);
+        if (Boolean.FALSE.equals(asset.getDomainType().isDeletable()) ) {
+            throw new BadRequestException(ErrorMessage.FILE_NOT_DELETED);
+        }
+        var referenceAssets = getRepository()
+                .findAllByReferenceIdAndDomainTypeOrderByOrderNo(asset.getReferenceId(), asset.getDomainType())
+                .stream()
+                .filter(refAsset -> refAsset.getId() != assetId)
+                .toList();
+
+        IntStream.range(0, referenceAssets.size())
+                .forEach(index -> referenceAssets.get(index).setOrderNo(index + 1));
+        saveAll(referenceAssets);
+
+        fileService.deleteFile(String.valueOf(assetId));
+        delete(assetId);
+    }
+
+    public List<AssetResponse> changeOrder(UUID id1, UUID id2) {
+        var asset1 = getById(id1);
+        var asset2 = getById(id2);
+
+        int tmpOrderNo = asset1.getOrderNo();
+        asset1.setOrderNo(asset2.getOrderNo());
+        asset2.setOrderNo(tmpOrderNo);
+
+        var assets = saveAll(List.of(asset1, asset2));
+        return assets.stream().map(assetMapper::convertToAssetResponse).toList();
     }
 
 
