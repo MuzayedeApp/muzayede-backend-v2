@@ -48,16 +48,16 @@ public class ArtistController {
         return ResponseEntity.ok().build();
     }
 
-    @UserRole
-    @GetMapping
-    public ResponseEntity<Page<ArtistPageResponse>> getAllArtists(Pageable pageable) {
-        return ResponseEntity.ok(artistService.getAllArtists(pageable));
-    }
-
     @AdminRole
     @GetMapping("/name")
     public ResponseEntity<List<ArtistNameResponse>> getAllArtistNames() {
         return ResponseEntity.ok(artistService.getArtistNames());
+    }
+
+    @UserRole
+    @GetMapping
+    public ResponseEntity<Page<ArtistPageResponse>> getAllArtists(Pageable pageable) {
+        return ResponseEntity.ok(artistService.getAllArtists(pageable));
     }
 
     @UserRole
