@@ -44,7 +44,7 @@ public class Lot extends BaseEntity {
     @NotNull
     @Column(name = "state", nullable = false)
     @Enumerated(EnumType.STRING)
-    private LotState state;
+    private LotState state = LotState.INITIAL;
 
     @NotNull
     @Column(name = "artist_id", nullable = false)

@@ -1,0 +1,67 @@
+package com.cengo.muzayedebackendv2.service;
+
+import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
+import com.cengo.muzayedebackendv2.domain.entity.Lot;
+import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
+import com.cengo.muzayedebackendv2.domain.request.LotSaveRequest;
+import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
+import com.cengo.muzayedebackendv2.domain.response.LotResponse;
+import com.cengo.muzayedebackendv2.mapper.LotMapper;
+import com.cengo.muzayedebackendv2.repository.LotRepository;
+import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.IntStream;
+
+@Service
+public class LotService extends BaseEntityService<Lot, LotRepository> {
+
+    private final AssetService assetService;
+    private final LotMapper lotMapper;
+
+    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper) {
+        super(repository);
+        this.assetService = assetService;
+        this.lotMapper = lotMapper;
+    }
+
+    @Transactional
+    public LotResponse saveLot(LotSaveRequest request, MultipartFile coverImage, List<MultipartFile> images) {
+        Lot lot = save(lotMapper.convertToLot(request));
+
+        var coverImageAsset = saveLotCoverImage(coverImage, lot.getId());
+        var mediaAssets = saveLotMediaImages(images, lot.getId());
+
+        return lotMapper.convertToLotResponse(lot, coverImageAsset, mediaAssets);
+    }
+
+
+    private AssetResponse saveLotCoverImage(MultipartFile coverImage, UUID lotId) {
+        return assetService.saveAsset(
+                SaveAssetDTO.builder()
+                        .referenceId(lotId)
+                        .file(coverImage)
+                        .domainType(AssetDomainType.LOT_COVER)
+                        .build()
+        );
+    }
+
+    private List<AssetResponse> saveLotMediaImages(List<MultipartFile> images, UUID lotId) {
+        List<SaveAssetDTO> assetsToSave = IntStream.range(0, images.size())
+                .mapToObj(index ->
+                        SaveAssetDTO.builder()
+                                .referenceId(lotId)
+                                .file(images.get(index))
+                                .domainType(AssetDomainType.LOT_MEDIA)
+                                .orderNo(index + 1)
+                                .build()
+
+                ).toList();
+
+        return assetService.saveAssets(assetsToSave);
+    }
+}
