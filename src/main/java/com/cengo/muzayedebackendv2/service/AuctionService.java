@@ -1,6 +1,6 @@
 package com.cengo.muzayedebackendv2.service;
 
-import com.cengo.muzayedebackendv2.domain.dto.CreateAssetDTO;
+import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
 import com.cengo.muzayedebackendv2.domain.entity.Auction;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
 import com.cengo.muzayedebackendv2.domain.request.AuctionSaveRequest;
@@ -32,12 +32,12 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
     public AuctionResponse saveAuction(AuctionSaveRequest auctionSaveRequest, MultipartFile coverImage) {
         Auction auction = save(auctionMapper.convertToAuction(auctionSaveRequest));
 
-        CreateAssetDTO dto = CreateAssetDTO.builder()
+        SaveAssetDTO dto = SaveAssetDTO.builder()
                 .referenceId(auction.getId())
                 .domainType(AssetDomainType.AUCTION_COVER_IMAGE)
                 .file(coverImage)
                 .build();
-        AssetResponse asset = assetService.createAsset(dto);
+        AssetResponse asset = assetService.saveAsset(dto);
 
         return auctionMapper.convertToAuctionResponse(auction, asset);
     }

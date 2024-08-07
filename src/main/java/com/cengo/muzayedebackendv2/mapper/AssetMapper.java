@@ -1,6 +1,6 @@
 package com.cengo.muzayedebackendv2.mapper;
 
-import com.cengo.muzayedebackendv2.domain.dto.CreateAssetDTO;
+import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
 import com.cengo.muzayedebackendv2.domain.entity.Asset;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetMimeType;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
@@ -14,7 +14,7 @@ import org.springframework.web.multipart.MultipartFile;
 public interface AssetMapper {
 
     @Mapping(target = "mimeType", source = "file", qualifiedByName = "mapMimeType")
-    Asset convertToAsset(CreateAssetDTO createRequest);
+    Asset convertToAsset(SaveAssetDTO saveRequest);
 
     @Mapping(target = "type", source = "mimeType")
     AssetResponse convertToAssetResponse(Asset asset);

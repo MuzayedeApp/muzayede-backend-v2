@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -30,6 +31,10 @@ public abstract class BaseEntityService<E extends BaseEntity, R extends JpaRepos
 
         entity = repository.save(entity);
         return entity;
+    }
+
+    protected List<E> saveAll(List<E> entities) {
+        return entities.stream().map(this::save).toList();
     }
 
     protected E getById(UUID id) {

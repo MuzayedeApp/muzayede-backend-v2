@@ -1,6 +1,6 @@
 package com.cengo.muzayedebackendv2.domain.validation;
 
-import com.cengo.muzayedebackendv2.domain.dto.CreateAssetDTO;
+import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetMimeType;
 import jakarta.validation.Constraint;
 import jakarta.validation.ConstraintValidator;
@@ -23,10 +23,10 @@ public @interface CompatibleType {
 
     Class<? extends Payload>[] payload() default {};
 
-    class Validator implements ConstraintValidator<CompatibleType, CreateAssetDTO> {
+    class Validator implements ConstraintValidator<CompatibleType, SaveAssetDTO> {
 
         @Override
-        public boolean isValid(CreateAssetDTO request, ConstraintValidatorContext constraintValidatorContext) {
+        public boolean isValid(SaveAssetDTO request, ConstraintValidatorContext constraintValidatorContext) {
             MultipartFile file = request.file();
             AssetMimeType mimeType = AssetMimeType.fromFile(file);
             return request.domainType().isValid(mimeType);

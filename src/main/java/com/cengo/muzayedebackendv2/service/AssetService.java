@@ -1,7 +1,7 @@
 package com.cengo.muzayedebackendv2.service;
 
 import com.cengo.muzayedebackendv2.config.properties.AppProperties;
-import com.cengo.muzayedebackendv2.domain.dto.CreateAssetDTO;
+import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
 import com.cengo.muzayedebackendv2.domain.entity.Asset;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.mapper.AssetMapper;
@@ -32,9 +32,9 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
     }
 
     @Transactional
-    public AssetResponse createAsset(@Valid CreateAssetDTO createRequests) {
-        Asset asset = save(assetMapper.convertToAsset(createRequests));
-        String url = uploadFile(asset.getId(), createRequests.file());
+    public AssetResponse saveAsset(@Valid SaveAssetDTO saveRequest) {
+        Asset asset = save(assetMapper.convertToAsset(saveRequest));
+        String url = uploadFile(asset.getId(), saveRequest.file());
         asset.setUrl(url);
 
         return assetMapper.convertToAssetResponse(asset);

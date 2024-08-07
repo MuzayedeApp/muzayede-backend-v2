@@ -10,7 +10,7 @@ import java.util.UUID;
 
 @Builder
 @CompatibleType
-public record CreateAssetDTO(
+public record SaveAssetDTO(
         @NotNull UUID referenceId,
         @NotNull MultipartFile file,
         @NotNull AssetDomainType domainType,
