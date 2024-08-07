@@ -4,6 +4,7 @@ import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
 import com.cengo.muzayedebackendv2.domain.entity.Lot;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
 import com.cengo.muzayedebackendv2.domain.request.LotSaveRequest;
+import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.LotResponse;
 import com.cengo.muzayedebackendv2.mapper.LotMapper;
@@ -35,6 +36,23 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
 
         var coverImageAsset = saveLotCoverImage(coverImage, lot.getId());
         var mediaAssets = saveLotMediaImages(images, lot.getId());
+
+        return lotMapper.convertToLotResponse(lot, coverImageAsset, mediaAssets);
+    }
+
+    @Transactional
+    public LotResponse updateLot(UUID lotId, LotUpdateRequest lotUpdateRequest) {
+        Lot lot = getById(lotId);
+        lotMapper.updateLot(lot, lotUpdateRequest);
+        save(lot);
+
+        return getLotById(lotId);
+    }
+
+    private LotResponse getLotById(UUID lotId) {
+        Lot lot = getById(lotId);
+        var coverImageAsset = assetService.getAssetByReferenceIdAndType(lotId, AssetDomainType.LOT_COVER);
+        var mediaAssets = assetService.getAssetsByReferenceIdAndType(lotId, AssetDomainType.LOT_MEDIA);
 
         return lotMapper.convertToLotResponse(lot, coverImageAsset, mediaAssets);
     }

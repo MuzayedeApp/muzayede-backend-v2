@@ -1,6 +1,7 @@
 package com.cengo.muzayedebackendv2.controller;
 
 import com.cengo.muzayedebackendv2.domain.request.LotSaveRequest;
+import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.LotResponse;
 import com.cengo.muzayedebackendv2.security.permission.AdminRole;
 import com.cengo.muzayedebackendv2.service.LotService;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/lots")
@@ -24,5 +26,12 @@ public class LotController {
                                             @RequestPart MultipartFile coverImage,
                                             @RequestPart List<MultipartFile> assets) {
         return ResponseEntity.ok(lotService.saveLot(lotSaveRequest, coverImage, assets));
+    }
+
+    @AdminRole
+    @PutMapping("/{lotId}")
+    public ResponseEntity<LotResponse> update(@PathVariable UUID lotId,
+                                              @RequestBody @Valid LotUpdateRequest lotUpdateRequest) {
+        return ResponseEntity.ok(lotService.updateLot(lotId, lotUpdateRequest));
     }
 }
