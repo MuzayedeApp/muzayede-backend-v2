@@ -19,8 +19,6 @@ import java.util.List;
 
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = "spring", uses = {PasswordEncoderMapper.class})
 public interface UserMapper {
-    @Mapping(target = "approved", constant = "false")
-    @Mapping(target = "role", constant = "USER")
     @Mapping(target = "password", qualifiedBy = EncodedMapping.class)
     User convertToUser(UserSaveRequest request);
 

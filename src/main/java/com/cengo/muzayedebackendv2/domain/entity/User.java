@@ -58,12 +58,12 @@ public class User extends BaseEntity {
 
     @NotNull
     @Column(name = "approved", nullable = false)
-    private Boolean approved;
+    private Boolean approved = false;
 
     @NotNull
     @Column(name = "role", nullable = false)
     @Enumerated(EnumType.STRING)
-    private UserRole role;
+    private UserRole role = UserRole.USER;
 
     @Transient
     private Long idNumber;

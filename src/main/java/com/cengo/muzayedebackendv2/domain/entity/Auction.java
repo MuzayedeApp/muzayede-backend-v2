@@ -46,5 +46,5 @@ public class Auction extends BaseEntity {
     @NotNull
     @Column(name = "state", nullable = false)
     @Enumerated(EnumType.STRING)
-    private AuctionState state;
+    private AuctionState state = AuctionState.DRAFT;
 }
