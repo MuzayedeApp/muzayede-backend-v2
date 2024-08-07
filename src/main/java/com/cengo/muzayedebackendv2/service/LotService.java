@@ -49,7 +49,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         return getLotById(lotId);
     }
 
-    private LotResponse getLotById(UUID lotId) {
+    public LotResponse getLotById(UUID lotId) {
         Lot lot = getById(lotId);
         var coverImageAsset = assetService.getAssetByReferenceIdAndType(lotId, AssetDomainType.LOT_COVER);
         var mediaAssets = assetService.getAssetsByReferenceIdAndType(lotId, AssetDomainType.LOT_MEDIA);

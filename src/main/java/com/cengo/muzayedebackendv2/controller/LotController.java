@@ -4,6 +4,7 @@ import com.cengo.muzayedebackendv2.domain.request.LotSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.LotResponse;
 import com.cengo.muzayedebackendv2.security.permission.AdminRole;
+import com.cengo.muzayedebackendv2.security.permission.UserRole;
 import com.cengo.muzayedebackendv2.service.LotService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -33,5 +34,11 @@ public class LotController {
     public ResponseEntity<LotResponse> update(@PathVariable UUID lotId,
                                               @RequestBody @Valid LotUpdateRequest lotUpdateRequest) {
         return ResponseEntity.ok(lotService.updateLot(lotId, lotUpdateRequest));
+    }
+
+    @UserRole
+    @GetMapping("/{lotId}")
+    public ResponseEntity<LotResponse> getLot(@PathVariable UUID lotId) {
+        return ResponseEntity.ok(lotService.getLotById(lotId));
     }
 }
