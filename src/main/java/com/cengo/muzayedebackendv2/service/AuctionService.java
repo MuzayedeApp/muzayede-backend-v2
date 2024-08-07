@@ -9,6 +9,7 @@ import com.cengo.muzayedebackendv2.domain.request.AuctionUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.AuctionDraftResponse;
 import com.cengo.muzayedebackendv2.domain.response.AuctionResponse;
+import com.cengo.muzayedebackendv2.exception.BadRequestException;
 import com.cengo.muzayedebackendv2.exception.ItemNotFoundException;
 import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
 import com.cengo.muzayedebackendv2.mapper.AuctionMapper;
@@ -61,6 +62,10 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
 
     @Transactional
     public void deleteAuction(UUID auctionId) {
+        var auction = getById(auctionId);
+        if (!auction.getState().isDeletable()) {
+            throw new BadRequestException(ErrorMessage.AUCTION_NOT_DELETED);
+        }
         lotService.deleteAllByAuctionId(auctionId);
         assetService.deleteAllByReferenceId(auctionId);
         delete(auctionId);

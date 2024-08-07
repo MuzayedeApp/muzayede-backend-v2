@@ -11,8 +11,11 @@ public enum ErrorMessage implements BaseErrorMessage {
     TOKEN_INVALID("Token geçerli değil.", "Token Hatası!"),
     MULTIPART_FILE("Multipart isteği gerekli alanları gönderilmedi.", "Hatalı istek!"),
     FILE_NOT_UPLOADED("Dosya okunurken hata meydan geldi.", "Dosya yüklenemedi!"),
-    FILE_NOT_DELETED("Bu dosya tipi silinemez.", "Dosya silinemedi!"),
+    ASSET_NOT_DELETED("Bu dosya tipi silinemez.", "Dosya silinemedi!"),
+    AUCTION_NOT_DELETED("Taslak olmayan müzayede silinemez.", "Taslak silinemedi!"),
+    LOT_NOT_DELETED("Taslak olmayan eser silinemez.", "Eser silinemedi!"),
     CURRENT_AUCTION_NOT_FOUND("Aktif müzayedemiz bulunmamaktadır. Yakında görüşmek dileğiyle...");
+
 
 
 

@@ -7,6 +7,8 @@ import com.cengo.muzayedebackendv2.domain.request.LotSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.LotResponse;
+import com.cengo.muzayedebackendv2.exception.BadRequestException;
+import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
 import com.cengo.muzayedebackendv2.mapper.LotMapper;
 import com.cengo.muzayedebackendv2.repository.LotRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
@@ -59,6 +61,10 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
 
     @Transactional
     public void deleteLot(UUID lotId) {
+        var lot = getById(lotId);
+        if (!lot.getState().isDeletable()) {
+            throw new BadRequestException(ErrorMessage.LOT_NOT_DELETED);
+        }
         assetService.deleteAllByReferenceId(lotId);
         delete(lotId);
     }

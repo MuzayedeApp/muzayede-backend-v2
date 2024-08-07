@@ -80,8 +80,8 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
     @Transactional
     public void deleteAsset(UUID assetId) {
         var asset = getById(assetId);
-        if (Boolean.FALSE.equals(asset.getDomainType().isDeletable()) ) {
-            throw new BadRequestException(ErrorMessage.FILE_NOT_DELETED);
+        if (Boolean.FALSE.equals(asset.getDomainType().isDeletable())) {
+            throw new BadRequestException(ErrorMessage.ASSET_NOT_DELETED);
         }
         var referenceAssets = getRepository()
                 .findAllByReferenceIdAndDomainTypeOrderByOrderNo(asset.getReferenceId(), asset.getDomainType())
