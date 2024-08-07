@@ -9,5 +9,5 @@ import java.util.UUID;
 
 @Repository
 public interface ArtistBiographyVideoRepository extends JpaRepository<ArtistBiographyVideo, UUID> {
-    List<ArtistBiographyVideo> findAllByArtistId(UUID artistId);
+    List<ArtistBiographyVideo> findAllByArtistIdOrderByOrder(UUID artistId);
 }

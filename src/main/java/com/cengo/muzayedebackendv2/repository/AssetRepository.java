@@ -14,5 +14,5 @@ public interface AssetRepository extends JpaRepository<Asset, UUID> {
 
     Asset findByReferenceIdAndDomainType(UUID referenceId, AssetDomainType type);
 
-    List<Asset> findAllByReferenceIdAndDomainType(UUID referenceId, AssetDomainType type);
+    List<Asset> findAllByReferenceIdAndDomainTypeOrderByOrderNo(UUID referenceId, AssetDomainType type);
 }

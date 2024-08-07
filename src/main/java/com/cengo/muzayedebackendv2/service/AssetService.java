@@ -56,7 +56,7 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
     }
 
     public List<AssetResponse> getAssetsByReferenceIdAndType(UUID referenceId, AssetDomainType type) {
-        return assetMapper.convertToAssetResponses(getRepository().findAllByReferenceIdAndDomainType(referenceId, type));
+        return assetMapper.convertToAssetResponses(getRepository().findAllByReferenceIdAndDomainTypeOrderByOrderNo(referenceId, type));
     }
 
 
