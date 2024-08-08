@@ -1,5 +1,6 @@
 package com.cengo.muzayedebackendv2.domain.request;
 
+import com.cengo.muzayedebackendv2.domain.validation.IsUpdatable;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -11,6 +12,6 @@ public record LotSaveRequest(
         @NotBlank String description,
         @NotNull @Positive Integer initialPrice,
         @NotNull UUID artistId,
-        @NotNull UUID auctionId
+        @IsUpdatable(IsUpdatable.EntityType.AUCTION) @NotNull UUID auctionId
 ) {
 }
