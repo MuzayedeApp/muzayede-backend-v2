@@ -28,9 +28,7 @@ public class AssetController {
     }
 
     @DeleteMapping("/{assetId}")
-    public ResponseEntity<Object> delete(@PathVariable
-                                         @IsDeletableAsset
-                                         UUID assetId) {
+    public ResponseEntity<Object> delete(@PathVariable @IsDeletableAsset UUID assetId) {
         assetService.deleteAsset(assetId);
         return ResponseEntity.ok().build();
     }
