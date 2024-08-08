@@ -10,7 +10,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Getter
@@ -39,14 +38,7 @@ public abstract class BaseEntityService<E extends BaseEntity, R extends JpaRepos
     }
 
     protected E getById(UUID id) {
-        Optional<E> optionalE = repository.findById(id);
-        E entity;
-        if (optionalE.isPresent()) {
-            entity = optionalE.get();
-        } else {
-            throw new ItemNotFoundException(ErrorMessage.ITEM_NOT_FOUND);
-        }
-        return entity;
+        return repository.findById(id).orElseThrow(() -> new ItemNotFoundException(ErrorMessage.ITEM_NOT_FOUND));
     }
 
     protected Page<E> findAll(Pageable pageable) {
