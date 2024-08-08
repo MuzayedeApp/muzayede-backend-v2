@@ -71,6 +71,16 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
         delete(auctionId);
     }
 
+    @Transactional
+    public AuctionResponse setReady(UUID auctionId) {
+        Auction auction = getById(auctionId);
+        auction.setState(AuctionState.READY);
+        var coverAsset = assetService.getAssetByReferenceIdAndType(auctionId, AssetDomainType.AUCTION_COVER_IMAGE);
+
+        lotService.setLotsReady(auctionId, auction.getEndDate());
+        return auctionMapper.convertToAuctionResponse(save(auction), coverAsset);
+    }
+
     public AuctionResponse getCurrentAuction() {
         Auction auction = getRepository().findByState(AuctionState.READY)
                 .orElseThrow(() -> new ItemNotFoundException(ErrorMessage.CURRENT_AUCTION_NOT_FOUND));

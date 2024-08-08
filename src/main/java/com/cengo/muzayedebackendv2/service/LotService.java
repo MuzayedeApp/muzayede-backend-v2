@@ -3,6 +3,7 @@ package com.cengo.muzayedebackendv2.service;
 import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
 import com.cengo.muzayedebackendv2.domain.entity.Lot;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
+import com.cengo.muzayedebackendv2.domain.entity.enums.LotState;
 import com.cengo.muzayedebackendv2.domain.request.LotSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.IntStream;
@@ -75,6 +77,17 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         var mediaAssets = assetService.getAssetsByReferenceIdAndType(lotId, AssetDomainType.LOT_MEDIA);
 
         return lotMapper.convertToLotResponse(lot, coverImageAsset, mediaAssets);
+    }
+
+    public void setLotsReady(UUID auctionId, LocalDateTime endDate) {
+        var lots = getRepository().findAllByAuctionId(auctionId);
+        IntStream.range(0, lots.size()).forEach(index -> {
+            var lot = lots.get(index);
+            lot.setLotNumber(index + 1);
+            lot.setEndTime(endDate.plusMinutes(index));
+            lot.setState(LotState.READY);
+        });
+        saveAll(lots);
     }
 
 

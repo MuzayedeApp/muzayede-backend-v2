@@ -47,6 +47,12 @@ public class AuctionController {
     }
 
     @AdminRole
+    @PatchMapping("/{auctionId}/set-ready")
+    public ResponseEntity<AuctionResponse> setReady(@PathVariable UUID auctionId) {
+        return ResponseEntity.ok(auctionService.setReady(auctionId));
+    }
+
+    @AdminRole
     @GetMapping("/drafts")
     public ResponseEntity<List<AuctionDraftResponse>> getDraftAuctions() {
         return ResponseEntity.ok(auctionService.getDraftAuctions());
