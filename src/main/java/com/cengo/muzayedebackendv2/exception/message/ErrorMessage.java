@@ -12,8 +12,8 @@ public enum ErrorMessage implements BaseErrorMessage {
     MULTIPART_FILE("Multipart isteği gerekli alanları gönderilmedi.", "Hatalı istek!"),
     FILE_NOT_UPLOADED("Dosya okunurken hata meydan geldi.", "Dosya yüklenemedi!"),
     ASSET_NOT_DELETED("Bu dosya tipi silinemez.", "Dosya silinemedi!"),
-    AUCTION_NOT_DELETED("Taslak olmayan müzayede silinemez.", "Taslak silinemedi!"),
-    LOT_NOT_DELETED("Taslak olmayan eser silinemez.", "Eser silinemedi!"),
+    AUCTION_NOT_UPDATED("Taslak olmayan müzayede değiştirilemez.", "Taslak güncellenmedi!"),
+    LOT_NOT_UPDATED("Taslak olmayan eser değiştirilemez.", "Eser güncellenmedi!"),
     CURRENT_AUCTION_NOT_FOUND("Aktif müzayedemiz bulunmamaktadır. Yakında görüşmek dileğiyle...");
 
 

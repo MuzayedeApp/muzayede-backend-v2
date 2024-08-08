@@ -10,13 +10,13 @@ public enum LotState {
     WAITING_FOR_APPROVAL(false),
     WAITING_FOR_PAYMENT(false);
 
-    private final Boolean deletable;
+    private final Boolean updatable;
 
-    LotState(Boolean deletable) {
-        this.deletable = deletable;
+    LotState(Boolean updatable) {
+        this.updatable = updatable;
     }
 
-    public Boolean isDeletable() {
-        return deletable;
+    public Boolean isUpdatable() {
+        return updatable;
     }
 }
