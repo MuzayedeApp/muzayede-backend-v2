@@ -19,7 +19,7 @@ public record LotResponse(
         Integer lotNumber,
         LocalDateTime startTime,
         LocalDateTime endTime,
-        LocalDateTime extendedSaleEndTime,
+        LocalDateTime extendedEndTime,
         UUID winnerBidId,
         AssetResponse coverImage,
         List<AssetResponse> mediaAssets

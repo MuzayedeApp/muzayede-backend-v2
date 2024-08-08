@@ -64,7 +64,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     @Transactional
     public void deleteLot(UUID lotId) {
         var lot = getById(lotId);
-        if (!lot.getState().isDeletable()) {
+        if (Boolean.FALSE.equals(lot.getState().isDeletable())) {
             throw new BadRequestException(ErrorMessage.LOT_NOT_DELETED);
         }
         assetService.deleteAllByReferenceId(lotId);
@@ -79,12 +79,12 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         return lotMapper.convertToLotResponse(lot, coverImageAsset, mediaAssets);
     }
 
-    public void setLotsReady(UUID auctionId, LocalDateTime endDate) {
+    public void setLotsReady(UUID auctionId, LocalDateTime endTime) {
         var lots = getRepository().findAllByAuctionId(auctionId);
         IntStream.range(0, lots.size()).forEach(index -> {
             var lot = lots.get(index);
             lot.setLotNumber(index + 1);
-            lot.setEndTime(endDate.plusMinutes(index));
+            lot.setEndTime(endTime.plusMinutes(index));
             lot.setState(LotState.READY);
         });
         saveAll(lots);

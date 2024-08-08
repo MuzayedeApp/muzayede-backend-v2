@@ -63,7 +63,7 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
     @Transactional
     public void deleteAuction(UUID auctionId) {
         var auction = getById(auctionId);
-        if (!auction.getState().isDeletable()) {
+        if (Boolean.FALSE.equals(auction.getState().isDeletable())) {
             throw new BadRequestException(ErrorMessage.AUCTION_NOT_DELETED);
         }
         lotService.deleteAllByAuctionId(auctionId);
@@ -77,7 +77,7 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
         auction.setState(AuctionState.READY);
         var coverAsset = assetService.getAssetByReferenceIdAndType(auctionId, AssetDomainType.AUCTION_COVER_IMAGE);
 
-        lotService.setLotsReady(auctionId, auction.getEndDate());
+        lotService.setLotsReady(auctionId, auction.getEndTime());
         return auctionMapper.convertToAuctionResponse(save(auction), coverAsset);
     }
 
@@ -88,7 +88,7 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
     }
 
     public Page<AuctionResponse> getPastAuctions(Pageable pageable) {
-        Page<Auction> pastAuctions = getRepository().findAllByStateOrderByEndDateDesc(AuctionState.COMPLETED, pageable);
+        Page<Auction> pastAuctions = getRepository().findAllByStateOrderByEndTimeDesc(AuctionState.COMPLETED, pageable);
 
         return pastAuctions.map(this::getAuctionResponse);
     }

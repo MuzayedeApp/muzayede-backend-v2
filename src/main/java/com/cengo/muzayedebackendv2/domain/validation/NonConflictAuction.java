@@ -40,7 +40,7 @@ public @interface NonConflictAuction {
             if (auction.getState() == AuctionState.DRAFT) return true;
 
             entityManager.setFlushMode(FlushModeType.COMMIT);
-            var exists = auctionRepository.existsByEndDateAfterAndStateNotAndIdNot(auction.getStartDate(), AuctionState.DRAFT, auction.getId());
+            var exists = auctionRepository.existsByEndTimeAfterAndStateNotAndIdNot(auction.getStartTime(), AuctionState.DRAFT, auction.getId());
             entityManager.setFlushMode(FlushModeType.AUTO);
 
             return  !exists;

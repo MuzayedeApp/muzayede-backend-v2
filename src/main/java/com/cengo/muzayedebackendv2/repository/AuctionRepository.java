@@ -14,11 +14,11 @@ import java.util.UUID;
 
 @Repository
 public interface AuctionRepository extends JpaRepository<Auction, UUID> {
-    boolean existsByEndDateAfterAndStateNotAndIdNot(LocalDateTime startDate, AuctionState state, UUID id);
+    boolean existsByEndTimeAfterAndStateNotAndIdNot(LocalDateTime startTime, AuctionState state, UUID id);
 
     Optional<Auction> findByState(AuctionState auctionState);
 
-    Page<Auction> findAllByStateOrderByEndDateDesc(AuctionState auctionState, Pageable pageable);
+    Page<Auction> findAllByStateOrderByEndTimeDesc(AuctionState auctionState, Pageable pageable);
 
     List<Auction> findAllByStateOrderByName(AuctionState auctionState);
 }

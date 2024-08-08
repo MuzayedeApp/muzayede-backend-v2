@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 public record AuctionSaveRequest (
         @NotBlank String name,
         @NotBlank String description,
-        @NotNull @Future LocalDateTime startDate,
-        @NotNull @Future LocalDateTime endDate
+        @NotNull @Future LocalDateTime startTime,
+        @NotNull @Future LocalDateTime endTime
 ) {
 }

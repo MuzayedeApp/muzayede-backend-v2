@@ -26,8 +26,8 @@ public @interface ValidTimes {
 
         @Override
         public boolean isValid(Auction auction, ConstraintValidatorContext constraintValidatorContext) {
-            LocalDateTime start = auction.getStartDate();
-            LocalDateTime end = auction.getEndDate();
+            LocalDateTime start = auction.getStartTime();
+            LocalDateTime end = auction.getEndTime();
 
             return start.isBefore(end);
         }

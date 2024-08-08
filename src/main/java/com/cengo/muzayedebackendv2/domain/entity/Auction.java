@@ -35,13 +35,13 @@ public class Auction extends BaseEntity {
 
     @Future
     @NotNull
-    @Column(name = "start_date", nullable = false)
-    private LocalDateTime startDate;
+    @Column(name = "start_time", nullable = false)
+    private LocalDateTime startTime;
 
     @Future
     @NotNull
-    @Column(name = "end_date", nullable = false)
-    private LocalDateTime endDate;
+    @Column(name = "end_time", nullable = false)
+    private LocalDateTime endTime;
 
     @NotNull
     @Column(name = "state", nullable = false)

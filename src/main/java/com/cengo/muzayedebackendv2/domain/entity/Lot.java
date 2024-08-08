@@ -69,8 +69,8 @@ public class Lot extends BaseEntity {
     private LocalDateTime endTime;
 
     @Future
-    @Column(name = "extended_sale_end_time")
-    private LocalDateTime extendedSaleEndTime;
+    @Column(name = "extended_end_time")
+    private LocalDateTime extendedEndTime;
 
     @Column(name = "winner_bid_id")
     private UUID winnerBidId;
