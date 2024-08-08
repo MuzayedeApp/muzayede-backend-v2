@@ -9,7 +9,6 @@ import com.cengo.muzayedebackendv2.domain.request.AuctionUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.AuctionDraftResponse;
 import com.cengo.muzayedebackendv2.domain.response.AuctionResponse;
-import com.cengo.muzayedebackendv2.domain.validation.IsUpdatable;
 import com.cengo.muzayedebackendv2.exception.ItemNotFoundException;
 import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
 import com.cengo.muzayedebackendv2.mapper.AuctionMapper;
@@ -19,14 +18,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
 
 @Service
-@Validated
 public class AuctionService extends BaseEntityService<Auction, AuctionRepository> {
     private final AssetService assetService;
     private final AuctionMapper auctionMapper;
@@ -55,7 +52,7 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
     }
 
     @Transactional
-    public AuctionResponse updateAuction(@IsUpdatable UUID auctionId, AuctionUpdateRequest auctionUpdateRequest) {
+    public AuctionResponse updateAuction(UUID auctionId, AuctionUpdateRequest auctionUpdateRequest) {
         Auction auction = getById(auctionId);
         auctionMapper.updateAuction(auction, auctionUpdateRequest);
 
@@ -63,14 +60,14 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
     }
 
     @Transactional
-    public void deleteAuction(@IsUpdatable UUID auctionId) {
+    public void deleteAuction(UUID auctionId) {
         lotService.deleteAllByAuctionId(auctionId);
         assetService.deleteAllByReferenceId(auctionId);
         delete(auctionId);
     }
 
     @Transactional
-    public AuctionResponse setReady(@IsUpdatable UUID auctionId) {
+    public AuctionResponse setReady(UUID auctionId) {
         Auction auction = getById(auctionId);
         auction.setState(AuctionState.READY);
 

@@ -3,11 +3,9 @@ package com.cengo.muzayedebackendv2.domain.validation;
 import com.cengo.muzayedebackendv2.exception.BadRequestException;
 import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
 import com.cengo.muzayedebackendv2.repository.AuctionRepository;
-import com.cengo.muzayedebackendv2.repository.LotRepository;
-import jakarta.validation.Constraint;
-import jakarta.validation.ConstraintValidator;
-import jakarta.validation.ConstraintValidatorContext;
-import jakarta.validation.Payload;
+import jakarta.validation.*;
+import org.springframework.context.ApplicationContext;
+import org.springframework.stereotype.Component;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -15,42 +13,64 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import java.util.UUID;
 
-@Constraint(validatedBy = {IsUpdatable.Validator.class})
+@Constraint(validatedBy = {IsUpdatable.ValidatorFactory.class})
 @Target({ ElementType.PARAMETER })
 @Retention(RetentionPolicy.RUNTIME)
 public @interface IsUpdatable {
-    String message() default "guncellenemez!";
+    String message() default "";
 
     Class<?>[] groups() default {};
 
     Class<? extends Payload>[] payload() default {};
 
-    class Validator implements ConstraintValidator<IsUpdatable, UUID> {
+    EntityType entity();
 
-        private final AuctionRepository auctionRepository;
-        private final LotRepository lotRepository;
+    enum EntityType {
+        AUCTION(AuctionValidator.class);
 
-        public Validator(AuctionRepository auctionRepository, LotRepository lotRepository) {
-            this.auctionRepository = auctionRepository;
-            this.lotRepository = lotRepository;
+        private final Class<? extends ConstraintValidator<IsUpdatable, UUID>> validatorClass;
+
+        EntityType(Class<? extends ConstraintValidator<IsUpdatable, UUID>> validatorClass) {
+            this.validatorClass = validatorClass;
+        }
+    }
+
+    class ValidatorFactory implements ConstraintValidator<IsUpdatable, UUID> {
+        private ConstraintValidator<IsUpdatable, UUID> validator;
+        private final ApplicationContext applicationContext;
+
+        public ValidatorFactory(ApplicationContext applicationContext) {
+            this.applicationContext = applicationContext;
+        }
+
+        @Override
+        public void initialize(IsUpdatable constraintAnnotation) {
+            var validatorClass = constraintAnnotation.entity().validatorClass;
+            validator = applicationContext.getBean(validatorClass);
         }
 
         @Override
         public boolean isValid(UUID id, ConstraintValidatorContext constraintValidatorContext) {
-            if (!isAuctionValid(id)) throw new BadRequestException(ErrorMessage.AUCTION_NOT_UPDATED);
-            if (!isLotValid(id)) throw new BadRequestException(ErrorMessage.LOT_NOT_UPDATED);
+            return validator.isValid(id, constraintValidatorContext);
+        }
+    }
+
+    @Component
+    class AuctionValidator implements ConstraintValidator<IsUpdatable, UUID> {
+
+        private final AuctionRepository auctionRepository;
+
+        public AuctionValidator(AuctionRepository auctionRepository) {
+            this.auctionRepository = auctionRepository;
+        }
+
+        @Override
+        public boolean isValid(UUID auctionId, ConstraintValidatorContext constraintValidatorContext) {
+            var auction = auctionRepository.findById(auctionId).orElse(null);
+            if (auction != null && Boolean.FALSE.equals(auction.getState().isUpdatable())) {
+                throw new BadRequestException(ErrorMessage.AUCTION_NOT_UPDATED);
+            }
             return true;
         }
-
-        private boolean isAuctionValid(UUID id) {
-            var auction = auctionRepository.findById(id).orElse(null);
-            return auction != null && auction.getState().isUpdatable();
-        }
-
-        private boolean isLotValid(UUID id) {
-            var lot = lotRepository.findById(id).orElse(null);
-            return lot != null && lot.getState().isUpdatable();
-        }
-
     }
 }

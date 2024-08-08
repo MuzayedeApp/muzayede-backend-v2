@@ -8,13 +8,11 @@ import com.cengo.muzayedebackendv2.domain.request.LotSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.LotResponse;
-import com.cengo.muzayedebackendv2.domain.validation.IsUpdatable;
 import com.cengo.muzayedebackendv2.mapper.LotMapper;
 import com.cengo.muzayedebackendv2.repository.LotRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
@@ -23,7 +21,6 @@ import java.util.UUID;
 import java.util.stream.IntStream;
 
 @Service
-@Validated
 public class LotService extends BaseEntityService<Lot, LotRepository> {
 
     private final AssetService assetService;
@@ -46,7 +43,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     }
 
     @Transactional
-    public LotResponse updateLot(@IsUpdatable UUID lotId, LotUpdateRequest lotUpdateRequest) {
+    public LotResponse updateLot(UUID lotId, LotUpdateRequest lotUpdateRequest) {
         Lot lot = getById(lotId);
         lotMapper.updateLot(lot, lotUpdateRequest);
 
@@ -62,7 +59,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     }
 
     @Transactional
-    public void deleteLot(@IsUpdatable UUID lotId) {
+    public void deleteLot(UUID lotId) {
         assetService.deleteAllByReferenceId(lotId);
         delete(lotId);
     }
