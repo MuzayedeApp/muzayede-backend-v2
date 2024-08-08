@@ -6,13 +6,13 @@ public enum AuctionState {
     STARTED(false),
     COMPLETED(false);
 
-    private final Boolean deletable;
+    private final Boolean updatable;
 
-    AuctionState(Boolean deletable) {
-        this.deletable = deletable;
+    AuctionState(Boolean updatable) {
+        this.updatable = updatable;
     }
 
-    public Boolean isDeletable() {
-        return deletable;
+    public Boolean isUpdatable() {
+        return updatable;
     }
 }
