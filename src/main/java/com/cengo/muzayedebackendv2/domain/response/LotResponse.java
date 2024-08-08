@@ -17,7 +17,6 @@ public record LotResponse(
         UUID auctionId,
         UUID buyerId,
         Integer lotNumber,
-        LocalDateTime startTime,
         LocalDateTime endTime,
         LocalDateTime extendedEndTime,
         UUID winnerBidId,
