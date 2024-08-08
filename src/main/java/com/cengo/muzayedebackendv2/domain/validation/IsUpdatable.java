@@ -1,7 +1,10 @@
 package com.cengo.muzayedebackendv2.domain.validation;
 
+import com.cengo.muzayedebackendv2.domain.entity.Auction;
+import com.cengo.muzayedebackendv2.domain.entity.Lot;
 import com.cengo.muzayedebackendv2.exception.BadRequestException;
 import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
+import com.cengo.muzayedebackendv2.repository.AssetRepository;
 import com.cengo.muzayedebackendv2.repository.AuctionRepository;
 import com.cengo.muzayedebackendv2.repository.LotRepository;
 import jakarta.validation.*;
@@ -28,7 +31,8 @@ public @interface IsUpdatable {
 
     enum EntityType {
         AUCTION(AuctionValidator.class),
-        LOT(LotValidator.class),;
+        LOT(LotValidator.class),
+        ASSET(AssetValidator.class);
 
         private final Class<? extends ConstraintValidator<IsUpdatable, UUID>> validatorClass;
 
@@ -89,6 +93,43 @@ public @interface IsUpdatable {
             var lot = lotRepository.findById(uuid).orElse(null);
             if (lot != null && Boolean.FALSE.equals(lot.getState().isUpdatable())) {
                 throw new BadRequestException(ErrorMessage.LOT_NOT_UPDATED);
+            }
+            return true;
+        }
+    }
+
+    @Component
+    class AssetValidator implements ConstraintValidator<IsUpdatable, UUID> {
+        private final AssetRepository assetRepository;
+        private final AuctionRepository auctionRepository;
+        private final LotRepository lotRepository;
+
+
+        public AssetValidator(AssetRepository assetRepository, AuctionRepository auctionRepository, LotRepository lotRepository) {
+            this.assetRepository = assetRepository;
+            this.auctionRepository = auctionRepository;
+            this.lotRepository = lotRepository;
+        }
+
+        @Override
+        public boolean isValid(UUID assetId, ConstraintValidatorContext constraintValidatorContext) {
+            var asset = assetRepository.findById(assetId).orElse(null);
+            if (asset != null) {
+                var referenceId = asset.getReferenceId();
+                var referenceEntityType = asset.getDomainType().getReferenceEntityType();
+                if (referenceEntityType == Auction.class){
+                    var auction = auctionRepository.findById(referenceId).orElse(null);
+                    if (auction != null && Boolean.FALSE.equals(auction.getState().isUpdatable())) {
+                        throw new BadRequestException(ErrorMessage.ASSET_NOT_UPDATED);
+                    }
+                }
+
+                if (referenceEntityType == Lot.class){
+                    var lot = lotRepository.findById(referenceId).orElse(null);
+                    if (lot != null && Boolean.FALSE.equals(lot.getState().isUpdatable())) {
+                        throw new BadRequestException(ErrorMessage.ASSET_NOT_UPDATED);
+                    }
+                }
             }
             return true;
         }
