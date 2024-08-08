@@ -18,7 +18,7 @@ import java.lang.annotation.Target;
 import java.util.UUID;
 
 @Constraint(validatedBy = {IsUpdatable.ValidatorFactory.class})
-@Target({ ElementType.PARAMETER })
+@Target({ElementType.TYPE, ElementType.PARAMETER })
 @Retention(RetentionPolicy.RUNTIME)
 public @interface IsUpdatable {
     String message() default "";

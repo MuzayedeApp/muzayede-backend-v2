@@ -14,17 +14,18 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import java.util.UUID;
 
-@Constraint(validatedBy = {IsDeletable.Validator.class})
+@IsUpdatable(IsUpdatable.EntityType.ASSET)
+@Constraint(validatedBy = {IsDeletableAsset.Validator.class})
 @Target({ ElementType.PARAMETER })
 @Retention(RetentionPolicy.RUNTIME)
-public @interface IsDeletable {
+public @interface IsDeletableAsset {
     String message() default "";
 
     Class<?>[] groups() default {};
 
     Class<? extends Payload>[] payload() default {};
 
-    class Validator implements ConstraintValidator<IsDeletable, UUID> {
+    class Validator implements ConstraintValidator<IsDeletableAsset, UUID> {
         private final AssetRepository assetRepository;
 
         public Validator(AssetRepository assetRepository) {
