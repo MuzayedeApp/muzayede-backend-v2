@@ -10,11 +10,15 @@ public enum ErrorMessage implements BaseErrorMessage {
     TOKEN_EXPIRED("Tokenın süresi doldu.", "Token Hatası!"),
     TOKEN_INVALID("Token geçerli değil.", "Token Hatası!"),
     MULTIPART_FILE("Multipart isteği gerekli alanları gönderilmedi.", "Hatalı istek!"),
+
     FILE_NOT_UPLOADED("Dosya okunurken hata meydan geldi.", "Dosya yüklenemedi!"),
     ASSET_NOT_DELETED("Bu dosya tipi silinemez.", "Dosya silinemedi!"),
     ASSET_NOT_UPDATED("Taslak olamayan kaydın dosyası güncellenemez.", "Dosya güncellenemedi!"),
+    ASSET_ORDER_NOT_CHANGED("Aynı kaydın dosyaları değiştirilebilir.", "Dosyalar düzenlenemedi!"),
+    ASSET_ORDER_SAME_ID("Değiştirilmek istenen dosyalar aynı.", "Dosyalar düzenlenemedi!"),
     AUCTION_NOT_UPDATED("Taslak olmayan müzayede değiştirilemez.", "Taslak güncellenmedi!"),
     LOT_NOT_UPDATED("Taslak olmayan eser değiştirilemez.", "Eser güncellenmedi!"),
+
     CURRENT_AUCTION_NOT_FOUND("Aktif müzayedemiz bulunmamaktadır. Yakında görüşmek dileğiyle...");
 
 

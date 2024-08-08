@@ -6,6 +6,7 @@ import com.cengo.muzayedebackendv2.domain.entity.Asset;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetMimeType;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
+import com.cengo.muzayedebackendv2.domain.validation.IsOrderChangeable;
 import com.cengo.muzayedebackendv2.exception.BadRequestException;
 import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
 import com.cengo.muzayedebackendv2.mapper.AssetMapper;
@@ -97,9 +98,9 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
         delete(assetId);
     }
 
-    public List<AssetResponse> changeOrder(UUID id1, UUID id2) {
-        var asset1 = getById(id1);
-        var asset2 = getById(id2);
+    public List<AssetResponse> changeOrder(@IsOrderChangeable List<UUID> ids) {
+        var asset1 = getById(ids.get(0));
+        var asset2 = getById(ids.get(1));
 
         int tmpOrderNo = asset1.getOrderNo();
         asset1.setOrderNo(asset2.getOrderNo());
