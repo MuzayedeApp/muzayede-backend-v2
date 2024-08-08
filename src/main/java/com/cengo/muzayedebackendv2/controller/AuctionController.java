@@ -35,21 +35,21 @@ public class AuctionController {
 
     @AdminRole
     @PutMapping("/{auctionId}")
-    public ResponseEntity<AuctionResponse> update(@PathVariable @IsUpdatable(entity = IsUpdatable.EntityType.AUCTION) UUID auctionId,
+    public ResponseEntity<AuctionResponse> update(@PathVariable @IsUpdatable(IsUpdatable.EntityType.AUCTION) UUID auctionId,
                                                   @RequestBody @Valid AuctionUpdateRequest auctionUpdateRequest) {
         return ResponseEntity.ok(auctionService.updateAuction(auctionId, auctionUpdateRequest));
     }
 
     @AdminRole
     @DeleteMapping("/{auctionId}")
-    public ResponseEntity<Object> delete(@PathVariable @IsUpdatable(entity = IsUpdatable.EntityType.AUCTION) UUID auctionId) {
+    public ResponseEntity<Object> delete(@PathVariable @IsUpdatable(IsUpdatable.EntityType.AUCTION) UUID auctionId) {
         auctionService.deleteAuction(auctionId);
         return ResponseEntity.ok().build();
     }
 
     @AdminRole
     @PatchMapping("/{auctionId}/set-ready")
-    public ResponseEntity<AuctionResponse> setReady(@PathVariable @IsUpdatable(entity = IsUpdatable.EntityType.AUCTION) UUID auctionId) {
+    public ResponseEntity<AuctionResponse> setReady(@PathVariable @IsUpdatable(IsUpdatable.EntityType.AUCTION) UUID auctionId) {
         return ResponseEntity.ok(auctionService.setReady(auctionId));
     }
 

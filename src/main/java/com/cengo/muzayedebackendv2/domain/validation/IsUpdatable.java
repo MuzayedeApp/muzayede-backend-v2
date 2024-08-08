@@ -3,6 +3,7 @@ package com.cengo.muzayedebackendv2.domain.validation;
 import com.cengo.muzayedebackendv2.exception.BadRequestException;
 import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
 import com.cengo.muzayedebackendv2.repository.AuctionRepository;
+import com.cengo.muzayedebackendv2.repository.LotRepository;
 import jakarta.validation.*;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -23,10 +24,11 @@ public @interface IsUpdatable {
 
     Class<? extends Payload>[] payload() default {};
 
-    EntityType entity();
+    EntityType value();
 
     enum EntityType {
-        AUCTION(AuctionValidator.class);
+        AUCTION(AuctionValidator.class),
+        LOT(LotValidator.class),;
 
         private final Class<? extends ConstraintValidator<IsUpdatable, UUID>> validatorClass;
 
@@ -45,7 +47,7 @@ public @interface IsUpdatable {
 
         @Override
         public void initialize(IsUpdatable constraintAnnotation) {
-            var validatorClass = constraintAnnotation.entity().validatorClass;
+            var validatorClass = constraintAnnotation.value().validatorClass;
             validator = applicationContext.getBean(validatorClass);
         }
 
@@ -69,6 +71,24 @@ public @interface IsUpdatable {
             var auction = auctionRepository.findById(auctionId).orElse(null);
             if (auction != null && Boolean.FALSE.equals(auction.getState().isUpdatable())) {
                 throw new BadRequestException(ErrorMessage.AUCTION_NOT_UPDATED);
+            }
+            return true;
+        }
+    }
+
+    @Component
+    class LotValidator implements ConstraintValidator<IsUpdatable, UUID> {
+        private final LotRepository lotRepository;
+
+        public LotValidator(LotRepository lotRepository) {
+            this.lotRepository = lotRepository;
+        }
+
+        @Override
+        public boolean isValid(UUID uuid, ConstraintValidatorContext constraintValidatorContext) {
+            var lot = lotRepository.findById(uuid).orElse(null);
+            if (lot != null && Boolean.FALSE.equals(lot.getState().isUpdatable())) {
+                throw new BadRequestException(ErrorMessage.LOT_NOT_UPDATED);
             }
             return true;
         }

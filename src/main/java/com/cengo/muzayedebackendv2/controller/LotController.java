@@ -3,6 +3,7 @@ package com.cengo.muzayedebackendv2.controller;
 import com.cengo.muzayedebackendv2.domain.request.LotSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.LotResponse;
+import com.cengo.muzayedebackendv2.domain.validation.IsUpdatable;
 import com.cengo.muzayedebackendv2.security.permission.AdminRole;
 import com.cengo.muzayedebackendv2.security.permission.UserRole;
 import com.cengo.muzayedebackendv2.service.LotService;
@@ -31,14 +32,14 @@ public class LotController {
 
     @AdminRole
     @PutMapping("/{lotId}")
-    public ResponseEntity<LotResponse> update(@PathVariable UUID lotId,
+    public ResponseEntity<LotResponse> update(@PathVariable @IsUpdatable(IsUpdatable.EntityType.LOT) UUID lotId,
                                               @RequestBody @Valid LotUpdateRequest lotUpdateRequest) {
         return ResponseEntity.ok(lotService.updateLot(lotId, lotUpdateRequest));
     }
 
     @AdminRole
     @DeleteMapping("/{lotId}")
-    public ResponseEntity<LotResponse> delete(@PathVariable UUID lotId) {
+    public ResponseEntity<LotResponse> delete(@PathVariable @IsUpdatable(IsUpdatable.EntityType.LOT) UUID lotId) {
         lotService.deleteLot(lotId);
         return ResponseEntity.ok().build();
     }
