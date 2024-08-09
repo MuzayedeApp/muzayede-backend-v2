@@ -62,6 +62,15 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         return getLotAdminResponse(save(lot));
     }
 
+    public LotAdminResponse adminGetLotById(UUID lotId) {
+        return getLotAdminResponse(getById(lotId));
+    }
+
+    public Page<LotAdminResponse> adminGetLotsByAuctionId(UUID auctionId, Pageable pageable) {
+        var lots = getRepository().findAllByAuctionIdOrderByLotNumber(auctionId, pageable);
+        return lots.map(this::getLotAdminResponse);
+    }
+
     public LotResponse getLotById(UUID lotId, UUID userId) {
         Lot lot = getById(lotId);
 

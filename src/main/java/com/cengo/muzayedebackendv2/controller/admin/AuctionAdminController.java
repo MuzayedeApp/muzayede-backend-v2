@@ -4,12 +4,15 @@ import com.cengo.muzayedebackendv2.domain.request.AuctionSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.AuctionUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminDraftResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
 import com.cengo.muzayedebackendv2.domain.validation.IsDraftable;
 import com.cengo.muzayedebackendv2.domain.validation.IsUpdatable;
 import com.cengo.muzayedebackendv2.security.permission.AdminRole;
 import com.cengo.muzayedebackendv2.service.AuctionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -61,5 +64,10 @@ public class AuctionAdminController {
     @GetMapping("/{auctionId}")
     public ResponseEntity<AuctionAdminResponse> getAuction(@PathVariable UUID auctionId) {
         return ResponseEntity.ok(auctionService.adminGetAuctionById(auctionId));
+    }
+
+    @GetMapping("/{auctionId}/lots")
+    public ResponseEntity<Page<LotAdminResponse>> getAuctionLots(@PathVariable UUID auctionId, Pageable pageable) {
+        return ResponseEntity.ok(auctionService.adminGetAuctionLots(auctionId, pageable));
     }
 }

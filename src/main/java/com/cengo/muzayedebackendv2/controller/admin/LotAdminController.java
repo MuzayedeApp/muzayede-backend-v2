@@ -41,4 +41,9 @@ public class LotAdminController {
         lotService.deleteLot(lotId);
         return ResponseEntity.ok().build();
     }
+
+    @GetMapping("/{lotId}")
+    public ResponseEntity<LotAdminResponse> getLot(@PathVariable UUID lotId) {
+        return ResponseEntity.ok(lotService.adminGetLotById(lotId));
+    }
 }

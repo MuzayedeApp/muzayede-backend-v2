@@ -9,6 +9,7 @@ import com.cengo.muzayedebackendv2.domain.request.AuctionUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminDraftResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.auction.AuctionListResponse;
 import com.cengo.muzayedebackendv2.domain.response.auction.AuctionResponse;
 import com.cengo.muzayedebackendv2.exception.ItemNotFoundException;
@@ -96,6 +97,10 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
     public AuctionAdminResponse adminGetAuctionById(UUID auctionId) {
         Auction auction = getById(auctionId);
         return getAuctionAdminResponse(auction);
+    }
+
+    public Page<LotAdminResponse> adminGetAuctionLots(UUID auctionId, Pageable pageable) {
+        return lotService.adminGetLotsByAuctionId(auctionId, pageable);
     }
 
     public AuctionListResponse getCurrentAuction() {
