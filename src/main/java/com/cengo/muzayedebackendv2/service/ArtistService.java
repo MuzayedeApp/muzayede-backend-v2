@@ -50,10 +50,13 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
     }
 
     @Transactional
-    public ArtistResponse updateArtist(UUID artistId, ArtistUpdateRequest artistUpdateRequest) {
+    public ArtistResponse updateArtist(UUID artistId, ArtistUpdateRequest request) {
         Artist artist = getById(artistId);
-        artistMapper.updateArtist(artist, artistUpdateRequest);
+        artistMapper.updateArtist(artist, request);
         save(artist);
+
+        videoService.deleteVideosByArtistId(artistId);
+        saveArtistVideos(request.descriptionVideos(), artist.getId());
 
         return getArtistById(artistId);
     }

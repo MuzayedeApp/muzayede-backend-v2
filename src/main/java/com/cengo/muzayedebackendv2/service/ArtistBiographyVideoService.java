@@ -35,4 +35,8 @@ public class ArtistBiographyVideoService extends BaseEntityService<ArtistBiograp
     public List<ArtistBiographyVideoResponse> getVideosByArtistId(UUID artistId) {
         return artistBiographyVideoMapper.convertToVideoResponses(getRepository().findAllByArtistIdOrderByOrder(artistId));
     }
+
+    public void deleteVideosByArtistId(UUID artistId) {
+        getRepository().findAllByArtistIdOrderByOrder(artistId).forEach(video -> delete(video.getId()));
+    }
 }
