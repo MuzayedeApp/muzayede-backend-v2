@@ -20,6 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 @Service
 public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
@@ -38,6 +39,8 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
     @Transactional
     public ArtistResponse saveArtist(ArtistSaveRequest request, MultipartFile profileImage, List<MultipartFile> images) {
         Artist artist = save(artistMapper.convertToArtist(request));
+
+        images = images == null ? Stream.of((MultipartFile) null).toList() : images;
 
         var profileImageAsset = saveArtistProfileImage(profileImage, artist.getId());
         var workImageAssets = saveArtistWorkImages(images, artist.getId());

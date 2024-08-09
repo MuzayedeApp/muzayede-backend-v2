@@ -19,6 +19,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 @Service
 public class LotService extends BaseEntityService<Lot, LotRepository> {
@@ -35,6 +36,8 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     @Transactional
     public LotResponse saveLot(LotSaveRequest request, MultipartFile coverImage, List<MultipartFile> images) {
         Lot lot = save(lotMapper.convertToLot(request));
+
+        images = images == null ? Stream.of((MultipartFile) null).toList() : images;
 
         var coverImageAsset = saveLotCoverImage(coverImage, lot.getId());
         var mediaAssets = saveLotMediaImages(images, lot.getId());

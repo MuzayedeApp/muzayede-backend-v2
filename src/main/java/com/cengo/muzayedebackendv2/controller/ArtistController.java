@@ -29,8 +29,8 @@ public class ArtistController {
     @AdminRole
     @PostMapping
     public ResponseEntity<ArtistResponse> save(@RequestPart @Valid ArtistSaveRequest artistSaveRequest,
-                                               @RequestPart MultipartFile profileImage,
-                                               @RequestPart List<MultipartFile> assets) {
+                                               @RequestPart(required = false) MultipartFile profileImage,
+                                               @RequestPart(required = false) List<MultipartFile> assets) {
         return ResponseEntity.ok(artistService.saveArtist(artistSaveRequest, profileImage, assets));
     }
 

@@ -29,7 +29,7 @@ public class AuctionController {
     @AdminRole
     @PostMapping
     public ResponseEntity<AuctionResponse> save(@RequestPart @Valid AuctionSaveRequest auctionSaveRequest,
-                                                @RequestPart MultipartFile image) {
+                                                @RequestPart(required = false) MultipartFile image) {
         return ResponseEntity.ok(auctionService.saveAuction(auctionSaveRequest, image));
     }
 

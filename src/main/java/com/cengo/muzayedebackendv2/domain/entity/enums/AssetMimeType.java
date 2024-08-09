@@ -5,9 +5,13 @@ import org.springframework.web.multipart.MultipartFile;
 public enum AssetMimeType {
     IMAGE,
     VIDEO,
+    DEFAULT,
     INVALID;
 
     public static AssetMimeType fromFile(MultipartFile file) {
+        if (file == null) {
+            return DEFAULT;
+        }
         var contentType = file.getContentType();
         if(contentType == null) return INVALID;
 

@@ -25,8 +25,8 @@ public class LotController {
     @AdminRole
     @PostMapping
     public ResponseEntity<LotResponse> save(@RequestPart @Valid LotSaveRequest lotSaveRequest,
-                                            @RequestPart MultipartFile coverImage,
-                                            @RequestPart List<MultipartFile> assets) {
+                                            @RequestPart(required = false) MultipartFile coverImage,
+                                            @RequestPart(required = false) List<MultipartFile> assets) {
         return ResponseEntity.ok(lotService.saveLot(lotSaveRequest, coverImage, assets));
     }
 

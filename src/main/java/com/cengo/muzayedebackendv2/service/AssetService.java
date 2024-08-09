@@ -46,10 +46,16 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
     @Transactional
     public AssetResponse saveAsset(@Valid SaveAssetDTO saveRequest) {
         Asset asset = save(assetMapper.convertToAsset(saveRequest));
-        String url = uploadFile(asset.getId(), saveRequest.file());
+        String url;
+        if (asset.getMimeType() == AssetMimeType.DEFAULT) {
+            url = appProperties.awsBaseUrl() + asset.getDomainType().name();
+            asset.setMimeType(AssetMimeType.IMAGE);
+        }else {
+            url = uploadFile(asset.getId(), saveRequest.file());
+        }
         asset.setUrl(url);
 
-        return assetMapper.convertToAssetResponse(asset);
+        return assetMapper.convertToAssetResponse(save(asset));
     }
 
     public AssetResponse getAssetByReferenceIdAndType(UUID referenceId, AssetDomainType type) {
@@ -63,9 +69,10 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
         return assetMapper.convertToAssetResponses(getRepository().findAllByReferenceIdAndDomainTypeOrderByOrderNo(referenceId, type));
     }
 
+    @Transactional
     public AssetResponse updateAsset(UUID assetId, MultipartFile file) {
         var asset = getById(assetId);
-        uploadFile(assetId, file);
+        asset.setUrl(uploadFile(assetId, file));
         asset.setMimeType(AssetMimeType.fromFile(file));
         return assetMapper.convertToAssetResponse(save(asset));
     }

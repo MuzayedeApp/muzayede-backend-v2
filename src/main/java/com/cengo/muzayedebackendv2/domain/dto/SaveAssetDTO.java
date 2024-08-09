@@ -10,8 +10,8 @@ import java.util.UUID;
 @Builder
 public record SaveAssetDTO(
         @NotNull UUID referenceId,
-        @NotNull MultipartFile file,
         @NotNull AssetDomainType domainType,
+        MultipartFile file,
         Integer orderNo
 ) {
 }
