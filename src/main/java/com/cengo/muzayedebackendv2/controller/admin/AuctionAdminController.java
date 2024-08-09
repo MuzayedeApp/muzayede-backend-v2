@@ -2,8 +2,8 @@ package com.cengo.muzayedebackendv2.controller.admin;
 
 import com.cengo.muzayedebackendv2.domain.request.AuctionSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.AuctionUpdateRequest;
-import com.cengo.muzayedebackendv2.domain.response.admin.auction.AuctionAdminDraftResponse;
-import com.cengo.muzayedebackendv2.domain.response.admin.auction.AuctionAdminResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminDraftResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminResponse;
 import com.cengo.muzayedebackendv2.domain.validation.IsDraftable;
 import com.cengo.muzayedebackendv2.domain.validation.IsUpdatable;
 import com.cengo.muzayedebackendv2.security.permission.AdminRole;

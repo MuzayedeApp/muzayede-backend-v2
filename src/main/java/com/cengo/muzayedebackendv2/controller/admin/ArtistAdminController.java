@@ -2,9 +2,9 @@ package com.cengo.muzayedebackendv2.controller.admin;
 
 import com.cengo.muzayedebackendv2.domain.request.ArtistSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.ArtistUpdateRequest;
-import com.cengo.muzayedebackendv2.domain.response.admin.artist.ArtistAdminListResponse;
-import com.cengo.muzayedebackendv2.domain.response.admin.artist.ArtistAdminNameResponse;
-import com.cengo.muzayedebackendv2.domain.response.admin.artist.ArtistAdminResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.ArtistAdminListResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.ArtistAdminNameResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.ArtistAdminResponse;
 import com.cengo.muzayedebackendv2.domain.validation.IsDeletableArtist;
 import com.cengo.muzayedebackendv2.security.permission.AdminRole;
 import com.cengo.muzayedebackendv2.service.ArtistService;

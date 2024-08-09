@@ -1,4 +1,4 @@
-package com.cengo.muzayedebackendv2.domain.response.admin.artist;
+package com.cengo.muzayedebackendv2.domain.response.admin;
 
 import com.cengo.muzayedebackendv2.domain.response.artist.ArtistVideoResponse;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
