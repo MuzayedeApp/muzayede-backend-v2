@@ -22,6 +22,8 @@ public enum ErrorMessage implements BaseErrorMessage {
 
     LOT_NOT_UPDATED("Taslak olmayan eser değiştirilemez.", "Eser güncellenmedi!"),
 
+    ARTIST_NOT_DELETED("Aktif ürünü olan sanatçı silinemez!", "Sanatçı silinemedi!"),
+
     CURRENT_AUCTION_NOT_FOUND("Aktif müzayedemiz bulunmamaktadır. Yakında görüşmek dileğiyle...");
 
 

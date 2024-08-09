@@ -10,4 +10,6 @@ import java.util.UUID;
 @Repository
 public interface LotRepository extends JpaRepository<Lot, UUID> {
     List<Lot> findAllByAuctionId(UUID auctionId);
+
+    List<Lot> findAllByArtistId(UUID artistId);
 }

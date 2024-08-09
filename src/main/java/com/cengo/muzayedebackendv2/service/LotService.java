@@ -62,6 +62,14 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     }
 
     @Transactional
+    public void deleteAllByArtistId(UUID artistId) {
+        List<Lot> lots = getRepository().findAllByArtistId(artistId);
+        lots.stream().map(Lot::getId).forEach(this::deleteLot);
+
+        deleteAll(lots.stream().map(Lot::getId).toList());
+    }
+
+    @Transactional
     public void deleteLot(UUID lotId) {
         assetService.deleteAllByReferenceId(lotId);
         delete(lotId);

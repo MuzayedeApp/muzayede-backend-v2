@@ -27,12 +27,14 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
 
     private final AssetService assetService;
     private final ArtistBiographyVideoService videoService;
+    private final LotService lotService;
     private final ArtistMapper artistMapper;
 
-    protected ArtistService(ArtistRepository repository, AssetService assetService, ArtistBiographyVideoService videoService, ArtistMapper artistMapper) {
+    protected ArtistService(ArtistRepository repository, AssetService assetService, ArtistBiographyVideoService videoService, ArtistMapper artistMapper, LotService lotService) {
         super(repository);
         this.assetService = assetService;
         this.videoService = videoService;
+        this.lotService = lotService;
         this.artistMapper = artistMapper;
     }
 
@@ -62,6 +64,9 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
     }
 
     public void deleteArtist(UUID artistId) {
+        lotService.deleteAllByArtistId(artistId);
+        assetService.deleteAllByReferenceId(artistId);
+        videoService.deleteVideosByArtistId(artistId);
         delete(artistId);
     }
 
