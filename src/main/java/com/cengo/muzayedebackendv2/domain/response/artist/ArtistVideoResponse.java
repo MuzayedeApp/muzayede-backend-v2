@@ -1,4 +1,4 @@
-package com.cengo.muzayedebackendv2.domain.response;
+package com.cengo.muzayedebackendv2.domain.response.artist;
 
 public record ArtistVideoResponse(
         String header,

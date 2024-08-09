@@ -4,6 +4,12 @@ import com.cengo.muzayedebackendv2.domain.entity.Artist;
 import com.cengo.muzayedebackendv2.domain.request.ArtistSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.ArtistUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.*;
+import com.cengo.muzayedebackendv2.domain.response.admin.artist.ArtistAdminListResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.artist.ArtistAdminResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.artist.ArtistAdminNameResponse;
+import com.cengo.muzayedebackendv2.domain.response.artist.ArtistListResponse;
+import com.cengo.muzayedebackendv2.domain.response.artist.ArtistResponse;
+import com.cengo.muzayedebackendv2.domain.response.artist.ArtistVideoResponse;
 import org.mapstruct.*;
 
 import java.util.List;
@@ -15,22 +21,24 @@ public interface ArtistMapper {
     @Mapping(target = "biography", source = "biography", qualifiedByName = "mapStringToByteArray")
     Artist convertToArtist(ArtistSaveRequest request);
 
-    @Mapping(target = "id", source = "artist.id")
     @Mapping(target = "summary", source = "artist.summary", qualifiedByName = "mapByteArrayToString")
     @Mapping(target = "biography", source = "artist.biography", qualifiedByName = "mapByteArrayToString")
     ArtistResponse convertToArtistResponse(Artist artist, AssetResponse profileImage,
                                            List<AssetResponse> workAssets, List<ArtistVideoResponse> videoUrls);
 
     @Mapping(target = "id", source = "artist.id")
-    @Mapping(target = "summary", source = "artist.summary", qualifiedByName = "mapByteArrayToString")
-    @Mapping(target = "biography", source = "artist.biography", qualifiedByName = "mapByteArrayToString")
-    ArtistDetailResponse convertToArtistDetailResponse(Artist artist, AssetResponse profileImage,
-                                           List<AssetResponse> workAssets, List<ArtistVideoResponse> videoUrls);
-
-    @Mapping(target = "id", source = "artist.id")
     ArtistListResponse convertToArtistListResponse(Artist artist, AssetResponse profileImage);
 
-    List<ArtistNameResponse> convertToArtistNameResponse(List<Artist> artists);
+    @Mapping(target = "id", source = "artist.id")
+    @Mapping(target = "summary", source = "artist.summary", qualifiedByName = "mapByteArrayToString")
+    @Mapping(target = "biography", source = "artist.biography", qualifiedByName = "mapByteArrayToString")
+    ArtistAdminResponse convertToArtistAdminResponse(Artist artist, AssetResponse profileImageAsset,
+                                                     List<AssetResponse> workImageAssets, List<ArtistVideoResponse> videos);
+
+    @Mapping(target = "id", source = "artist.id")
+    ArtistAdminListResponse convertToArtistAdminListResponse(Artist artist, AssetResponse profileImage);
+
+    List<ArtistAdminNameResponse> convertToArtistNameResponse(List<Artist> artists);
 
     @Mapping(target = "summary", source = "summary", qualifiedByName = "mapStringToByteArray")
     @Mapping(target = "biography", source = "biography", qualifiedByName = "mapStringToByteArray")

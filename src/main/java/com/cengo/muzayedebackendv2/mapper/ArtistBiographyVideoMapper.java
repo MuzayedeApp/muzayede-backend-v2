@@ -2,7 +2,7 @@ package com.cengo.muzayedebackendv2.mapper;
 
 import com.cengo.muzayedebackendv2.domain.dto.SaveVideoDTO;
 import com.cengo.muzayedebackendv2.domain.entity.ArtistBiographyVideo;
-import com.cengo.muzayedebackendv2.domain.response.ArtistVideoResponse;
+import com.cengo.muzayedebackendv2.domain.response.artist.ArtistVideoResponse;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
 

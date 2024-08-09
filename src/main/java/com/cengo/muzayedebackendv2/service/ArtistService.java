@@ -8,6 +8,12 @@ import com.cengo.muzayedebackendv2.domain.request.ArtistDescriptionVideoRequest;
 import com.cengo.muzayedebackendv2.domain.request.ArtistSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.ArtistUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.*;
+import com.cengo.muzayedebackendv2.domain.response.admin.artist.ArtistAdminListResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.artist.ArtistAdminResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.artist.ArtistAdminNameResponse;
+import com.cengo.muzayedebackendv2.domain.response.artist.ArtistListResponse;
+import com.cengo.muzayedebackendv2.domain.response.artist.ArtistResponse;
+import com.cengo.muzayedebackendv2.domain.response.artist.ArtistVideoResponse;
 import com.cengo.muzayedebackendv2.mapper.ArtistMapper;
 import com.cengo.muzayedebackendv2.repository.ArtistRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
@@ -39,7 +45,7 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
     }
 
     @Transactional
-    public ArtistResponse saveArtist(ArtistSaveRequest request, MultipartFile profileImage, List<MultipartFile> images) {
+    public ArtistAdminResponse saveArtist(ArtistSaveRequest request, MultipartFile profileImage, List<MultipartFile> images) {
         Artist artist = save(artistMapper.convertToArtist(request));
 
         images = images == null ? Stream.of((MultipartFile) null).toList() : images;
@@ -48,11 +54,11 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
         var workImageAssets = saveArtistWorkImages(images, artist.getId());
         var videos = saveArtistVideos(request.descriptionVideos(), artist.getId());
 
-        return artistMapper.convertToArtistResponse(artist, profileImageAsset, workImageAssets, videos);
+        return artistMapper.convertToArtistAdminResponse(artist, profileImageAsset, workImageAssets, videos);
     }
 
     @Transactional
-    public ArtistResponse updateArtist(UUID artistId, ArtistUpdateRequest request) {
+    public ArtistAdminResponse updateArtist(UUID artistId, ArtistUpdateRequest request) {
         Artist artist = getById(artistId);
         artistMapper.updateArtist(artist, request);
         save(artist);
@@ -63,7 +69,7 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
         var workImageAssets = assetService.getAssetsByReferenceIdAndType(artistId, AssetDomainType.ARTIST_WORK);
         var videos = videoService.getVideosByArtistId(artistId);
 
-        return artistMapper.convertToArtistResponse(artist, profileImageAsset, workImageAssets, videos);
+        return artistMapper.convertToArtistAdminResponse(artist, profileImageAsset, workImageAssets, videos);
     }
 
     @Transactional
@@ -74,13 +80,36 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
         delete(artistId);
     }
 
-    public ArtistDetailResponse getArtistById(UUID artistId) {
+    public ArtistAdminResponse adminGetArtistById(UUID artistId) {
         Artist artist = getById(artistId);
         var profileImageAsset = assetService.getAssetByReferenceIdAndType(artistId, AssetDomainType.ARTIST_PROFILE);
         var workImageAssets = assetService.getAssetsByReferenceIdAndType(artistId, AssetDomainType.ARTIST_WORK);
         var videos = videoService.getVideosByArtistId(artistId);
 
-        return artistMapper.convertToArtistDetailResponse(artist, profileImageAsset, workImageAssets, videos);
+        return artistMapper.convertToArtistAdminResponse(artist, profileImageAsset, workImageAssets, videos);
+    }
+
+    public Page<ArtistAdminListResponse> adminGetAllArtists(Pageable pageable) {
+        Page<Artist> artists = findAll(pageable);
+
+        return artists.map(artist -> {
+            var profileImageAsset = assetService.getAssetByReferenceIdAndType(artist.getId(), AssetDomainType.ARTIST_PROFILE);
+            return artistMapper.convertToArtistAdminListResponse(artist, profileImageAsset);
+        });
+    }
+
+    public List<ArtistAdminNameResponse> adminGetArtistNames() {
+        var artists = getRepository().findAllByOrderByFullName();
+        return artistMapper.convertToArtistNameResponse(artists);
+    }
+
+    public ArtistResponse getArtistById(UUID artistId) {
+        Artist artist = getById(artistId);
+        var profileImageAsset = assetService.getAssetByReferenceIdAndType(artistId, AssetDomainType.ARTIST_PROFILE);
+        var workImageAssets = assetService.getAssetsByReferenceIdAndType(artistId, AssetDomainType.ARTIST_WORK);
+        var videos = videoService.getVideosByArtistId(artistId);
+
+        return artistMapper.convertToArtistResponse(artist, profileImageAsset, workImageAssets, videos);
     }
 
     public Page<ArtistListResponse> getAllArtists(Pageable pageable) {
@@ -90,11 +119,6 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
                     var profileImageAsset = assetService.getAssetByReferenceIdAndType(artist.getId(), AssetDomainType.ARTIST_PROFILE);
                     return artistMapper.convertToArtistListResponse(artist, profileImageAsset);
                 });
-    }
-
-    public List<ArtistNameResponse> getArtistNames() {
-        var artists = getRepository().findAllByOrderByFullName();
-        return artistMapper.convertToArtistNameResponse(artists);
     }
 
 

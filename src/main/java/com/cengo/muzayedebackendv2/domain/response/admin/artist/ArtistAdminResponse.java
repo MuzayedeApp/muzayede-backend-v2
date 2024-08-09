@@ -1,9 +1,12 @@
-package com.cengo.muzayedebackendv2.domain.response;
+package com.cengo.muzayedebackendv2.domain.response.admin.artist;
+
+import com.cengo.muzayedebackendv2.domain.response.artist.ArtistVideoResponse;
+import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 
 import java.util.List;
 import java.util.UUID;
 
-public record ArtistDetailResponse(
+public record ArtistAdminResponse(
         UUID id,
         String fullName,
         String summary,

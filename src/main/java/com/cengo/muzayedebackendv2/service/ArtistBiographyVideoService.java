@@ -2,7 +2,7 @@ package com.cengo.muzayedebackendv2.service;
 
 import com.cengo.muzayedebackendv2.domain.dto.SaveVideoDTO;
 import com.cengo.muzayedebackendv2.domain.entity.ArtistBiographyVideo;
-import com.cengo.muzayedebackendv2.domain.response.ArtistVideoResponse;
+import com.cengo.muzayedebackendv2.domain.response.artist.ArtistVideoResponse;
 import com.cengo.muzayedebackendv2.mapper.ArtistBiographyVideoMapper;
 import com.cengo.muzayedebackendv2.repository.ArtistBiographyVideoRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
