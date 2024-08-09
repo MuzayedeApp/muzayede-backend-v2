@@ -83,6 +83,13 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         saveAll(lots);
     }
 
+    public void setLotsDraft(UUID auctionId) {
+        var lots = getRepository().findAllByAuctionId(auctionId);
+        lots.forEach(lot -> lot.setState(LotState.DRAFT));
+
+        saveAll(lots);
+    }
+
 
     private LotResponse getLotResponse(Lot lot) {
         var coverImageAsset = assetService.getAssetByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_COVER);

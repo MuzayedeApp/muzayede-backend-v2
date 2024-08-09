@@ -75,6 +75,20 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
         return getAuctionResponse(save(auction));
     }
 
+    @Transactional
+    public AuctionResponse setDraft(UUID auctionId) {
+        Auction auction = getById(auctionId);
+        auction.setState(AuctionState.DRAFT);
+
+        lotService.setLotsDraft(auctionId);
+        return getAuctionResponse(save(auction));
+    }
+
+    public AuctionResponse getAuctionById(UUID auctionId) {
+        Auction auction = getById(auctionId);
+        return getAuctionResponse(auction);
+    }
+
     public AuctionResponse getCurrentAuction() {
         Auction auction = getRepository().findByState(AuctionState.READY)
                 .orElseThrow(() -> new ItemNotFoundException(ErrorMessage.CURRENT_AUCTION_NOT_FOUND));

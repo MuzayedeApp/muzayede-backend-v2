@@ -4,6 +4,7 @@ import com.cengo.muzayedebackendv2.domain.request.AuctionSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.AuctionUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AuctionDraftResponse;
 import com.cengo.muzayedebackendv2.domain.response.AuctionResponse;
+import com.cengo.muzayedebackendv2.domain.validation.IsDraftable;
 import com.cengo.muzayedebackendv2.domain.validation.IsUpdatable;
 import com.cengo.muzayedebackendv2.security.permission.AdminRole;
 import com.cengo.muzayedebackendv2.security.permission.PermitAll;
@@ -51,6 +52,18 @@ public class AuctionController {
     @PatchMapping("/{auctionId}/set-ready")
     public ResponseEntity<AuctionResponse> setReady(@PathVariable @IsUpdatable(IsUpdatable.EntityType.AUCTION) UUID auctionId) {
         return ResponseEntity.ok(auctionService.setReady(auctionId));
+    }
+
+    @AdminRole
+    @PatchMapping("/{auctionId}/set-draft")
+    public ResponseEntity<AuctionResponse> setDraft(@PathVariable @IsDraftable UUID auctionId) {
+        return ResponseEntity.ok(auctionService.setDraft(auctionId));
+    }
+
+    @AdminRole
+    @GetMapping("{auctionId}")
+    public ResponseEntity<AuctionResponse> getAuction(@PathVariable UUID auctionId) {
+        return ResponseEntity.ok(auctionService.getAuctionById(auctionId));
     }
 
     @AdminRole

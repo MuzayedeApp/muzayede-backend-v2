@@ -16,7 +16,10 @@ public enum ErrorMessage implements BaseErrorMessage {
     ASSET_NOT_UPDATED("Taslak olamayan kaydın dosyası güncellenemez.", "Dosya güncellenemedi!"),
     ASSET_ORDER_NOT_CHANGED("Aynı kaydın dosyaları değiştirilebilir.", "Dosyalar düzenlenemedi!"),
     ASSET_ORDER_SAME_ID("Değiştirilmek istenen dosyalar aynı.", "Dosyalar düzenlenemedi!"),
-    AUCTION_NOT_UPDATED("Taslak olmayan müzayede değiştirilemez.", "Taslak güncellenmedi!"),
+
+    AUCTION_NOT_UPDATED("Taslak olmayan müzayede değiştirilemez.", "Müzayede güncellenmedi!"),
+    AUCTION_STARTED("Başlayan müzayede taslağa alınamaz!", "Müzayede taslağa alınamadı!"),
+
     LOT_NOT_UPDATED("Taslak olmayan eser değiştirilemez.", "Eser güncellenmedi!"),
 
     CURRENT_AUCTION_NOT_FOUND("Aktif müzayedemiz bulunmamaktadır. Yakında görüşmek dileğiyle...");
