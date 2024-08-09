@@ -1,6 +1,6 @@
 package com.cengo.muzayedebackendv2.domain.response;
 
-public record ArtistBiographyVideoResponse(
+public record ArtistVideoResponse(
         String header,
         String url,
         Integer order

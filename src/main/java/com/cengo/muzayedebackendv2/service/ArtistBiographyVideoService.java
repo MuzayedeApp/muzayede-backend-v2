@@ -2,7 +2,7 @@ package com.cengo.muzayedebackendv2.service;
 
 import com.cengo.muzayedebackendv2.domain.dto.SaveVideoDTO;
 import com.cengo.muzayedebackendv2.domain.entity.ArtistBiographyVideo;
-import com.cengo.muzayedebackendv2.domain.response.ArtistBiographyVideoResponse;
+import com.cengo.muzayedebackendv2.domain.response.ArtistVideoResponse;
 import com.cengo.muzayedebackendv2.mapper.ArtistBiographyVideoMapper;
 import com.cengo.muzayedebackendv2.repository.ArtistBiographyVideoRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
@@ -26,13 +26,13 @@ public class ArtistBiographyVideoService extends BaseEntityService<ArtistBiograp
     }
 
     @Transactional
-    public List<ArtistBiographyVideoResponse> saveVideos(@Valid List<SaveVideoDTO> saveRequests) {
+    public List<ArtistVideoResponse> saveVideos(@Valid List<SaveVideoDTO> saveRequests) {
          List<ArtistBiographyVideo> videos = saveAll(artistBiographyVideoMapper.convertToVideos(saveRequests));
          return artistBiographyVideoMapper.convertToVideoResponses(saveAll(videos));
     }
 
 
-    public List<ArtistBiographyVideoResponse> getVideosByArtistId(UUID artistId) {
+    public List<ArtistVideoResponse> getVideosByArtistId(UUID artistId) {
         return artistBiographyVideoMapper.convertToVideoResponses(getRepository().findAllByArtistIdOrderByOrder(artistId));
     }
 

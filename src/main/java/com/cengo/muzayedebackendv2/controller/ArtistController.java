@@ -2,8 +2,9 @@ package com.cengo.muzayedebackendv2.controller;
 
 import com.cengo.muzayedebackendv2.domain.request.ArtistSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.ArtistUpdateRequest;
+import com.cengo.muzayedebackendv2.domain.response.ArtistDetailResponse;
+import com.cengo.muzayedebackendv2.domain.response.ArtistListResponse;
 import com.cengo.muzayedebackendv2.domain.response.ArtistNameResponse;
-import com.cengo.muzayedebackendv2.domain.response.ArtistPageResponse;
 import com.cengo.muzayedebackendv2.domain.response.ArtistResponse;
 import com.cengo.muzayedebackendv2.domain.validation.IsDeletableArtist;
 import com.cengo.muzayedebackendv2.security.permission.AdminRole;
@@ -57,13 +58,13 @@ public class ArtistController {
 
     @UserRole
     @GetMapping
-    public ResponseEntity<Page<ArtistPageResponse>> getAllArtists(Pageable pageable) {
+    public ResponseEntity<Page<ArtistListResponse>> getAllArtists(Pageable pageable) {
         return ResponseEntity.ok(artistService.getAllArtists(pageable));
     }
 
     @UserRole
     @GetMapping("/{artistId}")
-    public ResponseEntity<ArtistResponse> getArtist(@PathVariable UUID artistId) {
+    public ResponseEntity<ArtistDetailResponse> getArtist(@PathVariable UUID artistId) {
         return ResponseEntity.ok(artistService.getArtistById(artistId));
     }
 }

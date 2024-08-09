@@ -19,10 +19,18 @@ public interface ArtistMapper {
     @Mapping(target = "summary", source = "artist.summary", qualifiedByName = "mapByteArrayToString")
     @Mapping(target = "biography", source = "artist.biography", qualifiedByName = "mapByteArrayToString")
     ArtistResponse convertToArtistResponse(Artist artist, AssetResponse profileImage,
-                                           List<AssetResponse> workAssets, List<ArtistBiographyVideoResponse> videoUrls);
+                                           List<AssetResponse> workAssets, List<ArtistVideoResponse> videoUrls);
 
     @Mapping(target = "id", source = "artist.id")
-    ArtistPageResponse convertToArtistPageResponse(Artist artist, AssetResponse profileImage);
+    @Mapping(target = "summary", source = "artist.summary", qualifiedByName = "mapByteArrayToString")
+    @Mapping(target = "biography", source = "artist.biography", qualifiedByName = "mapByteArrayToString")
+    ArtistDetailResponse convertToArtistDetailResponse(Artist artist, AssetResponse profileImage,
+                                           List<AssetResponse> workAssets, List<ArtistVideoResponse> videoUrls);
+
+    @Mapping(target = "id", source = "artist.id")
+    ArtistListResponse convertToArtistListResponse(Artist artist, AssetResponse profileImage);
+
+    List<ArtistNameResponse> convertToArtistNameResponse(List<Artist> artists);
 
     @Mapping(target = "summary", source = "summary", qualifiedByName = "mapStringToByteArray")
     @Mapping(target = "biography", source = "biography", qualifiedByName = "mapStringToByteArray")
@@ -38,4 +46,5 @@ public interface ArtistMapper {
     default byte[] mapInfo(String source) {
         return source.getBytes();
     }
+
 }

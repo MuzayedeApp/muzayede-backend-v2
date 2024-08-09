@@ -59,8 +59,11 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
 
         videoService.deleteVideosByArtistId(artistId);
         saveArtistVideos(request.descriptionVideos(), artist.getId());
+        var profileImageAsset = assetService.getAssetByReferenceIdAndType(artist.getId(), AssetDomainType.ARTIST_PROFILE);
+        var workImageAssets = assetService.getAssetsByReferenceIdAndType(artistId, AssetDomainType.ARTIST_WORK);
+        var videos = videoService.getVideosByArtistId(artistId);
 
-        return getArtistById(artistId);
+        return artistMapper.convertToArtistResponse(artist, profileImageAsset, workImageAssets, videos);
     }
 
     @Transactional
@@ -71,26 +74,27 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
         delete(artistId);
     }
 
-    public ArtistResponse getArtistById(UUID artistId) {
+    public ArtistDetailResponse getArtistById(UUID artistId) {
         Artist artist = getById(artistId);
         var profileImageAsset = assetService.getAssetByReferenceIdAndType(artistId, AssetDomainType.ARTIST_PROFILE);
         var workImageAssets = assetService.getAssetsByReferenceIdAndType(artistId, AssetDomainType.ARTIST_WORK);
         var videos = videoService.getVideosByArtistId(artistId);
 
-        return artistMapper.convertToArtistResponse(artist, profileImageAsset, workImageAssets, videos);
+        return artistMapper.convertToArtistDetailResponse(artist, profileImageAsset, workImageAssets, videos);
     }
 
-    public Page<ArtistPageResponse> getAllArtists(Pageable pageable) {
+    public Page<ArtistListResponse> getAllArtists(Pageable pageable) {
         Page<Artist> artists = findAll(pageable);
 
         return artists.map(artist -> {
                     var profileImageAsset = assetService.getAssetByReferenceIdAndType(artist.getId(), AssetDomainType.ARTIST_PROFILE);
-                    return artistMapper.convertToArtistPageResponse(artist, profileImageAsset);
+                    return artistMapper.convertToArtistListResponse(artist, profileImageAsset);
                 });
     }
 
     public List<ArtistNameResponse> getArtistNames() {
-        return getRepository().findAllByOrderByFullName();
+        var artists = getRepository().findAllByOrderByFullName();
+        return artistMapper.convertToArtistNameResponse(artists);
     }
 
 
@@ -118,7 +122,7 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
         return assetService.saveAssets(assetsToSave);
     }
 
-    private List<ArtistBiographyVideoResponse> saveArtistVideos(List<ArtistDescriptionVideoRequest> videos, UUID artistId) {
+    private List<ArtistVideoResponse> saveArtistVideos(List<ArtistDescriptionVideoRequest> videos, UUID artistId) {
         List<SaveVideoDTO> videosToSave = IntStream.range(0, videos.size())
                 .mapToObj(index ->
                         SaveVideoDTO.builder()

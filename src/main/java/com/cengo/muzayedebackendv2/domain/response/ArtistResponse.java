@@ -10,6 +10,6 @@ public record ArtistResponse(
         String biography,
         AssetResponse profileImage,
         List<AssetResponse> workAssets,
-        List<ArtistBiographyVideoResponse> videoUrls
+        List<ArtistVideoResponse> videoUrls
 ) {
 }
