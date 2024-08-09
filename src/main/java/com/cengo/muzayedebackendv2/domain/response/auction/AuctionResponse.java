@@ -1,9 +1,11 @@
-package com.cengo.muzayedebackendv2.domain.response;
+package com.cengo.muzayedebackendv2.domain.response.auction;
+
+import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-public record AuctionDetailResponse(
+public record AuctionResponse(
         UUID id,
         String name,
         String description,

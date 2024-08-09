@@ -7,9 +7,9 @@ import com.cengo.muzayedebackendv2.domain.entity.enums.AuctionState;
 import com.cengo.muzayedebackendv2.domain.request.AuctionSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.AuctionUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
-import com.cengo.muzayedebackendv2.domain.response.AuctionDetailResponse;
-import com.cengo.muzayedebackendv2.domain.response.AuctionDraftResponse;
-import com.cengo.muzayedebackendv2.domain.response.AuctionResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.auction.AuctionAdminDraftResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.auction.AuctionAdminResponse;
+import com.cengo.muzayedebackendv2.domain.response.auction.AuctionResponse;
 import com.cengo.muzayedebackendv2.exception.ItemNotFoundException;
 import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
 import com.cengo.muzayedebackendv2.mapper.AuctionMapper;
@@ -39,7 +39,7 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
     }
 
     @Transactional
-    public AuctionResponse saveAuction(AuctionSaveRequest auctionSaveRequest, MultipartFile coverImage) {
+    public AuctionAdminResponse saveAuction(AuctionSaveRequest auctionSaveRequest, MultipartFile coverImage) {
         Auction auction = save(auctionMapper.convertToAuction(auctionSaveRequest));
 
         SaveAssetDTO dto = SaveAssetDTO.builder()
@@ -49,15 +49,15 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
                 .build();
         AssetResponse asset = assetService.saveAsset(dto);
 
-        return auctionMapper.convertToAuctionResponse(auction, asset);
+        return auctionMapper.convertToAuctionAdminResponse(auction, asset);
     }
 
     @Transactional
-    public AuctionResponse updateAuction(UUID auctionId, AuctionUpdateRequest auctionUpdateRequest) {
+    public AuctionAdminResponse updateAuction(UUID auctionId, AuctionUpdateRequest auctionUpdateRequest) {
         Auction auction = getById(auctionId);
         auctionMapper.updateAuction(auction, auctionUpdateRequest);
 
-        return getAuctionResponse(save(auction));
+        return getAuctionAdminResponse(save(auction));
     }
 
     @Transactional
@@ -68,54 +68,54 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
     }
 
     @Transactional
-    public AuctionResponse setReady(UUID auctionId) {
+    public AuctionAdminResponse setReady(UUID auctionId) {
         Auction auction = getById(auctionId);
         auction.setState(AuctionState.READY);
 
         lotService.setLotsReady(auctionId, auction.getEndTime());
-        return getAuctionResponse(save(auction));
+        return getAuctionAdminResponse(save(auction));
     }
 
     @Transactional
-    public AuctionResponse setDraft(UUID auctionId) {
+    public AuctionAdminResponse setDraft(UUID auctionId) {
         Auction auction = getById(auctionId);
         auction.setState(AuctionState.DRAFT);
 
         lotService.setLotsDraft(auctionId);
-        return getAuctionResponse(save(auction));
+        return getAuctionAdminResponse(save(auction));
     }
 
-    public AuctionResponse getAuctionById(UUID auctionId) {
-        Auction auction = getById(auctionId);
-        return getAuctionResponse(auction);
-    }
-
-    public AuctionDetailResponse getCurrentAuction() {
-        Auction auction = getRepository().findByState(AuctionState.READY)
-                .orElseThrow(() -> new ItemNotFoundException(ErrorMessage.CURRENT_AUCTION_NOT_FOUND));
-        return getAuctionDetailResponse(auction);
-    }
-
-    public Page<AuctionDetailResponse> getPastAuctions(Pageable pageable) {
-        Page<Auction> pastAuctions = getRepository().findAllByStateOrderByEndTimeDesc(AuctionState.COMPLETED, pageable);
-
-        return pastAuctions.map(this::getAuctionDetailResponse);
-    }
-
-    public List<AuctionDraftResponse> getDraftAuctions() {
+    public List<AuctionAdminDraftResponse> adminGetDraftAuctions() {
         List<Auction> draftAuctions = getRepository().findAllByStateOrderByName(AuctionState.DRAFT);
 
         return draftAuctions.stream().map(auctionMapper::convertToAuctionDraftResponse).toList();
     }
 
+    public AuctionAdminResponse adminGetAuctionById(UUID auctionId) {
+        Auction auction = getById(auctionId);
+        return getAuctionAdminResponse(auction);
+    }
+
+    public AuctionResponse getCurrentAuction() {
+        Auction auction = getRepository().findByState(AuctionState.STARTED)
+                .orElseThrow(() -> new ItemNotFoundException(ErrorMessage.CURRENT_AUCTION_NOT_FOUND));
+        return getAuctionResponse(auction);
+    }
+
+    public Page<AuctionResponse> getPastAuctions(Pageable pageable) {
+        Page<Auction> pastAuctions = getRepository().findAllByStateOrderByEndTimeDesc(AuctionState.COMPLETED, pageable);
+
+        return pastAuctions.map(this::getAuctionResponse);
+    }
+
+
+    private AuctionAdminResponse getAuctionAdminResponse(Auction auction) {
+        var coverAsset = assetService.getAssetByReferenceIdAndType(auction.getId(), AssetDomainType.AUCTION_COVER_IMAGE);
+        return auctionMapper.convertToAuctionAdminResponse(auction, coverAsset);
+    }
 
     private AuctionResponse getAuctionResponse(Auction auction) {
         var coverAsset = assetService.getAssetByReferenceIdAndType(auction.getId(), AssetDomainType.AUCTION_COVER_IMAGE);
         return auctionMapper.convertToAuctionResponse(auction, coverAsset);
-    }
-
-    private AuctionDetailResponse getAuctionDetailResponse(Auction auction) {
-        var coverAsset = assetService.getAssetByReferenceIdAndType(auction.getId(), AssetDomainType.AUCTION_COVER_IMAGE);
-        return auctionMapper.convertToAuctionDetailResponse(auction, coverAsset);
     }
 }

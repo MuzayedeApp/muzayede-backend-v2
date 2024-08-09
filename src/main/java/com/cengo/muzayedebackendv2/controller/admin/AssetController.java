@@ -1,4 +1,4 @@
-package com.cengo.muzayedebackendv2.controller;
+package com.cengo.muzayedebackendv2.controller.admin;
 
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.validation.IsDeletableAsset;
@@ -15,7 +15,7 @@ import java.util.UUID;
 
 @AdminRole
 @RestController
-@RequestMapping("/api/v1/assets")
+@RequestMapping("/api/v1/admin/assets")
 @RequiredArgsConstructor
 public class AssetController {
 
