@@ -70,4 +70,9 @@ public class Lot extends BaseEntity {
 
     @Column(name = "winner_bid_id")
     private UUID winnerBidId;
+
+
+    public Boolean isBiddingEnabled() {
+        return state == LotState.ON_SALE;
+    }
 }

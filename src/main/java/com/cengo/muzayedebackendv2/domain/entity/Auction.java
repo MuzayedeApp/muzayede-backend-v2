@@ -47,4 +47,8 @@ public class Auction extends BaseEntity {
     @Column(name = "state", nullable = false)
     @Enumerated(EnumType.STRING)
     private AuctionState state = AuctionState.DRAFT;
+
+    public Boolean isCurrentAuction() {
+        return state == AuctionState.STARTED;
+    }
 }

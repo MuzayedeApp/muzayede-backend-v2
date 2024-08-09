@@ -1,10 +1,12 @@
 package com.cengo.muzayedebackendv2.controller;
 
 import com.cengo.muzayedebackendv2.domain.response.lot.LotResponse;
+import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.security.permission.UserRole;
 import com.cengo.muzayedebackendv2.service.LotService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -18,7 +20,8 @@ public class LotController {
 
     @UserRole
     @GetMapping("/{lotId}")
-    public ResponseEntity<LotResponse> getLot(@PathVariable UUID lotId) {
-        return ResponseEntity.ok(lotService.getLotById(lotId));
+    public ResponseEntity<LotResponse> getLot(@AuthenticationPrincipal UserPrincipal user,
+                                              @PathVariable UUID lotId) {
+        return ResponseEntity.ok(lotService.getLotById(lotId, user.getUserId()));
     }
 }

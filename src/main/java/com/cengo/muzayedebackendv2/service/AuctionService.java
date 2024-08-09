@@ -9,11 +9,13 @@ import com.cengo.muzayedebackendv2.domain.request.AuctionUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminDraftResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminResponse;
+import com.cengo.muzayedebackendv2.domain.response.auction.AuctionListResponse;
 import com.cengo.muzayedebackendv2.domain.response.auction.AuctionResponse;
 import com.cengo.muzayedebackendv2.exception.ItemNotFoundException;
 import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
 import com.cengo.muzayedebackendv2.mapper.AuctionMapper;
 import com.cengo.muzayedebackendv2.repository.AuctionRepository;
+import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -96,16 +98,23 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
         return getAuctionAdminResponse(auction);
     }
 
-    public AuctionResponse getCurrentAuction() {
+    public AuctionListResponse getCurrentAuction() {
         Auction auction = getRepository().findByState(AuctionState.STARTED)
                 .orElseThrow(() -> new ItemNotFoundException(ErrorMessage.CURRENT_AUCTION_NOT_FOUND));
         return getAuctionResponse(auction);
     }
 
-    public Page<AuctionResponse> getPastAuctions(Pageable pageable) {
+    public Page<AuctionListResponse> getPastAuctions(Pageable pageable) {
         Page<Auction> pastAuctions = getRepository().findAllByStateOrderByEndTimeDesc(AuctionState.COMPLETED, pageable);
 
         return pastAuctions.map(this::getAuctionResponse);
+    }
+
+    public AuctionResponse getAuctionLots(UUID auctionId, UserPrincipal user, Pageable pageable) {
+        var auction = getById(auctionId);
+        var lots = lotService.getLotsByAuctionId(auctionId, user.getUserId(), auction.isCurrentAuction(), pageable);
+
+        return auctionMapper.convertToAuctionListResponse(lots);
     }
 
 
@@ -114,7 +123,7 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
         return auctionMapper.convertToAuctionAdminResponse(auction, coverAsset);
     }
 
-    private AuctionResponse getAuctionResponse(Auction auction) {
+    private AuctionListResponse getAuctionResponse(Auction auction) {
         var coverAsset = assetService.getAssetByReferenceIdAndType(auction.getId(), AssetDomainType.AUCTION_COVER_IMAGE);
         return auctionMapper.convertToAuctionResponse(auction, coverAsset);
     }

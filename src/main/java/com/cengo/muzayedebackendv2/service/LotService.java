@@ -1,5 +1,6 @@
 package com.cengo.muzayedebackendv2.service;
 
+import com.cengo.muzayedebackendv2.domain.dto.LotAuctionResponseDTO;
 import com.cengo.muzayedebackendv2.domain.dto.LotResponseDTO;
 import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
 import com.cengo.muzayedebackendv2.domain.entity.Lot;
@@ -9,11 +10,14 @@ import com.cengo.muzayedebackendv2.domain.request.LotSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
+import com.cengo.muzayedebackendv2.domain.response.lot.LotAuctionResponse;
 import com.cengo.muzayedebackendv2.domain.response.lot.LotResponse;
 import com.cengo.muzayedebackendv2.mapper.LotMapper;
 import com.cengo.muzayedebackendv2.repository.LotRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -58,19 +62,48 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         return getLotAdminResponse(save(lot));
     }
 
-    public LotResponse getLotById(UUID lotId) {
+    public LotResponse getLotById(UUID lotId, UUID userId) {
         Lot lot = getById(lotId);
-
 
         var dto = LotResponseDTO.builder()
                 .artistInfo(artistService.getArtistInfo(lot.getArtistId()))
                 .coverImage(assetService.getAssetByReferenceIdAndType(lotId, AssetDomainType.LOT_COVER))
                 .assets(assetService.getAssetsByReferenceIdAndType(lotId, AssetDomainType.LOT_MEDIA))
+//                .isBidPlaced()
+//                .isOutBidded()
+//                .bidCount()
+//                .currentPrice()
+//                .givenBids()
                 //TODO bid operations
                 .build();
 
 
         return lotMapper.convertToLotResponse(lot, dto);
+    }
+
+    public Page<LotAuctionResponse> getLotsByAuctionId(UUID auctionId, UUID userId, Boolean isCurrentAuction, Pageable pageable) {
+        var lots = getRepository().findAllByAuctionIdOrderByLotNumber(auctionId, pageable);
+
+        return lots.map(lot -> getLotAuctionResponse(lot, userId, isCurrentAuction));
+    }
+
+    private LotAuctionResponse getLotAuctionResponse(Lot lot, UUID userId, Boolean isCurrentAuction) {
+
+        var dto = LotAuctionResponseDTO.builder()
+                .artistName(artistService.getArtistById(lot.getArtistId()).fullName())
+                .coverImage(assetService.getAssetByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_COVER))
+                .assets(assetService.getAssetsByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_MEDIA))
+                .isBiddingEnabled(lot.isBiddingEnabled())
+                .isCurrentAuction(isCurrentAuction)
+//                .isBidPlaced(isBidPlaced)
+//                .isOutBidded(isBidPlaced && !isWinner)
+//                .isWinner(isWinner)
+//                //.isInWatchList()
+//                .bidCount()
+//                .currentPrice()
+//                .bannerText()
+                .build();
+        return lotMapper.convertToLotAuctionResponse(lot, dto);
     }
 
     @Transactional

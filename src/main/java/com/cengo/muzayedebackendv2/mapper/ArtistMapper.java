@@ -7,10 +7,7 @@ import com.cengo.muzayedebackendv2.domain.response.*;
 import com.cengo.muzayedebackendv2.domain.response.admin.ArtistAdminListResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.ArtistAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.ArtistAdminNameResponse;
-import com.cengo.muzayedebackendv2.domain.response.artist.ArtistListResponse;
-import com.cengo.muzayedebackendv2.domain.response.artist.ArtistLotResponse;
-import com.cengo.muzayedebackendv2.domain.response.artist.ArtistResponse;
-import com.cengo.muzayedebackendv2.domain.response.artist.ArtistVideoResponse;
+import com.cengo.muzayedebackendv2.domain.response.artist.*;
 import org.mapstruct.*;
 
 import java.util.List;
