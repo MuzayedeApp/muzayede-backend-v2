@@ -7,6 +7,7 @@ import com.cengo.muzayedebackendv2.domain.entity.enums.AuctionState;
 import com.cengo.muzayedebackendv2.domain.request.AuctionSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.AuctionUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
+import com.cengo.muzayedebackendv2.domain.response.AuctionDetailResponse;
 import com.cengo.muzayedebackendv2.domain.response.AuctionDraftResponse;
 import com.cengo.muzayedebackendv2.domain.response.AuctionResponse;
 import com.cengo.muzayedebackendv2.exception.ItemNotFoundException;
@@ -89,16 +90,16 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
         return getAuctionResponse(auction);
     }
 
-    public AuctionResponse getCurrentAuction() {
+    public AuctionDetailResponse getCurrentAuction() {
         Auction auction = getRepository().findByState(AuctionState.READY)
                 .orElseThrow(() -> new ItemNotFoundException(ErrorMessage.CURRENT_AUCTION_NOT_FOUND));
-        return getAuctionResponse(auction);
+        return getAuctionDetailResponse(auction);
     }
 
-    public Page<AuctionResponse> getPastAuctions(Pageable pageable) {
+    public Page<AuctionDetailResponse> getPastAuctions(Pageable pageable) {
         Page<Auction> pastAuctions = getRepository().findAllByStateOrderByEndTimeDesc(AuctionState.COMPLETED, pageable);
 
-        return pastAuctions.map(this::getAuctionResponse);
+        return pastAuctions.map(this::getAuctionDetailResponse);
     }
 
     public List<AuctionDraftResponse> getDraftAuctions() {
@@ -111,5 +112,10 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
     private AuctionResponse getAuctionResponse(Auction auction) {
         var coverAsset = assetService.getAssetByReferenceIdAndType(auction.getId(), AssetDomainType.AUCTION_COVER_IMAGE);
         return auctionMapper.convertToAuctionResponse(auction, coverAsset);
+    }
+
+    private AuctionDetailResponse getAuctionDetailResponse(Auction auction) {
+        var coverAsset = assetService.getAssetByReferenceIdAndType(auction.getId(), AssetDomainType.AUCTION_COVER_IMAGE);
+        return auctionMapper.convertToAuctionDetailResponse(auction, coverAsset);
     }
 }

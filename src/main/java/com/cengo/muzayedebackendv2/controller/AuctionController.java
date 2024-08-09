@@ -2,6 +2,7 @@ package com.cengo.muzayedebackendv2.controller;
 
 import com.cengo.muzayedebackendv2.domain.request.AuctionSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.AuctionUpdateRequest;
+import com.cengo.muzayedebackendv2.domain.response.AuctionDetailResponse;
 import com.cengo.muzayedebackendv2.domain.response.AuctionDraftResponse;
 import com.cengo.muzayedebackendv2.domain.response.AuctionResponse;
 import com.cengo.muzayedebackendv2.domain.validation.IsDraftable;
@@ -61,7 +62,7 @@ public class AuctionController {
     }
 
     @AdminRole
-    @GetMapping("{auctionId}")
+    @GetMapping("/{auctionId}")
     public ResponseEntity<AuctionResponse> getAuction(@PathVariable UUID auctionId) {
         return ResponseEntity.ok(auctionService.getAuctionById(auctionId));
     }
@@ -74,13 +75,13 @@ public class AuctionController {
 
     @PermitAll
     @GetMapping("/current")
-    public ResponseEntity<AuctionResponse> getCurrentAuction() {
+    public ResponseEntity<AuctionDetailResponse> getCurrentAuction() {
         return ResponseEntity.ok(auctionService.getCurrentAuction());
     }
 
     @PermitAll
     @GetMapping("/pasts")
-    public ResponseEntity<Page<AuctionResponse>> getPastAuctions(Pageable pageable) {
+    public ResponseEntity<Page<AuctionDetailResponse>> getPastAuctions(Pageable pageable) {
         return ResponseEntity.ok(auctionService.getPastAuctions(pageable));
     }
 
