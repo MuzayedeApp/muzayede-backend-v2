@@ -8,6 +8,7 @@ import com.cengo.muzayedebackendv2.domain.response.admin.ArtistAdminListResponse
 import com.cengo.muzayedebackendv2.domain.response.admin.ArtistAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.ArtistAdminNameResponse;
 import com.cengo.muzayedebackendv2.domain.response.artist.ArtistListResponse;
+import com.cengo.muzayedebackendv2.domain.response.artist.ArtistLotResponse;
 import com.cengo.muzayedebackendv2.domain.response.artist.ArtistResponse;
 import com.cengo.muzayedebackendv2.domain.response.artist.ArtistVideoResponse;
 import org.mapstruct.*;
@@ -39,6 +40,10 @@ public interface ArtistMapper {
     ArtistAdminListResponse convertToArtistAdminListResponse(Artist artist, AssetResponse profileImage);
 
     List<ArtistAdminNameResponse> convertToArtistNameResponse(List<Artist> artists);
+
+    @Mapping(target = "id", source = "artist.id")
+    @Mapping(target = "summary", source = "artist.summary", qualifiedByName = "mapByteArrayToString")
+    ArtistLotResponse convertToArtistLotResponse(Artist artist, AssetResponse profileImage);
 
     @Mapping(target = "summary", source = "summary", qualifiedByName = "mapStringToByteArray")
     @Mapping(target = "biography", source = "biography", qualifiedByName = "mapStringToByteArray")

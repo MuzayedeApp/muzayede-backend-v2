@@ -12,6 +12,7 @@ import com.cengo.muzayedebackendv2.domain.response.admin.ArtistAdminListResponse
 import com.cengo.muzayedebackendv2.domain.response.admin.ArtistAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.ArtistAdminNameResponse;
 import com.cengo.muzayedebackendv2.domain.response.artist.ArtistListResponse;
+import com.cengo.muzayedebackendv2.domain.response.artist.ArtistLotResponse;
 import com.cengo.muzayedebackendv2.domain.response.artist.ArtistResponse;
 import com.cengo.muzayedebackendv2.domain.response.artist.ArtistVideoResponse;
 import com.cengo.muzayedebackendv2.mapper.ArtistMapper;
@@ -121,6 +122,12 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
                 });
     }
 
+    public ArtistLotResponse getArtistInfo(UUID artistId) {
+        Artist artist = getById(artistId);
+        var profileImage = assetService.getAssetByReferenceIdAndType(artistId, AssetDomainType.ARTIST_PROFILE);
+
+        return artistMapper.convertToArtistLotResponse(artist, profileImage);
+    }
 
     private AssetResponse saveArtistProfileImage(MultipartFile profileImage, UUID artistId) {
         return assetService.saveAsset(

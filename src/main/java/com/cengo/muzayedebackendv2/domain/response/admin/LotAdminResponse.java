@@ -1,12 +1,13 @@
-package com.cengo.muzayedebackendv2.domain.response;
+package com.cengo.muzayedebackendv2.domain.response.admin;
 
 import com.cengo.muzayedebackendv2.domain.entity.enums.LotState;
+import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-public record LotResponse(
+public record LotAdminResponse(
         UUID id,
         String name,
         String description,

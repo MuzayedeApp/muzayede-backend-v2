@@ -1,5 +1,6 @@
 package com.cengo.muzayedebackendv2.service;
 
+import com.cengo.muzayedebackendv2.domain.dto.LotResponseDTO;
 import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
 import com.cengo.muzayedebackendv2.domain.entity.Lot;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
@@ -7,10 +8,12 @@ import com.cengo.muzayedebackendv2.domain.entity.enums.LotState;
 import com.cengo.muzayedebackendv2.domain.request.LotSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
-import com.cengo.muzayedebackendv2.domain.response.LotResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
+import com.cengo.muzayedebackendv2.domain.response.lot.LotResponse;
 import com.cengo.muzayedebackendv2.mapper.LotMapper;
 import com.cengo.muzayedebackendv2.repository.LotRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -24,17 +27,19 @@ import java.util.stream.Stream;
 @Service
 public class LotService extends BaseEntityService<Lot, LotRepository> {
 
+    private final ArtistService artistService;
     private final AssetService assetService;
     private final LotMapper lotMapper;
 
-    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper) {
+    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService) {
         super(repository);
+        this.artistService = artistService;
         this.assetService = assetService;
         this.lotMapper = lotMapper;
     }
 
     @Transactional
-    public LotResponse saveLot(LotSaveRequest request, MultipartFile coverImage, List<MultipartFile> images) {
+    public LotAdminResponse saveLot(LotSaveRequest request, MultipartFile coverImage, List<MultipartFile> images) {
         Lot lot = save(lotMapper.convertToLot(request));
 
         images = images == null ? Stream.of((MultipartFile) null).toList() : images;
@@ -42,15 +47,30 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         var coverImageAsset = saveLotCoverImage(coverImage, lot.getId());
         var mediaAssets = saveLotMediaImages(images, lot.getId());
 
-        return lotMapper.convertToLotResponse(lot, coverImageAsset, mediaAssets);
+        return lotMapper.convertToLotAdminResponse(lot, coverImageAsset, mediaAssets);
     }
 
     @Transactional
-    public LotResponse updateLot(UUID lotId, LotUpdateRequest lotUpdateRequest) {
+    public LotAdminResponse updateLot(UUID lotId, LotUpdateRequest lotUpdateRequest) {
         Lot lot = getById(lotId);
         lotMapper.updateLot(lot, lotUpdateRequest);
 
-        return getLotResponse(save(lot));
+        return getLotAdminResponse(save(lot));
+    }
+
+    public LotResponse getLotById(UUID lotId) {
+        Lot lot = getById(lotId);
+
+
+        var dto = LotResponseDTO.builder()
+                .artistInfo(artistService.getArtistInfo(lot.getArtistId()))
+                .coverImage(assetService.getAssetByReferenceIdAndType(lotId, AssetDomainType.LOT_COVER))
+                .assets(assetService.getAssetsByReferenceIdAndType(lotId, AssetDomainType.LOT_MEDIA))
+                //TODO bid operations
+                .build();
+
+
+        return lotMapper.convertToLotResponse(lot, dto);
     }
 
     @Transactional
@@ -75,11 +95,6 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         delete(lotId);
     }
 
-    public LotResponse getLotById(UUID lotId) {
-        Lot lot = getById(lotId);
-        return getLotResponse(lot);
-    }
-
     public void setLotsReady(UUID auctionId, LocalDateTime endTime) {
         var lots = getRepository().findAllByAuctionId(auctionId);
         IntStream.range(0, lots.size()).forEach(index -> {
@@ -99,11 +114,11 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     }
 
 
-    private LotResponse getLotResponse(Lot lot) {
+    private LotAdminResponse getLotAdminResponse(Lot lot) {
         var coverImageAsset = assetService.getAssetByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_COVER);
         var mediaAssets = assetService.getAssetsByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_MEDIA);
 
-        return lotMapper.convertToLotResponse(lot, coverImageAsset, mediaAssets);
+        return lotMapper.convertToLotAdminResponse(lot, coverImageAsset, mediaAssets);
     }
 
     private AssetResponse saveLotCoverImage(MultipartFile coverImage, UUID lotId) {
