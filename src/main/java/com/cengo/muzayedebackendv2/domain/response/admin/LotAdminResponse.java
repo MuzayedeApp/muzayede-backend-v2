@@ -14,6 +14,7 @@ public record LotAdminResponse(
         Integer initialPrice,
         Integer finalPrice,
         LotState state,
+        String artistName,
         UUID artistId,
         UUID auctionId,
         UUID buyerId,

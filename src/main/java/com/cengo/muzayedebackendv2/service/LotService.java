@@ -50,8 +50,9 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
 
         var coverImageAsset = saveLotCoverImage(coverImage, lot.getId());
         var mediaAssets = saveLotMediaImages(images, lot.getId());
+        var artistName = artistService.getArtistById(lot.getArtistId()).fullName();
 
-        return lotMapper.convertToLotAdminResponse(lot, coverImageAsset, mediaAssets);
+        return lotMapper.convertToLotAdminResponse(lot, coverImageAsset, mediaAssets, artistName);
     }
 
     @Transactional
@@ -159,8 +160,9 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     private LotAdminResponse getLotAdminResponse(Lot lot) {
         var coverImageAsset = assetService.getAssetByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_COVER);
         var mediaAssets = assetService.getAssetsByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_MEDIA);
+        var artistName = artistService.getArtistById(lot.getArtistId()).fullName();
 
-        return lotMapper.convertToLotAdminResponse(lot, coverImageAsset, mediaAssets);
+        return lotMapper.convertToLotAdminResponse(lot, coverImageAsset, mediaAssets, artistName);
     }
 
     private AssetResponse saveLotCoverImage(MultipartFile coverImage, UUID lotId) {

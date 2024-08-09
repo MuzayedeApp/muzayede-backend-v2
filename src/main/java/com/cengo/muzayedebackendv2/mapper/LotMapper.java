@@ -20,7 +20,7 @@ public interface LotMapper {
 
     @Mapping(target = "id", source = "lot.id")
     LotAdminResponse convertToLotAdminResponse(Lot lot, AssetResponse coverImage,
-                                                List<AssetResponse> mediaAssets);
+                                                List<AssetResponse> mediaAssets, String artistName);
 
     LotResponse convertToLotResponse(Lot lot, LotResponseDTO dto);
 
