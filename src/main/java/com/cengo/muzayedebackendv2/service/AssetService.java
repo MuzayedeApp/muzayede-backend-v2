@@ -7,8 +7,6 @@ import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetMimeType;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.validation.IsOrderChangeable;
-import com.cengo.muzayedebackendv2.exception.BadRequestException;
-import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
 import com.cengo.muzayedebackendv2.mapper.AssetMapper;
 import com.cengo.muzayedebackendv2.repository.AssetRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
@@ -88,9 +86,6 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
     @Transactional
     public void deleteAsset(UUID assetId) {
         var asset = getById(assetId);
-        if (Boolean.FALSE.equals(asset.getDomainType().isDeletable())) {
-            throw new BadRequestException(ErrorMessage.ASSET_NOT_DELETED);
-        }
         var referenceAssets = getRepository()
                 .findAllByReferenceIdAndDomainTypeOrderByOrderNo(asset.getReferenceId(), asset.getDomainType())
                 .stream()
