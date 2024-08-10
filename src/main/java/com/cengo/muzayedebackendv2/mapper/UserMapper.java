@@ -1,5 +1,6 @@
 package com.cengo.muzayedebackendv2.mapper;
 
+import com.cengo.muzayedebackendv2.domain.dto.SendVerificationDTO;
 import com.cengo.muzayedebackendv2.domain.entity.User;
 import com.cengo.muzayedebackendv2.domain.entity.enums.UserRole;
 import com.cengo.muzayedebackendv2.domain.request.UserSaveRequest;
@@ -18,8 +19,6 @@ import java.util.List;
 
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = "spring", uses = {PasswordEncoderMapper.class})
 public interface UserMapper {
-    @Mapping(target = "approved", constant = "false")
-    @Mapping(target = "role", constant = "USER")
     @Mapping(target = "password", qualifiedBy = EncodedMapping.class)
     User convertToUser(UserSaveRequest request);
 
@@ -31,6 +30,8 @@ public interface UserMapper {
     UserPrincipal convertToUserPrincipal(User user);
 
     UserLoginResponse convertToUserLogin(User user);
+
+    SendVerificationDTO convertToVerificationRequest(User savedUser);
 
     void updateUser(@MappingTarget User user, UserUpdateRequest request);
 

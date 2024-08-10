@@ -16,6 +16,7 @@ public class BaseException extends RuntimeException {
     private final BaseErrorMessage baseErrorMessage;
 
     public BaseException(HttpStatus httpStatus, BaseErrorMessage baseErrorMessage) {
+        super(baseErrorMessage.getMessage());
         this.httpStatus = httpStatus;
         this.baseErrorMessage = baseErrorMessage;
     }

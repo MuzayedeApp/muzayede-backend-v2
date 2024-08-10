@@ -3,11 +3,11 @@ package com.cengo.muzayedebackendv2.exception.advicer.response;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Builder
 public record ErrorResponse(
-        @NotNull Instant timestamp,
+        @NotNull LocalDateTime timestamp,
         String title,
         @NotNull String message,
         @NotNull String description,

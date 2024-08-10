@@ -6,15 +6,36 @@ import lombok.Getter;
 public enum ErrorMessage implements BaseErrorMessage {
     ITEM_NOT_FOUND("Verilen Id ile eşleşen kayıt bulunamadı.", "Id kontrol ediniz!"),
     MAIL_NOT_SEND("Mail servisi yanıt vermeyi durdurdu.", "Mail gönderilemedi!"),
-    FORBIDDEN_REQUEST("Erişim reddedildi.", "Yetkisiz Erişim"),
-    TOKEN_EXPIRED("Tokenın süresi doldu.", "Token Hatası"),
-    TOKEN_INVALID("Token geçerli değil.", "Token Hatası");
+    FORBIDDEN_REQUEST("Erişim reddedildi.", "Yetkisiz Erişim!"),
+    TOKEN_EXPIRED("Tokenın süresi doldu.", "Token Hatası!"),
+    TOKEN_INVALID("Token geçerli değil.", "Token Hatası!"),
+    MULTIPART_FILE("Multipart isteği gerekli alanları gönderilmedi.", "Hatalı istek!"),
+
+    FILE_NOT_UPLOADED("Dosya okunurken hata meydan geldi.", "Dosya yüklenemedi!"),
+    ASSET_NOT_DELETED("Bu dosya tipi silinemez.", "Dosya silinemedi!"),
+    ASSET_NOT_UPDATED("Taslak olamayan kaydın dosyası güncellenemez.", "Dosya güncellenemedi!"),
+    ASSET_ORDER_NOT_CHANGED("Aynı kaydın dosyaları değiştirilebilir.", "Dosyalar düzenlenemedi!"),
+    ASSET_ORDER_SAME_ID("Değiştirilmek istenen dosyalar aynı.", "Dosyalar düzenlenemedi!"),
+
+    AUCTION_NOT_UPDATED("Taslak olmayan müzayede değiştirilemez.", "Müzayede güncellenmedi!"),
+    AUCTION_STARTED("Başlayan müzayede taslağa alınamaz!", "Müzayede taslağa alınamadı!"),
+
+    LOT_NOT_UPDATED("Taslak olmayan eser değiştirilemez.", "Eser güncellenmedi!"),
+
+    ARTIST_NOT_DELETED("Aktif ürünü olan sanatçı silinemez!", "Sanatçı silinemedi!"),
+
+    CURRENT_AUCTION_NOT_FOUND("Aktif müzayedemiz bulunmamaktadır. Yakında görüşmek dileğiyle...");
+
 
 
 
     private final String message;
     private final String title;
 
+    ErrorMessage(String message) {
+        this.message = message;
+        this.title = null;
+    }
 
     ErrorMessage(String message, String title) {
         this.message = message;

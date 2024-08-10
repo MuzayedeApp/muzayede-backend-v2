@@ -1,9 +1,13 @@
 package com.cengo.muzayedebackendv2.service.mail;
 
-import com.cengo.muzayedebackendv2.domain.entity.User;
+import com.cengo.muzayedebackendv2.domain.dto.SendEmailDTO;
+import com.cengo.muzayedebackendv2.domain.dto.SendVerificationDTO;
 import com.cengo.muzayedebackendv2.domain.enums.MailTemplate;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 
@@ -12,6 +16,8 @@ import java.util.Map;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
+@Validated
 public class MailTemplateService {
     @Value("${spring.mail.access.url}")
     private String baseUrl;
@@ -22,23 +28,23 @@ public class MailTemplateService {
     private final SpringTemplateEngine thymeleafTemplateEngine;
     private final MailSenderService mailSenderService;
 
-    public MailTemplateService(SpringTemplateEngine thymeleafTemplateEngine, MailSenderService mailSenderService) {
-        this.thymeleafTemplateEngine = thymeleafTemplateEngine;
-        this.mailSenderService = mailSenderService;
-    }
 
-
-    public void sendVerificationMail(User user, UUID token) {
+    public void sendVerificationMail(@Valid SendVerificationDTO request, UUID token) {
         Map<String, Object> variables = new HashMap<>();
-        variables.put("NAME", user.getFullName());
+        variables.put("NAME", request.fullName());
         variables.put("LOGO_URL", logoUrl);
-        variables.put("URL", baseUrl + "verify/" + user.getId() + '/' + token);
+        variables.put("URL", baseUrl + "verify/" + request.id() + '/' + token);
 
         MailTemplate template = MailTemplate.VERIFICATION_MAIL;
         String htmlBody = getHtmlBody(template, variables);
         String subject = template.getSubject();
 
-        mailSenderService.sendEmail(user.getEmail(), subject, htmlBody);
+        SendEmailDTO dto = SendEmailDTO.builder()
+                .email(request.email())
+                .subject(subject)
+                .htmlBody(htmlBody)
+                .build();
+        mailSenderService.sendEmail(dto);
     }
 
     private String getHtmlBody(MailTemplate template, Map<String, Object> variables) {

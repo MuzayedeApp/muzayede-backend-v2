@@ -20,8 +20,10 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @ControllerAdvice
@@ -86,10 +88,17 @@ public class GlobalExceptionController {
         return getErrorResponse(baseErrorMessage.getTitle(), baseErrorMessage.getMessage(), HttpStatus.FORBIDDEN, request);
     }
 
+    @ExceptionHandler({MultipartException.class, MissingServletRequestPartException.class})
+    public ResponseEntity<ErrorResponse> handleMultipartException(WebRequest request) {
+        var baseErrorMessage = ErrorMessage.MULTIPART_FILE;
+        return getErrorResponse(baseErrorMessage.getTitle(), baseErrorMessage.getMessage(), HttpStatus.BAD_REQUEST, request);
+    }
+
+
     private ResponseEntity<ErrorResponse> getErrorResponse(String title, String message,
                                                                HttpStatus httpStatus, WebRequest request) {
         var errorResponse = ErrorResponse.builder()
-                .timestamp(Instant.now())
+                .timestamp(LocalDateTime.now())
                 .title(title)
                 .message(message)
                 .description(request.getDescription(false))
@@ -101,7 +110,7 @@ public class GlobalExceptionController {
 
     private ResponseEntity<FieldErrorResponse> getFieldErrorResponse(List<String> errors, WebRequest request) {
         var errorResponse = FieldErrorResponse.builder()
-                .timestamp(Instant.now())
+                .timestamp(LocalDateTime.now())
                 .errors(errors)
                 .description(request.getDescription(false))
                 .httpCode(HttpStatus.BAD_REQUEST.value())

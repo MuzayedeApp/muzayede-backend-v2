@@ -1,0 +1,17 @@
+package com.cengo.muzayedebackendv2.domain.request;
+
+import com.cengo.muzayedebackendv2.domain.validation.IsUpdatable;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
+import java.util.UUID;
+
+public record LotSaveRequest(
+        @NotBlank String name,
+        @NotBlank String description,
+        @NotNull @Positive Integer initialPrice,
+        @NotNull UUID artistId,
+        @IsUpdatable(IsUpdatable.EntityType.AUCTION) @NotNull UUID auctionId
+) {
+}

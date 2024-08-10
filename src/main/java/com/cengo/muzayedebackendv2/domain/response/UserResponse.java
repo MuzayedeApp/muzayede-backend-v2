@@ -1,5 +1,6 @@
 package com.cengo.muzayedebackendv2.domain.response;
 
+import com.cengo.muzayedebackendv2.domain.entity.enums.UserRole;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.time.LocalDate;
@@ -14,6 +15,6 @@ public record UserResponse (
         String address,
         @JsonFormat(pattern = "dd-MM-yyyy")
         LocalDate birthDate,
-        Boolean approved
+        UserRole role
 ) {
 }

@@ -1,0 +1,192 @@
+package com.cengo.muzayedebackendv2.service;
+
+import com.cengo.muzayedebackendv2.domain.dto.LotAuctionResponseDTO;
+import com.cengo.muzayedebackendv2.domain.dto.LotResponseDTO;
+import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
+import com.cengo.muzayedebackendv2.domain.entity.Lot;
+import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
+import com.cengo.muzayedebackendv2.domain.entity.enums.LotState;
+import com.cengo.muzayedebackendv2.domain.request.LotSaveRequest;
+import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
+import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
+import com.cengo.muzayedebackendv2.domain.response.lot.LotAuctionResponse;
+import com.cengo.muzayedebackendv2.domain.response.lot.LotResponse;
+import com.cengo.muzayedebackendv2.mapper.LotMapper;
+import com.cengo.muzayedebackendv2.repository.LotRepository;
+import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+
+@Service
+public class LotService extends BaseEntityService<Lot, LotRepository> {
+
+    private final ArtistService artistService;
+    private final AssetService assetService;
+    private final LotMapper lotMapper;
+
+    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService) {
+        super(repository);
+        this.artistService = artistService;
+        this.assetService = assetService;
+        this.lotMapper = lotMapper;
+    }
+
+    @Transactional
+    public LotAdminResponse saveLot(LotSaveRequest request, MultipartFile coverImage, List<MultipartFile> images) {
+        Lot lot = save(lotMapper.convertToLot(request));
+
+        images = images == null ? Stream.of((MultipartFile) null).toList() : images;
+
+        var coverImageAsset = saveLotCoverImage(coverImage, lot.getId());
+        var mediaAssets = saveLotMediaImages(images, lot.getId());
+        var artistName = artistService.getArtistById(lot.getArtistId()).fullName();
+
+        return lotMapper.convertToLotAdminResponse(lot, coverImageAsset, mediaAssets, artistName);
+    }
+
+    @Transactional
+    public LotAdminResponse updateLot(UUID lotId, LotUpdateRequest lotUpdateRequest) {
+        Lot lot = getById(lotId);
+        lotMapper.updateLot(lot, lotUpdateRequest);
+
+        return getLotAdminResponse(save(lot));
+    }
+
+    public LotAdminResponse adminGetLotById(UUID lotId) {
+        return getLotAdminResponse(getById(lotId));
+    }
+
+    public Page<LotAdminResponse> adminGetLotsByAuctionId(UUID auctionId, Pageable pageable) {
+        var lots = getRepository().findAllByAuctionIdOrderByLotNumber(auctionId, pageable);
+        return lots.map(this::getLotAdminResponse);
+    }
+
+    public LotResponse getLotById(UUID lotId, UUID userId) {
+        Lot lot = getById(lotId);
+
+        var dto = LotResponseDTO.builder()
+                .artistInfo(artistService.getArtistInfo(lot.getArtistId()))
+                .coverImage(assetService.getAssetByReferenceIdAndType(lotId, AssetDomainType.LOT_COVER))
+                .assets(assetService.getAssetsByReferenceIdAndType(lotId, AssetDomainType.LOT_MEDIA))
+//                .isBidPlaced()
+//                .isOutBidded()
+//                .bidCount()
+//                .currentPrice()
+//                .givenBids()
+                //TODO bid operations
+                .build();
+
+
+        return lotMapper.convertToLotResponse(lot, dto);
+    }
+
+    public Page<LotAuctionResponse> getLotsByAuctionId(UUID auctionId, UUID userId, Boolean isCurrentAuction, Pageable pageable) {
+        var lots = getRepository().findAllByAuctionIdOrderByLotNumber(auctionId, pageable);
+
+        return lots.map(lot -> getLotAuctionResponse(lot, userId, isCurrentAuction));
+    }
+
+    private LotAuctionResponse getLotAuctionResponse(Lot lot, UUID userId, Boolean isCurrentAuction) {
+
+        var dto = LotAuctionResponseDTO.builder()
+                .artistName(artistService.getArtistById(lot.getArtistId()).fullName())
+                .coverImage(assetService.getAssetByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_COVER))
+                .assets(assetService.getAssetsByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_MEDIA))
+                .isBiddingEnabled(lot.isBiddingEnabled())
+                .isCurrentAuction(isCurrentAuction)
+//                .isBidPlaced(isBidPlaced)
+//                .isOutBidded(isBidPlaced && !isWinner)
+//                .isWinner(isWinner)
+//                //.isInWatchList()
+//                .bidCount()
+//                .currentPrice()
+//                .bannerText()
+                .build();
+        return lotMapper.convertToLotAuctionResponse(lot, dto);
+    }
+
+    @Transactional
+    public void deleteAllByAuctionId(UUID auctionId) {
+        List<Lot> lots = getRepository().findAllByAuctionId(auctionId);
+        lots.stream().map(Lot::getId).forEach(this::deleteLot);
+
+        deleteAll(lots.stream().map(Lot::getId).toList());
+    }
+
+    @Transactional
+    public void deleteAllByArtistId(UUID artistId) {
+        List<Lot> lots = getRepository().findAllByArtistId(artistId);
+        lots.stream().map(Lot::getId).forEach(this::deleteLot);
+
+        deleteAll(lots.stream().map(Lot::getId).toList());
+    }
+
+    @Transactional
+    public void deleteLot(UUID lotId) {
+        assetService.deleteAllByReferenceId(lotId);
+        delete(lotId);
+    }
+
+    public void setLotsReady(UUID auctionId, LocalDateTime endTime) {
+        var lots = getRepository().findAllByAuctionId(auctionId);
+        IntStream.range(0, lots.size()).forEach(index -> {
+            var lot = lots.get(index);
+            lot.setLotNumber(index + 1);
+            lot.setEndTime(endTime.plusMinutes(index));
+            lot.setState(LotState.READY);
+        });
+        saveAll(lots);
+    }
+
+    public void setLotsDraft(UUID auctionId) {
+        var lots = getRepository().findAllByAuctionId(auctionId);
+        lots.forEach(lot -> lot.setState(LotState.DRAFT));
+
+        saveAll(lots);
+    }
+
+
+    private LotAdminResponse getLotAdminResponse(Lot lot) {
+        var coverImageAsset = assetService.getAssetByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_COVER);
+        var mediaAssets = assetService.getAssetsByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_MEDIA);
+        var artistName = artistService.getArtistById(lot.getArtistId()).fullName();
+
+        return lotMapper.convertToLotAdminResponse(lot, coverImageAsset, mediaAssets, artistName);
+    }
+
+    private AssetResponse saveLotCoverImage(MultipartFile coverImage, UUID lotId) {
+        return assetService.saveAsset(
+                SaveAssetDTO.builder()
+                        .referenceId(lotId)
+                        .file(coverImage)
+                        .domainType(AssetDomainType.LOT_COVER)
+                        .build()
+        );
+    }
+
+    private List<AssetResponse> saveLotMediaImages(List<MultipartFile> images, UUID lotId) {
+        List<SaveAssetDTO> assetsToSave = IntStream.range(0, images.size())
+                .mapToObj(index ->
+                        SaveAssetDTO.builder()
+                                .referenceId(lotId)
+                                .file(images.get(index))
+                                .domainType(AssetDomainType.LOT_MEDIA)
+                                .orderNo(index + 1)
+                                .build()
+
+                ).toList();
+
+        return assetService.saveAssets(assetsToSave);
+    }
+}

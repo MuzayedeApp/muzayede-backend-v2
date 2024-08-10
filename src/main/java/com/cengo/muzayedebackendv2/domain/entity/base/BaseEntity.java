@@ -13,8 +13,8 @@ import java.util.UUID;
 @Getter
 @Setter
 public class BaseEntity {
-    @GeneratedValue(strategy = GenerationType.UUID)
     @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @Version

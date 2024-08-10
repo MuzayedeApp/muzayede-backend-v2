@@ -1,0 +1,135 @@
+package com.cengo.muzayedebackendv2.service;
+
+import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
+import com.cengo.muzayedebackendv2.domain.entity.Auction;
+import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
+import com.cengo.muzayedebackendv2.domain.entity.enums.AuctionState;
+import com.cengo.muzayedebackendv2.domain.request.AuctionSaveRequest;
+import com.cengo.muzayedebackendv2.domain.request.AuctionUpdateRequest;
+import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminDraftResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
+import com.cengo.muzayedebackendv2.domain.response.auction.AuctionListResponse;
+import com.cengo.muzayedebackendv2.domain.response.auction.AuctionResponse;
+import com.cengo.muzayedebackendv2.exception.ItemNotFoundException;
+import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
+import com.cengo.muzayedebackendv2.mapper.AuctionMapper;
+import com.cengo.muzayedebackendv2.repository.AuctionRepository;
+import com.cengo.muzayedebackendv2.security.UserPrincipal;
+import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+import java.util.UUID;
+
+@Service
+public class AuctionService extends BaseEntityService<Auction, AuctionRepository> {
+    private final AssetService assetService;
+    private final AuctionMapper auctionMapper;
+    private final LotService lotService;
+
+
+    protected AuctionService(AuctionRepository repository, AssetService assetService, AuctionMapper auctionMapper, LotService lotService) {
+        super(repository);
+        this.assetService = assetService;
+        this.auctionMapper = auctionMapper;
+        this.lotService = lotService;
+    }
+
+    @Transactional
+    public AuctionAdminResponse saveAuction(AuctionSaveRequest auctionSaveRequest, MultipartFile coverImage) {
+        Auction auction = save(auctionMapper.convertToAuction(auctionSaveRequest));
+
+        SaveAssetDTO dto = SaveAssetDTO.builder()
+                .referenceId(auction.getId())
+                .domainType(AssetDomainType.AUCTION_COVER_IMAGE)
+                .file(coverImage)
+                .build();
+        AssetResponse asset = assetService.saveAsset(dto);
+
+        return auctionMapper.convertToAuctionAdminResponse(auction, asset);
+    }
+
+    @Transactional
+    public AuctionAdminResponse updateAuction(UUID auctionId, AuctionUpdateRequest auctionUpdateRequest) {
+        Auction auction = getById(auctionId);
+        auctionMapper.updateAuction(auction, auctionUpdateRequest);
+
+        return getAuctionAdminResponse(save(auction));
+    }
+
+    @Transactional
+    public void deleteAuction(UUID auctionId) {
+        lotService.deleteAllByAuctionId(auctionId);
+        assetService.deleteAllByReferenceId(auctionId);
+        delete(auctionId);
+    }
+
+    @Transactional
+    public AuctionAdminResponse setReady(UUID auctionId) {
+        Auction auction = getById(auctionId);
+        auction.setState(AuctionState.READY);
+
+        lotService.setLotsReady(auctionId, auction.getEndTime());
+        return getAuctionAdminResponse(save(auction));
+    }
+
+    @Transactional
+    public AuctionAdminResponse setDraft(UUID auctionId) {
+        Auction auction = getById(auctionId);
+        auction.setState(AuctionState.DRAFT);
+
+        lotService.setLotsDraft(auctionId);
+        return getAuctionAdminResponse(save(auction));
+    }
+
+    public List<AuctionAdminDraftResponse> adminGetDraftAuctions() {
+        List<Auction> draftAuctions = getRepository().findAllByStateOrderByName(AuctionState.DRAFT);
+
+        return draftAuctions.stream().map(auctionMapper::convertToAuctionDraftResponse).toList();
+    }
+
+    public AuctionAdminResponse adminGetAuctionById(UUID auctionId) {
+        Auction auction = getById(auctionId);
+        return getAuctionAdminResponse(auction);
+    }
+
+    public Page<LotAdminResponse> adminGetAuctionLots(UUID auctionId, Pageable pageable) {
+        return lotService.adminGetLotsByAuctionId(auctionId, pageable);
+    }
+
+    public AuctionListResponse getCurrentAuction() {
+        Auction auction = getRepository().findByState(AuctionState.STARTED)
+                .orElseThrow(() -> new ItemNotFoundException(ErrorMessage.CURRENT_AUCTION_NOT_FOUND));
+        return getAuctionResponse(auction);
+    }
+
+    public Page<AuctionListResponse> getPastAuctions(Pageable pageable) {
+        Page<Auction> pastAuctions = getRepository().findAllByStateOrderByEndTimeDesc(AuctionState.COMPLETED, pageable);
+
+        return pastAuctions.map(this::getAuctionResponse);
+    }
+
+    public AuctionResponse getAuctionLots(UUID auctionId, UserPrincipal user, Pageable pageable) {
+        var auction = getById(auctionId);
+        var lots = lotService.getLotsByAuctionId(auctionId, user.getUserId(), auction.isCurrentAuction(), pageable);
+
+        return auctionMapper.convertToAuctionListResponse(lots);
+    }
+
+
+    private AuctionAdminResponse getAuctionAdminResponse(Auction auction) {
+        var coverAsset = assetService.getAssetByReferenceIdAndType(auction.getId(), AssetDomainType.AUCTION_COVER_IMAGE);
+        return auctionMapper.convertToAuctionAdminResponse(auction, coverAsset);
+    }
+
+    private AuctionListResponse getAuctionResponse(Auction auction) {
+        var coverAsset = assetService.getAssetByReferenceIdAndType(auction.getId(), AssetDomainType.AUCTION_COVER_IMAGE);
+        return auctionMapper.convertToAuctionResponse(auction, coverAsset);
+    }
+}
