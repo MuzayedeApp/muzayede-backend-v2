@@ -1,4 +1,4 @@
-package com.cengo.muzayedebackendv2.service;
+package com.cengo.muzayedebackendv2.service.video;
 
 import com.cengo.muzayedebackendv2.domain.dto.SaveVideoDTO;
 import com.cengo.muzayedebackendv2.domain.entity.video.ArtistBiographyVideo;
