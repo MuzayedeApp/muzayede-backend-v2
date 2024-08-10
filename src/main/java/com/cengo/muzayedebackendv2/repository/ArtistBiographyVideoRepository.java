@@ -1,6 +1,6 @@
 package com.cengo.muzayedebackendv2.repository;
 
-import com.cengo.muzayedebackendv2.domain.entity.ArtistBiographyVideo;
+import com.cengo.muzayedebackendv2.domain.entity.video.ArtistBiographyVideo;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

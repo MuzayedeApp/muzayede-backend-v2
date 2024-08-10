@@ -1,4 +1,4 @@
-package com.cengo.muzayedebackendv2.domain.entity;
+package com.cengo.muzayedebackendv2.domain.entity.video;
 
 import com.cengo.muzayedebackendv2.domain.entity.base.BaseEntity;
 import jakarta.persistence.*;
