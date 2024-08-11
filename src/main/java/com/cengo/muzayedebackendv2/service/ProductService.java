@@ -10,6 +10,8 @@ import com.cengo.muzayedebackendv2.domain.response.admin.ProductAdminResponse;
 import com.cengo.muzayedebackendv2.mapper.ProductMapper;
 import com.cengo.muzayedebackendv2.repository.ProductRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -58,6 +60,16 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
     public void deleteProduct(UUID productId) {
         assetService.deleteAllByReferenceId(productId);
         delete(productId);
+    }
+
+    public Page<ProductAdminResponse> adminGetAllProducts(Pageable pageable) {
+        Page<Product> products = findAll(pageable);
+
+        return products.map(this::getProductAdminResponse);
+    }
+
+    public ProductAdminResponse adminGetProductById(UUID productId) {
+        return getProductAdminResponse(getById(productId));
     }
 
 

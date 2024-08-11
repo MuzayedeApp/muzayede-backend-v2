@@ -8,6 +8,8 @@ import com.cengo.muzayedebackendv2.security.permission.AdminRole;
 import com.cengo.muzayedebackendv2.service.ProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -40,5 +42,15 @@ public class ProductAdminController {
     public ResponseEntity<Object> delete(@PathVariable @IsUpdatable(IsUpdatable.EntityType.PRODUCT) UUID productId) {
         productService.deleteProduct(productId);
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping
+    public ResponseEntity<Page<ProductAdminResponse>> getAllProducts(Pageable pageable) {
+        return ResponseEntity.ok(productService.adminGetAllProducts(pageable));
+    }
+
+    @GetMapping("/{productId}")
+    public ResponseEntity<ProductAdminResponse> getProduct(@PathVariable UUID productId) {
+        return ResponseEntity.ok(productService.adminGetProductById(productId));
     }
 }
