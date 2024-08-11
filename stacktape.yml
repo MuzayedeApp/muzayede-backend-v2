@@ -6,8 +6,8 @@ resources:
         - database
         - bucket
       resources:
-        cpu: 0.25
-        memory: 512
+        instanceTypes:
+          - t3.micro
       packaging:
         type: custom-dockerfile
         properties:
