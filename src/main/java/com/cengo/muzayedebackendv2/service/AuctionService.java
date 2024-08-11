@@ -7,7 +7,7 @@ import com.cengo.muzayedebackendv2.domain.entity.enums.AuctionState;
 import com.cengo.muzayedebackendv2.domain.request.AuctionSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.AuctionUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
-import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminDraftResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminListResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.auction.AuctionListResponse;
@@ -88,10 +88,16 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
         return getAuctionAdminResponse(save(auction));
     }
 
-    public List<AuctionAdminDraftResponse> adminGetDraftAuctions() {
+    public List<AuctionAdminListResponse> adminGetReadyAuctions() {
+        List<Auction> readyAuctions = getRepository().findAllByStateOrderByName(AuctionState.READY);
+
+        return readyAuctions.stream().map(auctionMapper::convertToAuctionListResponse).toList();
+    }
+
+    public List<AuctionAdminListResponse> adminGetDraftAuctions() {
         List<Auction> draftAuctions = getRepository().findAllByStateOrderByName(AuctionState.DRAFT);
 
-        return draftAuctions.stream().map(auctionMapper::convertToAuctionDraftResponse).toList();
+        return draftAuctions.stream().map(auctionMapper::convertToAuctionListResponse).toList();
     }
 
     public AuctionAdminResponse adminGetAuctionById(UUID auctionId) {

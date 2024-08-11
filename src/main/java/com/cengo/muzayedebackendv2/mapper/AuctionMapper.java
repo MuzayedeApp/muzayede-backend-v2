@@ -4,7 +4,7 @@ import com.cengo.muzayedebackendv2.domain.entity.Auction;
 import com.cengo.muzayedebackendv2.domain.request.AuctionSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.AuctionUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
-import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminDraftResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminListResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.auction.AuctionListResponse;
 import com.cengo.muzayedebackendv2.domain.response.auction.AuctionResponse;
@@ -27,7 +27,7 @@ public interface AuctionMapper {
     @Mapping(target = "id", source = "auction.id")
     AuctionAdminResponse convertToAuctionAdminResponse(Auction auction, AssetResponse coverAsset);
 
-    AuctionAdminDraftResponse convertToAuctionDraftResponse(Auction auction);
+    AuctionAdminListResponse convertToAuctionListResponse(Auction auction);
 
     AuctionResponse convertToAuctionListResponse(Page<LotAuctionResponse> lots);
 

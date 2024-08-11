@@ -2,7 +2,7 @@ package com.cengo.muzayedebackendv2.controller.admin;
 
 import com.cengo.muzayedebackendv2.domain.request.AuctionSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.AuctionUpdateRequest;
-import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminDraftResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminListResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
 import com.cengo.muzayedebackendv2.domain.validation.IsDraftable;
@@ -56,8 +56,13 @@ public class AuctionAdminController {
         return ResponseEntity.ok(auctionService.setDraft(auctionId));
     }
 
+    @GetMapping("/ready")
+    public ResponseEntity<List<AuctionAdminListResponse>> getReadyAuctions() {
+        return ResponseEntity.ok(auctionService.adminGetReadyAuctions());
+    }
+
     @GetMapping("/drafts")
-    public ResponseEntity<List<AuctionAdminDraftResponse>> getDraftAuctions() {
+    public ResponseEntity<List<AuctionAdminListResponse>> getDraftAuctions() {
         return ResponseEntity.ok(auctionService.adminGetDraftAuctions());
     }
 
