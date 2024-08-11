@@ -7,7 +7,10 @@ resources:
         - bucket
       resources:
         instanceTypes:
-          - t3.micro
+          - t2.micro
+      scaling:
+        minInstances: 1
+        maxInstances: 1
       packaging:
         type: custom-dockerfile
         properties:
