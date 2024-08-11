@@ -1,0 +1,72 @@
+package com.cengo.muzayedebackendv2.service;
+
+import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
+import com.cengo.muzayedebackendv2.domain.entity.Product;
+import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
+import com.cengo.muzayedebackendv2.domain.request.ProductSaveRequest;
+import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.ProductAdminResponse;
+import com.cengo.muzayedebackendv2.mapper.ProductMapper;
+import com.cengo.muzayedebackendv2.repository.ProductRepository;
+import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+
+@Service
+public class ProductService extends BaseEntityService<Product, ProductRepository> {
+
+    private final ProductMapper productMapper;
+    private final ArtistService artistService;
+    private final AssetService assetService;
+
+    protected ProductService(ProductRepository repository, ProductMapper productMapper, ArtistService artistService, AssetService assetService) {
+        super(repository);
+        this.productMapper = productMapper;
+        this.artistService = artistService;
+        this.assetService = assetService;
+    }
+
+    @Transactional
+    public ProductAdminResponse saveProduct(ProductSaveRequest request, MultipartFile coverImage, List<MultipartFile> images) {
+        Product product = save(productMapper.convertToProduct(request));
+
+        images = images == null ? Stream.of((MultipartFile) null).toList() : images;
+
+        var coverImageAsset = saveProductCoverImage(coverImage, product.getId());
+        var mediaAssets = saveProductMediaImages(images, product.getId());
+        var artistName = artistService.getArtistById(product.getArtistId()).fullName();
+
+        return productMapper.convertToProductAdminResponse(product, coverImageAsset, mediaAssets, artistName);
+    }
+
+
+    private AssetResponse saveProductCoverImage(MultipartFile coverImage, UUID id) {
+        return assetService.saveAsset(
+                SaveAssetDTO.builder()
+                        .referenceId(id)
+                        .file(coverImage)
+                        .domainType(AssetDomainType.PRODUCT_COVER)
+                        .build()
+        );
+    }
+
+    private List<AssetResponse> saveProductMediaImages(List<MultipartFile> images, UUID id) {
+        var assetsToSave = IntStream.range(0, images.size())
+                .mapToObj(index ->
+                        SaveAssetDTO.builder()
+                                .referenceId(id)
+                                .file(images.get(index))
+                                .domainType(AssetDomainType.PRODUCT_MEDIA)
+                                .orderNo(index + 1)
+                                .build()
+                ).toList();
+
+        return assetService.saveAssets(assetsToSave);
+    }
+}

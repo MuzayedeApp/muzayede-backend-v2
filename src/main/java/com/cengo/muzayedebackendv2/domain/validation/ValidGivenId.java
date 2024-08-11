@@ -2,6 +2,7 @@ package com.cengo.muzayedebackendv2.domain.validation;
 
 
 import com.cengo.muzayedebackendv2.domain.entity.Lot;
+import com.cengo.muzayedebackendv2.domain.entity.Product;
 import com.cengo.muzayedebackendv2.repository.ArtistRepository;
 import com.cengo.muzayedebackendv2.repository.AuctionRepository;
 import jakarta.persistence.EntityManager;
@@ -18,7 +19,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import java.util.UUID;
 
-@Constraint(validatedBy = {ValidGivenId.LotValidator.class})
+@Constraint(validatedBy = {ValidGivenId.LotValidator.class, ValidGivenId.ProductValidator.class})
 @Target({ ElementType.TYPE })
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ValidGivenId {
@@ -51,6 +52,27 @@ public @interface ValidGivenId {
             entityManager.setFlushMode(FlushModeType.AUTO);
 
             return auction && artist;
+        }
+    }
+
+    class ProductValidator implements ConstraintValidator<ValidGivenId, Product> {
+        @PersistenceContext
+        private EntityManager entityManager;
+        private final ArtistRepository artistRepository;
+
+        public ProductValidator(ArtistRepository artistRepository) {
+            this.artistRepository = artistRepository;
+        }
+
+        @Override
+        public boolean isValid(Product product, ConstraintValidatorContext constraintValidatorContext) {
+            UUID artistId = product.getArtistId();
+
+            entityManager.setFlushMode(FlushModeType.COMMIT);
+            var artist = artistRepository.existsById(artistId);
+            entityManager.setFlushMode(FlushModeType.AUTO);
+
+            return artist;
         }
     }
 }

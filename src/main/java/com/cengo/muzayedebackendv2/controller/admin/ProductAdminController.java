@@ -1,0 +1,29 @@
+package com.cengo.muzayedebackendv2.controller.admin;
+
+import com.cengo.muzayedebackendv2.domain.request.ProductSaveRequest;
+import com.cengo.muzayedebackendv2.domain.response.admin.ProductAdminResponse;
+import com.cengo.muzayedebackendv2.security.permission.AdminRole;
+import com.cengo.muzayedebackendv2.service.ProductService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+
+@AdminRole
+@RestController
+@RequestMapping("/api/v1/admin/products")
+@RequiredArgsConstructor
+public class ProductAdminController {
+
+    private final ProductService productService;
+
+    @PostMapping
+    public ResponseEntity<ProductAdminResponse> save(@RequestPart @Valid ProductSaveRequest productSaveRequest,
+                                                     @RequestPart(required = false) MultipartFile coverImage,
+                                                     @RequestPart(required = false) List<MultipartFile> assets) {
+        return ResponseEntity.ok(productService.saveProduct(productSaveRequest, coverImage, assets));
+    }
+}
