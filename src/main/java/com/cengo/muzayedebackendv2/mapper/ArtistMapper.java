@@ -36,7 +36,7 @@ public interface ArtistMapper {
     @Mapping(target = "id", source = "artist.id")
     ArtistAdminListResponse convertToArtistAdminListResponse(Artist artist, AssetResponse profileImage);
 
-    List<ArtistAdminNameResponse> convertToArtistNameResponse(List<Artist> artists);
+    ArtistAdminNameResponse convertToArtistNameResponse(Artist artist);
 
     @Mapping(target = "id", source = "artist.id")
     @Mapping(target = "summary", source = "artist.summary", qualifiedByName = "mapByteArrayToString")

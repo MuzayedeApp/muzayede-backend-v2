@@ -100,9 +100,10 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
         });
     }
 
+    @Transactional
     public List<ArtistAdminNameResponse> adminGetArtistNames() {
         var artists = getRepository().findAllByOrderByFullName();
-        return artistMapper.convertToArtistNameResponse(artists);
+        return artists.stream().map(artistMapper::convertToArtistNameResponse).toList();
     }
 
     public ArtistResponse getArtistById(UUID artistId) {
