@@ -4,6 +4,7 @@ import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
 import com.cengo.muzayedebackendv2.domain.entity.Product;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
 import com.cengo.muzayedebackendv2.domain.request.ProductSaveRequest;
+import com.cengo.muzayedebackendv2.domain.request.ProductUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.ProductAdminResponse;
 import com.cengo.muzayedebackendv2.mapper.ProductMapper;
@@ -45,6 +46,22 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
         return productMapper.convertToProductAdminResponse(product, coverImageAsset, mediaAssets, artistName);
     }
 
+    @Transactional
+    public ProductAdminResponse updateProduct(UUID productId, ProductUpdateRequest productUpdateRequest) {
+        Product product = getById(productId);
+        productMapper.updateProduct(product, productUpdateRequest);
+
+        return getProductAdminResponse(save(product));
+    }
+
+
+    private ProductAdminResponse getProductAdminResponse(Product product) {
+        var coverImageAsset = assetService.getAssetByReferenceIdAndType(product.getId(), AssetDomainType.PRODUCT_COVER);
+        var mediaAssets = assetService.getAssetsByReferenceIdAndType(product.getId(), AssetDomainType.PRODUCT_MEDIA);
+        var artistName = artistService.getArtistById(product.getArtistId()).fullName();
+
+        return productMapper.convertToProductAdminResponse(product, coverImageAsset, mediaAssets, artistName);
+    }
 
     private AssetResponse saveProductCoverImage(MultipartFile coverImage, UUID id) {
         return assetService.saveAsset(

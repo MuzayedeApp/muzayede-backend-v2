@@ -21,6 +21,7 @@ public enum ErrorMessage implements BaseErrorMessage {
     AUCTION_STARTED("Başlayan müzayede taslağa alınamaz!", "Müzayede taslağa alınamadı!"),
 
     LOT_NOT_UPDATED("Taslak olmayan eser değiştirilemez.", "Eser güncellenmedi!"),
+    PRODUCT_NOT_UPDATED("Taslak olmayan ürün değiştirilemez.", "Ürün güncellenmedi!"),
 
     ARTIST_NOT_DELETED("Aktif ürünü olan sanatçı silinemez!", "Sanatçı silinemedi!"),
 
