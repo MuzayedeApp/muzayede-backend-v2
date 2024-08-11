@@ -35,7 +35,7 @@ public @interface IsDeletableAsset {
         @Override
         public boolean isValid(UUID assetId, ConstraintValidatorContext constraintValidatorContext) {
             var asset = assetRepository.findById(assetId).orElse(null);
-            if (asset != null && Boolean.FALSE.equals(asset.getDomainType().isDeletable())) {
+            if (asset != null && Boolean.FALSE.equals(asset.getDomainType().isUpdatable())) {
                 throw new BadRequestException(ErrorMessage.ASSET_NOT_DELETED);
             }
             return true;

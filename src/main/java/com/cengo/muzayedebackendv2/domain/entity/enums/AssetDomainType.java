@@ -21,12 +21,12 @@ public enum AssetDomainType {
 
     @Getter
     private final Class<? extends BaseEntity> referenceEntityType;
-    private final Boolean deletable;
+    private final Boolean updatable;
     private final AssetMimeType[] validMimes;
 
-    AssetDomainType(Class<? extends BaseEntity> referenceEntityType, Boolean deletable, AssetMimeType... validMimes) {
+    AssetDomainType(Class<? extends BaseEntity> referenceEntityType, Boolean updatable, AssetMimeType... validMimes) {
         this.referenceEntityType = referenceEntityType;
-        this.deletable = deletable;
+        this.updatable = updatable;
         this.validMimes = validMimes;
     }
 
@@ -34,8 +34,8 @@ public enum AssetDomainType {
         return Arrays.asList(validMimes).contains(mimeType);
     }
 
-    public Boolean isDeletable() {
-        return deletable;
+    public Boolean isUpdatable() {
+        return updatable;
     }
 
 }

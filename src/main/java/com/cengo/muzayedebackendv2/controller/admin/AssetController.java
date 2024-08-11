@@ -21,6 +21,12 @@ public class AssetController {
 
     private final AssetService assetService;
 
+    @PostMapping("/{referenceId}")
+    public ResponseEntity<AssetResponse> save(@PathVariable @IsUpdatable(IsUpdatable.EntityType.ASSET_REFERENCE) UUID referenceId,
+                                              @RequestPart MultipartFile file) {
+        return ResponseEntity.ok(assetService.saveAssetRequest(referenceId, file));
+    }
+
     @PutMapping("/{assetId}")
     public ResponseEntity<AssetResponse> update(@PathVariable @IsUpdatable(IsUpdatable.EntityType.ASSET) UUID assetId,
                                                 @RequestPart MultipartFile file) {

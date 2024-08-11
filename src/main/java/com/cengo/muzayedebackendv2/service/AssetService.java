@@ -7,8 +7,10 @@ import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetMimeType;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.validation.IsOrderChangeable;
+import com.cengo.muzayedebackendv2.exception.BadRequestException;
+import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
 import com.cengo.muzayedebackendv2.mapper.AssetMapper;
-import com.cengo.muzayedebackendv2.repository.AssetRepository;
+import com.cengo.muzayedebackendv2.repository.*;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.service.file.FileService;
 import jakarta.validation.Valid;
@@ -28,12 +30,49 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
     private final AssetMapper assetMapper;
 
     private final AppProperties appProperties;
+    private final ArtistRepository artistRepository;
+    private final LotRepository lotRepository;
+    private final ProductRepository productRepository;
 
-    protected AssetService(AssetRepository repository, FileService fileService, AssetMapper assetMapper, AppProperties appProperties) {
+    protected AssetService(AssetRepository repository, FileService fileService, AssetMapper assetMapper, AppProperties appProperties, ArtistRepository artistRepository, LotRepository lotRepository, ProductRepository productRepository) {
         super(repository);
         this.fileService = fileService;
         this.assetMapper = assetMapper;
         this.appProperties = appProperties;
+        this.artistRepository = artistRepository;
+        this.lotRepository = lotRepository;
+        this.productRepository = productRepository;
+    }
+
+    @Transactional
+    public AssetResponse saveAssetRequest(UUID referenceId, MultipartFile file) {
+        AssetDomainType assetDomainType = null;
+
+        var artist = artistRepository.findById(referenceId).orElse(null);
+        if (artist != null) {
+            assetDomainType = AssetDomainType.ARTIST_WORK;
+        }
+
+        var lot = lotRepository.findById(referenceId).orElse(null);
+        if (lot != null) {
+            assetDomainType = AssetDomainType.LOT_MEDIA;
+        }
+
+        var product = productRepository.findById(referenceId).orElse(null);
+        if (product != null) {
+            assetDomainType = AssetDomainType.PRODUCT_MEDIA;
+        }
+
+        if (assetDomainType == null) {
+            throw new BadRequestException(ErrorMessage.ITEM_NOT_FOUND);
+        }
+
+        return saveAsset(SaveAssetDTO.builder()
+                .referenceId(referenceId)
+                .domainType(assetDomainType)
+                .file(file)
+                .orderNo(getAssetsByReferenceIdAndType(referenceId, AssetDomainType.ARTIST_WORK).size() + 1)
+                .build());
     }
 
     @Transactional
@@ -41,7 +80,6 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
         return saveRequests.stream().map(this::saveAsset).toList();
     }
 
-    @Transactional
     public AssetResponse saveAsset(@Valid SaveAssetDTO saveRequest) {
         Asset asset = save(assetMapper.convertToAsset(saveRequest));
         String url;
