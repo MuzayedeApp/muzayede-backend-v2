@@ -54,6 +54,12 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
         return getProductAdminResponse(save(product));
     }
 
+    @Transactional
+    public void deleteProduct(UUID productId) {
+        assetService.deleteAllByReferenceId(productId);
+        delete(productId);
+    }
+
 
     private ProductAdminResponse getProductAdminResponse(Product product) {
         var coverImageAsset = assetService.getAssetByReferenceIdAndType(product.getId(), AssetDomainType.PRODUCT_COVER);

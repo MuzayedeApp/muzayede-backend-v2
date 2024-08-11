@@ -35,4 +35,10 @@ public class ProductAdminController {
                                                        @RequestBody @Valid ProductUpdateRequest productUpdateRequest) {
         return ResponseEntity.ok(productService.updateProduct(productId, productUpdateRequest));
     }
+
+    @DeleteMapping("/{productId}")
+    public ResponseEntity<Object> delete(@PathVariable @IsUpdatable(IsUpdatable.EntityType.PRODUCT) UUID productId) {
+        productService.deleteProduct(productId);
+        return ResponseEntity.ok().build();
+    }
 }
