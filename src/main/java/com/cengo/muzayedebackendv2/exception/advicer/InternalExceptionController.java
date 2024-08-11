@@ -21,14 +21,14 @@ public class InternalExceptionController {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleException(Exception ex, WebRequest request) {
         logger.error("Internal server error: ", ex);
-        return getErrorResponse("Bir şeyler ters gitti.", request);
+        return getErrorResponse(request);
     }
 
-    private ResponseEntity<ErrorResponse> getErrorResponse(String message, WebRequest request) {
+    private ResponseEntity<ErrorResponse> getErrorResponse(WebRequest request) {
         var errorResponse = ErrorResponse.builder()
                 .timestamp(LocalDateTime.now())
                 .title("Internal Server Error")
-                .message(message)
+                .message("Bir şeyler ters gitti.")
                 .description(request.getDescription(false))
                 .httpCode(HttpStatus.INTERNAL_SERVER_ERROR.value())
                 .build();
