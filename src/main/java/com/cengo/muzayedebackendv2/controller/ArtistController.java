@@ -2,7 +2,7 @@ package com.cengo.muzayedebackendv2.controller;
 
 import com.cengo.muzayedebackendv2.domain.response.artist.ArtistListResponse;
 import com.cengo.muzayedebackendv2.domain.response.artist.ArtistResponse;
-import com.cengo.muzayedebackendv2.security.permission.UserRole;
+import com.cengo.muzayedebackendv2.security.permission.PermitAll;
 import com.cengo.muzayedebackendv2.service.ArtistService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -19,13 +19,13 @@ public class ArtistController {
 
     private final ArtistService artistService;
 
-    @UserRole
+    @PermitAll
     @GetMapping
     public ResponseEntity<Page<ArtistListResponse>> getAllArtists(Pageable pageable) {
         return ResponseEntity.ok(artistService.getAllArtists(pageable));
     }
 
-    @UserRole
+    @PermitAll
     @GetMapping("/{artistId}")
     public ResponseEntity<ArtistResponse> getArtist(@PathVariable UUID artistId) {
         return ResponseEntity.ok(artistService.getArtistById(artistId));
