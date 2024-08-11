@@ -2,6 +2,7 @@ package com.cengo.muzayedebackendv2.service;
 
 import com.cengo.muzayedebackendv2.domain.dto.SendVerificationDTO;
 import com.cengo.muzayedebackendv2.domain.entity.User;
+import com.cengo.muzayedebackendv2.domain.entity.enums.UserRole;
 import com.cengo.muzayedebackendv2.domain.request.UserSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.UserUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.UserLoginResponse;
@@ -13,9 +14,12 @@ import com.cengo.muzayedebackendv2.repository.UserRepository;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.service.verification.VerificationService;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 
@@ -23,6 +27,11 @@ import java.util.UUID;
 public class UserService extends BaseEntityService<User, UserRepository> {
     private final VerificationService verificationService;
     private final UserMapper userMapper;
+
+    @Value("${spring.security.admin.name}")
+    private String adminEmail;
+    @Value("${spring.security.admin.password}")
+    private String adminPassword;
 
 
     protected UserService(UserRepository repository, VerificationService verificationService, UserMapper userMapper) {
@@ -57,6 +66,16 @@ public class UserService extends BaseEntityService<User, UserRepository> {
     }
 
     public UserPrincipal getUserByEmail(String email) {
+        if (email.equals(adminEmail)) {
+            return UserPrincipal.builder()
+                    .userId(UUID.randomUUID())
+                    .email(adminEmail)
+                    .password(adminPassword)
+                    .authorities(List.of(new SimpleGrantedAuthority(UserRole.ADMIN.toString())))
+                    .approved(true)
+                    .isAdmin(true)
+                    .build();
+        }
         User user = getRepository().findByEmailIgnoreCase(email).orElseThrow(() -> new BadRequestException(LoginErrorMessage.INVALID_MAIL));
         return userMapper.convertToUserPrincipal(user);
     }

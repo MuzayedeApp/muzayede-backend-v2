@@ -47,6 +47,19 @@ public class AuthenticationService {
         return getLoginResponse(principal, accessToken);
     }
 
+    public void logout(HttpServletResponse response) {
+        SecurityContextHolder.getContext().setAuthentication(null);
+
+        Cookie cookie = new Cookie("r_t_", null);
+        cookie.setHttpOnly(true);
+        cookie.setSecure(true);
+        cookie.setPath("/");
+        cookie.setMaxAge(-1);
+        cookie.setAttribute("SameSite", "Strict");
+
+        response.addCookie(cookie);
+    }
+
     public LoginResponse refresh(HttpServletRequest request) {
         var refreshToken = Arrays.stream(request.getCookies()).filter(cookie -> Objects.equals(cookie.getName(), "r_t_")).findFirst().orElse(null);
         if (refreshToken == null) {
