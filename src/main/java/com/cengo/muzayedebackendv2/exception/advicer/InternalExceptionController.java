@@ -1,6 +1,8 @@
 package com.cengo.muzayedebackendv2.exception.advicer;
 
 import com.cengo.muzayedebackendv2.exception.advicer.response.ErrorResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -14,9 +16,12 @@ import java.time.LocalDateTime;
 @ControllerAdvice
 @Order
 public class InternalExceptionController {
+    private final Logger logger = LoggerFactory.getLogger(InternalExceptionController.class);
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleException(Exception ex, WebRequest request) {
-        return getErrorResponse(ex.getLocalizedMessage(), request);
+        logger.error("Internal server error: ", ex);
+        return getErrorResponse("Bir şeyler ters gitti.", request);
     }
 
     private ResponseEntity<ErrorResponse> getErrorResponse(String message, WebRequest request) {
