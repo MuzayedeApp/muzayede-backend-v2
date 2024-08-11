@@ -69,10 +69,21 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
 
     @Transactional
     public AssetResponse updateAsset(UUID assetId, MultipartFile file) {
-        var asset = getById(assetId);
-        asset.setUrl(uploadFile(assetId, file));
-        asset.setMimeType(AssetMimeType.fromFile(file));
-        return assetMapper.convertToAssetResponse(save(asset));
+        var deletedAsset = getById(assetId);
+        fileService.deleteFile(String.valueOf(assetId));
+        delete(assetId);
+
+        var request = SaveAssetDTO.builder()
+                .referenceId(deletedAsset.getReferenceId())
+                .domainType(deletedAsset.getDomainType())
+                .orderNo(deletedAsset.getOrderNo())
+                .file(file)
+                .build();
+
+        var newAsset = save(assetMapper.convertToAsset(request));
+        newAsset.setUrl(uploadFile(newAsset.getId(), file));
+        newAsset.setMimeType(AssetMimeType.fromFile(file));
+        return assetMapper.convertToAssetResponse(save(newAsset));
     }
 
     @Transactional
