@@ -7,6 +7,7 @@ import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
 import com.cengo.muzayedebackendv2.repository.AssetRepository;
 import com.cengo.muzayedebackendv2.repository.AuctionRepository;
 import com.cengo.muzayedebackendv2.repository.LotRepository;
+import com.cengo.muzayedebackendv2.repository.ProductRepository;
 import jakarta.validation.*;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -32,7 +33,8 @@ public @interface IsUpdatable {
     enum EntityType {
         AUCTION(AuctionValidator.class),
         LOT(LotValidator.class),
-        ASSET(AssetValidator.class);
+        ASSET(AssetValidator.class),
+        PRODUCT(ProductValidator.class);
 
         private final Class<? extends ConstraintValidator<IsUpdatable, UUID>> validatorClass;
 
@@ -130,6 +132,24 @@ public @interface IsUpdatable {
                         throw new BadRequestException(ErrorMessage.ASSET_NOT_UPDATED);
                     }
                 }
+            }
+            return true;
+        }
+    }
+
+    @Component
+    class ProductValidator implements ConstraintValidator<IsUpdatable, UUID> {
+        private final ProductRepository productRepository;
+
+        public ProductValidator(ProductRepository productRepository) {
+            this.productRepository = productRepository;
+        }
+
+        @Override
+        public boolean isValid(UUID uuid, ConstraintValidatorContext constraintValidatorContext) {
+            var product = productRepository.findById(uuid).orElse(null);
+            if (product != null && Boolean.FALSE.equals(product.getState().isUpdatable())) {
+                throw new BadRequestException(ErrorMessage.PRODUCT_NOT_UPDATED);
             }
             return true;
         }
