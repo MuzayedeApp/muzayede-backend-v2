@@ -47,7 +47,7 @@ public class AuctionAdminController {
     }
 
     @PatchMapping("/{auctionId}/set-ready")
-    public ResponseEntity<AuctionAdminResponse> setReady(@PathVariable @IsUpdatable(IsUpdatable.EntityType.AUCTION) UUID auctionId) {
+    public ResponseEntity<AuctionAdminResponse> setReady(@PathVariable UUID auctionId) {
         return ResponseEntity.ok(auctionService.setReady(auctionId));
     }
 

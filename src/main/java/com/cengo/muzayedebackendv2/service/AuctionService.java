@@ -18,6 +18,7 @@ import com.cengo.muzayedebackendv2.mapper.AuctionMapper;
 import com.cengo.muzayedebackendv2.repository.AuctionRepository;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
+import com.cengo.muzayedebackendv2.validation.auction.AuctionSetReadyValidation;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -30,15 +31,17 @@ import java.util.UUID;
 @Service
 public class AuctionService extends BaseEntityService<Auction, AuctionRepository> {
     private final AssetService assetService;
-    private final AuctionMapper auctionMapper;
     private final LotService lotService;
+    private final AuctionMapper auctionMapper;
+    private final AuctionSetReadyValidation auctionSetReadyValidation;
 
 
-    protected AuctionService(AuctionRepository repository, AssetService assetService, AuctionMapper auctionMapper, LotService lotService) {
+    protected AuctionService(AuctionRepository repository, AssetService assetService, AuctionMapper auctionMapper, LotService lotService, AuctionSetReadyValidation auctionSetReadyValidation) {
         super(repository);
         this.assetService = assetService;
-        this.auctionMapper = auctionMapper;
         this.lotService = lotService;
+        this.auctionMapper = auctionMapper;
+        this.auctionSetReadyValidation = auctionSetReadyValidation;
     }
 
     @Transactional
@@ -72,10 +75,14 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
 
     @Transactional
     public AuctionAdminResponse setReady(UUID auctionId) {
-        Auction auction = getById(auctionId);
+        var auction = getById(auctionId);
+        var lots = lotService.findLotsByAuctionId(auctionId);
+
+        auctionSetReadyValidation.validate(new AuctionSetReadyValidation.Context(auction, lots));
+
         auction.setState(AuctionState.READY);
 
-        lotService.setLotsReady(auctionId, auction.getEndTime());
+        lotService.setLotsReady(lots, auction.getEndTime());
         return getAuctionAdminResponse(save(auction));
     }
 

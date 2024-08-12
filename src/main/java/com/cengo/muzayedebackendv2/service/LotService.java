@@ -138,8 +138,11 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         delete(lotId);
     }
 
-    public void setLotsReady(UUID auctionId, LocalDateTime endTime) {
-        var lots = getRepository().findAllByAuctionId(auctionId);
+    protected List<Lot> findLotsByAuctionId(UUID auctionId) {
+        return getRepository().findAllByAuctionId(auctionId);
+    }
+
+    public void setLotsReady(List<Lot> lots, LocalDateTime endTime) {
         IntStream.range(0, lots.size()).forEach(index -> {
             var lot = lots.get(index);
             lot.setLotNumber(index + 1);
