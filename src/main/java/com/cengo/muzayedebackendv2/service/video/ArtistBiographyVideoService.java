@@ -37,6 +37,6 @@ public class ArtistBiographyVideoService extends BaseEntityService<ArtistBiograp
     }
 
     public void deleteVideosByArtistId(UUID artistId) {
-        getRepository().findAllByArtistIdOrderByOrder(artistId).forEach(video -> delete(video.getId()));
+        getRepository().findAllByArtistIdOrderByOrder(artistId).forEach(this::delete);
     }
 }

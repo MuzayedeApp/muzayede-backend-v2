@@ -58,8 +58,9 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
 
     @Transactional
     public void deleteProduct(UUID productId) {
+        var product = getById(productId);
         assetService.deleteAllByReferenceId(productId);
-        delete(productId);
+        delete(product);
     }
 
     public Page<ProductAdminResponse> adminGetAllProducts(Pageable pageable) {

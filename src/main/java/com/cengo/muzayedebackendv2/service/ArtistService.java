@@ -76,10 +76,11 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
 
     @Transactional
     public void deleteArtist(UUID artistId) {
+        var artist = getById(artistId);
         lotService.deleteAllByArtistId(artistId);
         assetService.deleteAllByReferenceId(artistId);
         videoService.deleteVideosByArtistId(artistId);
-        delete(artistId);
+        delete(artist);
     }
 
     public ArtistAdminResponse adminGetArtistById(UUID artistId) {
