@@ -12,6 +12,6 @@ public record LotSaveRequest(
         @NotBlank String description,
         @NotNull @Positive Integer initialPrice,
         @NotNull UUID artistId,
-        @IsUpdatable(IsUpdatable.EntityType.AUCTION) @NotNull UUID auctionId
+        @NotNull UUID auctionId
 ) {
 }

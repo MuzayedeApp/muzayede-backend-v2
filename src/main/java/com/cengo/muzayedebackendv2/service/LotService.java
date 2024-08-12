@@ -15,6 +15,7 @@ import com.cengo.muzayedebackendv2.domain.response.lot.LotResponse;
 import com.cengo.muzayedebackendv2.mapper.LotMapper;
 import com.cengo.muzayedebackendv2.repository.LotRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
+import com.cengo.muzayedebackendv2.validation.lot.LotSaveValidation;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -34,17 +35,24 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     private final ArtistService artistService;
     private final AssetService assetService;
     private final LotMapper lotMapper;
+    private final AuctionService auctionService;
+    private final LotSaveValidation lotSaveValidation;
 
-    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService) {
+    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, @Lazy AuctionService auctionService, LotSaveValidation lotSaveValidation) {
         super(repository);
         this.artistService = artistService;
         this.assetService = assetService;
         this.lotMapper = lotMapper;
+        this.auctionService = auctionService;
+        this.lotSaveValidation = lotSaveValidation;
     }
 
     @Transactional
     public LotAdminResponse saveLot(LotSaveRequest request, MultipartFile coverImage, List<MultipartFile> images) {
-        Lot lot = save(lotMapper.convertToLot(request));
+        var lot = save(lotMapper.convertToLot(request));
+        var auction = auctionService.findAuctionById(lot.getAuctionId());
+
+        lotSaveValidation.validate(new LotSaveValidation.Context(auction));
 
         images = images == null ? Stream.of((MultipartFile) null).toList() : images;
 

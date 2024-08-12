@@ -132,6 +132,10 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
         return lotService.adminGetLotsByAuctionId(auctionId, pageable);
     }
 
+    public Auction findAuctionById(UUID auctionId) {
+        return getById(auctionId);
+    }
+
     public AuctionListResponse getCurrentAuction() {
         Auction auction = getRepository().findByState(AuctionState.STARTED)
                 .orElseThrow(() -> new ItemNotFoundException(ErrorMessage.CURRENT_AUCTION_NOT_FOUND));
