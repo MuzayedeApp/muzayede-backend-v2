@@ -7,12 +7,11 @@ import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetMimeType;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.validation.IsOrderChangeable;
-import com.cengo.muzayedebackendv2.exception.BadRequestException;
-import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
 import com.cengo.muzayedebackendv2.mapper.AssetMapper;
 import com.cengo.muzayedebackendv2.repository.*;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.service.file.FileService;
+import com.cengo.muzayedebackendv2.validation.asset.AssetSaveValidation;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,8 +32,9 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
     private final ArtistRepository artistRepository;
     private final LotRepository lotRepository;
     private final ProductRepository productRepository;
+    private final AssetSaveValidation assetSaveValidation;
 
-    protected AssetService(AssetRepository repository, FileService fileService, AssetMapper assetMapper, AppProperties appProperties, ArtistRepository artistRepository, LotRepository lotRepository, ProductRepository productRepository) {
+    protected AssetService(AssetRepository repository, FileService fileService, AssetMapper assetMapper, AppProperties appProperties, ArtistRepository artistRepository, LotRepository lotRepository, ProductRepository productRepository, AssetSaveValidation assetSaveValidation) {
         super(repository);
         this.fileService = fileService;
         this.assetMapper = assetMapper;
@@ -42,36 +42,23 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
         this.artistRepository = artistRepository;
         this.lotRepository = lotRepository;
         this.productRepository = productRepository;
+        this.assetSaveValidation = assetSaveValidation;
     }
 
     @Transactional
     public AssetResponse saveAssetRequest(UUID referenceId, MultipartFile file) {
-        AssetDomainType assetDomainType = null;
+        var artist = artistRepository.findById(referenceId);
+        var lot = lotRepository.findById(referenceId);
+        var product = productRepository.findById(referenceId);
 
-        var artist = artistRepository.findById(referenceId).orElse(null);
-        if (artist != null) {
-            assetDomainType = AssetDomainType.ARTIST_WORK;
-        }
-
-        var lot = lotRepository.findById(referenceId).orElse(null);
-        if (lot != null) {
-            assetDomainType = AssetDomainType.LOT_MEDIA;
-        }
-
-        var product = productRepository.findById(referenceId).orElse(null);
-        if (product != null) {
-            assetDomainType = AssetDomainType.PRODUCT_MEDIA;
-        }
-
-        if (assetDomainType == null) {
-            throw new BadRequestException(ErrorMessage.ITEM_NOT_FOUND);
-        }
+        var context = new AssetSaveValidation.Context(artist, lot, product, null);
+        assetSaveValidation.validate(context);
 
         return saveAsset(SaveAssetDTO.builder()
                 .referenceId(referenceId)
-                .domainType(assetDomainType)
+                .domainType(context.getAssetDomainType())
                 .file(file)
-                .orderNo(getAssetsByReferenceIdAndType(referenceId, AssetDomainType.ARTIST_WORK).size() + 1)
+                .orderNo(getAssetsByReferenceIdAndType(referenceId, context.getAssetDomainType()).size() + 1)
                 .build());
     }
 

@@ -32,7 +32,6 @@ public @interface IsUpdatable {
 
     enum EntityType {
         ASSET(AssetValidator.class),
-        ASSET_REFERENCE(AssetReferenceValidator.class),
         PRODUCT(ProductValidator.class);
 
         private final Class<? extends ConstraintValidator<IsUpdatable, UUID>> validatorClass;
@@ -100,32 +99,6 @@ public @interface IsUpdatable {
         }
     }
 
-    @Component
-    class AssetReferenceValidator implements ConstraintValidator<IsUpdatable, UUID> {
-        private final AuctionRepository auctionRepository;
-        private final LotRepository lotRepository;
-
-
-        public AssetReferenceValidator(AuctionRepository auctionRepository, LotRepository lotRepository) {
-            this.auctionRepository = auctionRepository;
-            this.lotRepository = lotRepository;
-        }
-
-        @Override
-        public boolean isValid(UUID referenceId, ConstraintValidatorContext constraintValidatorContext) {
-            var auction = auctionRepository.findById(referenceId).orElse(null);
-            if (auction != null && Boolean.FALSE.equals(auction.getState().isUpdatable())) {
-                throw new BadRequestException(ErrorMessage.ASSET_NOT_UPDATED);
-            }
-
-            var lot = lotRepository.findById(referenceId).orElse(null);
-            if (lot != null && Boolean.FALSE.equals(lot.getState().isUpdatable())) {
-                throw new BadRequestException(ErrorMessage.ASSET_NOT_UPDATED);
-            }
-
-            return true;
-        }
-    }
 
     @Component
     class ProductValidator implements ConstraintValidator<IsUpdatable, UUID> {
