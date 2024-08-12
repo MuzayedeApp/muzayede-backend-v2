@@ -1,6 +1,5 @@
 package com.cengo.muzayedebackendv2.domain.request;
 
-import com.cengo.muzayedebackendv2.domain.validation.IsUpdatable;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
