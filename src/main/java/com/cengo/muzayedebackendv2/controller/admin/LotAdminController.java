@@ -38,7 +38,7 @@ public class LotAdminController {
 
     @DeleteMapping("/{lotId}")
     public ResponseEntity<Object> delete(@PathVariable @IsUpdatable(IsUpdatable.EntityType.LOT) UUID lotId) {
-        lotService.deleteLot(lotId);
+        lotService.deleteLotById(lotId);
         return ResponseEntity.ok().build();
     }
 

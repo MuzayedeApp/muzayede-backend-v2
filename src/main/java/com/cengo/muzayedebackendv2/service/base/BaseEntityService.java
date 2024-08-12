@@ -46,12 +46,12 @@ public abstract class BaseEntityService<E extends BaseEntity, R extends JpaRepos
         return repository.findAll(pageable);
     }
 
-    protected void delete(UUID id) {
-        repository.deleteById(id);
+    protected void delete(E entity) {
+        repository.delete(entity);
     }
 
-    protected void deleteAll(List<UUID> ids) {
-        ids.forEach(this::delete);
+    protected void deleteAll(List<E> entities) {
+        entities.forEach(this::delete);
     }
 
 }

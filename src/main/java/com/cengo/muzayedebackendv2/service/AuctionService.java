@@ -18,6 +18,7 @@ import com.cengo.muzayedebackendv2.mapper.AuctionMapper;
 import com.cengo.muzayedebackendv2.repository.AuctionRepository;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
+import com.cengo.muzayedebackendv2.validation.auction.AuctionIsUpdatableValidation;
 import com.cengo.muzayedebackendv2.validation.auction.AuctionSetDraftValidation;
 import com.cengo.muzayedebackendv2.validation.auction.AuctionSetReadyValidation;
 import org.springframework.data.domain.Page;
@@ -36,15 +37,17 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
     private final AuctionMapper auctionMapper;
     private final AuctionSetReadyValidation auctionSetReadyValidation;
     private final AuctionSetDraftValidation auctionSetDraftValidation;
+    private final AuctionIsUpdatableValidation auctionIsUpdatableValidation;
 
 
-    protected AuctionService(AuctionRepository repository, AssetService assetService, AuctionMapper auctionMapper, LotService lotService, AuctionSetReadyValidation auctionSetReadyValidation, AuctionSetDraftValidation auctionSetDraftValidation) {
+    protected AuctionService(AuctionRepository repository, AssetService assetService, AuctionMapper auctionMapper, LotService lotService, AuctionSetReadyValidation auctionSetReadyValidation, AuctionSetDraftValidation auctionSetDraftValidation, AuctionIsUpdatableValidation auctionIsUpdatableValidation) {
         super(repository);
         this.assetService = assetService;
         this.lotService = lotService;
         this.auctionMapper = auctionMapper;
         this.auctionSetReadyValidation = auctionSetReadyValidation;
         this.auctionSetDraftValidation = auctionSetDraftValidation;
+        this.auctionIsUpdatableValidation = auctionIsUpdatableValidation;
     }
 
     @Transactional
@@ -64,6 +67,9 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
     @Transactional
     public AuctionAdminResponse updateAuction(UUID auctionId, AuctionUpdateRequest auctionUpdateRequest) {
         Auction auction = getById(auctionId);
+
+        auctionIsUpdatableValidation.validate(new AuctionIsUpdatableValidation.Context(auction));
+
         auctionMapper.updateAuction(auction, auctionUpdateRequest);
 
         return getAuctionAdminResponse(save(auction));
@@ -71,9 +77,13 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
 
     @Transactional
     public void deleteAuction(UUID auctionId) {
+        var auction = getById(auctionId);
+
+        auctionIsUpdatableValidation.validate(new AuctionIsUpdatableValidation.Context(auction));
+
+        delete(auction);
         lotService.deleteAllByAuctionId(auctionId);
         assetService.deleteAllByReferenceId(auctionId);
-        delete(auctionId);
     }
 
     @Transactional

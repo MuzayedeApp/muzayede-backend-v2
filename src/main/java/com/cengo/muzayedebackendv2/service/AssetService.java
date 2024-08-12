@@ -109,7 +109,7 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
     public AssetResponse updateAsset(UUID assetId, MultipartFile file) {
         var deletedAsset = getById(assetId);
         fileService.deleteFile(String.valueOf(assetId));
-        delete(assetId);
+        delete(deletedAsset);
 
         var request = SaveAssetDTO.builder()
                 .referenceId(deletedAsset.getReferenceId())
@@ -129,7 +129,7 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
         List<Asset> assets = getRepository().findAllByReferenceId(referenceId);
         assets.stream().map(asset -> String.valueOf(asset.getId())).toList().forEach(fileService::deleteFile);
 
-        deleteAll(assets.stream().map(Asset::getId).toList());
+        deleteAll(assets);
     }
 
     @Transactional
@@ -146,7 +146,7 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
         saveAll(referenceAssets);
 
         fileService.deleteFile(String.valueOf(assetId));
-        delete(assetId);
+        delete(asset);
     }
 
     public List<AssetResponse> changeOrder(@IsOrderChangeable List<UUID> ids) {
