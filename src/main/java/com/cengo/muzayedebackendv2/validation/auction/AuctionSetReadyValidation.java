@@ -16,20 +16,13 @@ import java.util.List;
 public class AuctionSetReadyValidation implements Validation<AuctionSetReadyValidation.Context> {
     @Override
     public void validate(Context context) {
-        new BaseValidationStep()
+        initialize()
                 .linkWith(new AuctionStateValidationStep())
                 .linkWith(new LotsNotEmptyValidationStep())
                 .validate(context);
     }
 
-    private static class BaseValidationStep extends ValidationStep<AuctionSetReadyValidation.Context> {
-        @Override
-        public void validate(Context context) {
-            checkNext(context);
-        }
-    }
-
-    private static class AuctionStateValidationStep extends ValidationStep<AuctionSetReadyValidation.Context> {
+    private static class AuctionStateValidationStep extends ValidationStep<Context> {
         @Override
         public void validate(Context context) {
             checkCondition(context.getAuction().getState().isUpdatable(), ErrorMessage.AUCTION_NOT_UPDATED);
@@ -37,7 +30,7 @@ public class AuctionSetReadyValidation implements Validation<AuctionSetReadyVali
         }
     }
 
-    private static class LotsNotEmptyValidationStep extends ValidationStep<AuctionSetReadyValidation.Context> {
+    private static class LotsNotEmptyValidationStep extends ValidationStep<Context> {
         @Override
         public void validate(Context context) {
             checkCondition(!context.getLots().isEmpty(), ErrorMessage.AUCTION_LOT_EMPTY);

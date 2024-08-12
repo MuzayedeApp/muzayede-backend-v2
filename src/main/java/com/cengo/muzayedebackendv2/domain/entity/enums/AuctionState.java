@@ -1,18 +1,16 @@
 package com.cengo.muzayedebackendv2.domain.entity.enums;
 
 public enum AuctionState {
-    DRAFT(true),
-    READY(false),
-    STARTED(false),
-    COMPLETED(false);
-
-    private final Boolean updatable;
-
-    AuctionState(Boolean updatable) {
-        this.updatable = updatable;
-    }
+    DRAFT,
+    READY,
+    STARTED,
+    COMPLETED;
 
     public Boolean isUpdatable() {
-        return updatable;
+        return this == DRAFT;
+    }
+
+    public Boolean isDraftable() {
+        return this == READY || this == DRAFT;
     }
 }

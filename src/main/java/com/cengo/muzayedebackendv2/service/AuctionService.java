@@ -18,6 +18,7 @@ import com.cengo.muzayedebackendv2.mapper.AuctionMapper;
 import com.cengo.muzayedebackendv2.repository.AuctionRepository;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
+import com.cengo.muzayedebackendv2.validation.auction.AuctionSetDraftValidation;
 import com.cengo.muzayedebackendv2.validation.auction.AuctionSetReadyValidation;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -34,14 +35,16 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
     private final LotService lotService;
     private final AuctionMapper auctionMapper;
     private final AuctionSetReadyValidation auctionSetReadyValidation;
+    private final AuctionSetDraftValidation auctionSetDraftValidation;
 
 
-    protected AuctionService(AuctionRepository repository, AssetService assetService, AuctionMapper auctionMapper, LotService lotService, AuctionSetReadyValidation auctionSetReadyValidation) {
+    protected AuctionService(AuctionRepository repository, AssetService assetService, AuctionMapper auctionMapper, LotService lotService, AuctionSetReadyValidation auctionSetReadyValidation, AuctionSetDraftValidation auctionSetDraftValidation) {
         super(repository);
         this.assetService = assetService;
         this.lotService = lotService;
         this.auctionMapper = auctionMapper;
         this.auctionSetReadyValidation = auctionSetReadyValidation;
+        this.auctionSetDraftValidation = auctionSetDraftValidation;
     }
 
     @Transactional
@@ -89,6 +92,9 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
     @Transactional
     public AuctionAdminResponse setDraft(UUID auctionId) {
         Auction auction = getById(auctionId);
+
+        auctionSetDraftValidation.validate(new AuctionSetDraftValidation.Context(auction));
+
         auction.setState(AuctionState.DRAFT);
 
         lotService.setLotsDraft(auctionId);

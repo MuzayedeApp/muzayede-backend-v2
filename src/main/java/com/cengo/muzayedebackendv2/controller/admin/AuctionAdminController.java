@@ -5,7 +5,6 @@ import com.cengo.muzayedebackendv2.domain.request.AuctionUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminListResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
-import com.cengo.muzayedebackendv2.domain.validation.IsDraftable;
 import com.cengo.muzayedebackendv2.domain.validation.IsUpdatable;
 import com.cengo.muzayedebackendv2.security.permission.AdminRole;
 import com.cengo.muzayedebackendv2.service.AuctionService;
@@ -52,7 +51,7 @@ public class AuctionAdminController {
     }
 
     @PatchMapping("/{auctionId}/set-draft")
-    public ResponseEntity<AuctionAdminResponse> setDraft(@PathVariable @IsDraftable UUID auctionId) {
+    public ResponseEntity<AuctionAdminResponse> setDraft(@PathVariable UUID auctionId) {
         return ResponseEntity.ok(auctionService.setDraft(auctionId));
     }
 
