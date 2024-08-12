@@ -15,6 +15,7 @@ import com.cengo.muzayedebackendv2.domain.response.lot.LotResponse;
 import com.cengo.muzayedebackendv2.mapper.LotMapper;
 import com.cengo.muzayedebackendv2.repository.LotRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
+import com.cengo.muzayedebackendv2.validation.lot.LotIsUpdatableValidation;
 import com.cengo.muzayedebackendv2.validation.lot.LotSaveValidation;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
@@ -37,14 +38,16 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     private final LotMapper lotMapper;
     private final AuctionService auctionService;
     private final LotSaveValidation lotSaveValidation;
+    private final LotIsUpdatableValidation lotIsUpdatableValidation;
 
-    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, @Lazy AuctionService auctionService, LotSaveValidation lotSaveValidation) {
+    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, @Lazy AuctionService auctionService, LotSaveValidation lotSaveValidation, LotIsUpdatableValidation lotIsUpdatableValidation) {
         super(repository);
         this.artistService = artistService;
         this.assetService = assetService;
         this.lotMapper = lotMapper;
         this.auctionService = auctionService;
         this.lotSaveValidation = lotSaveValidation;
+        this.lotIsUpdatableValidation = lotIsUpdatableValidation;
     }
 
     @Transactional
@@ -66,9 +69,21 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     @Transactional
     public LotAdminResponse updateLot(UUID lotId, LotUpdateRequest lotUpdateRequest) {
         Lot lot = getById(lotId);
+
+        lotIsUpdatableValidation.validate(new LotIsUpdatableValidation.Context(lot));
+
         lotMapper.updateLot(lot, lotUpdateRequest);
 
         return getLotAdminResponse(save(lot));
+    }
+
+    @Transactional
+    public void deleteLotById(UUID lotId) {
+        var lot = getById(lotId);
+
+        lotIsUpdatableValidation.validate(new LotIsUpdatableValidation.Context(lot));
+
+        deleteLot(lot);
     }
 
     public LotAdminResponse adminGetLotById(UUID lotId) {
@@ -136,18 +151,12 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         lots.forEach(this::deleteLot);
     }
 
-    @Transactional
-    public void deleteLotById(UUID lotId) {
-        var lot = getById(lotId);
-        deleteLot(lot);
-    }
-
     public void deleteLot(Lot lot) {
         assetService.deleteAllByReferenceId(lot.getId());
         delete(lot);
     }
 
-    protected List<Lot> findLotsByAuctionId(UUID auctionId) {
+    public List<Lot> findLotsByAuctionId(UUID auctionId) {
         return getRepository().findAllByAuctionId(auctionId);
     }
 

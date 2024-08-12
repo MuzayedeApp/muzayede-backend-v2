@@ -1,22 +1,17 @@
 package com.cengo.muzayedebackendv2.domain.entity.enums;
 
 public enum LotState {
-    DRAFT(true),
-    READY(false),
-    ON_SALE(false),
-    SOLD(false),
-    NOT_SOLD(false),
-    NOT_FOR_SALE(false),
-    WAITING_FOR_APPROVAL(false),
-    WAITING_FOR_PAYMENT(false);
+    DRAFT,
+    READY,
+    ON_SALE,
+    SOLD,
+    NOT_SOLD,
+    NOT_FOR_SALE,
+    WAITING_FOR_APPROVAL,
+    WAITING_FOR_PAYMENT;
 
-    private final Boolean updatable;
-
-    LotState(Boolean updatable) {
-        this.updatable = updatable;
-    }
 
     public Boolean isUpdatable() {
-        return updatable;
+        return this == DRAFT;
     }
 }

@@ -31,7 +31,6 @@ public @interface IsUpdatable {
     EntityType value();
 
     enum EntityType {
-        LOT(LotValidator.class),
         ASSET(AssetValidator.class),
         ASSET_REFERENCE(AssetReferenceValidator.class),
         PRODUCT(ProductValidator.class);
@@ -63,24 +62,6 @@ public @interface IsUpdatable {
         }
     }
 
-
-    @Component
-    class LotValidator implements ConstraintValidator<IsUpdatable, UUID> {
-        private final LotRepository lotRepository;
-
-        public LotValidator(LotRepository lotRepository) {
-            this.lotRepository = lotRepository;
-        }
-
-        @Override
-        public boolean isValid(UUID uuid, ConstraintValidatorContext constraintValidatorContext) {
-            var lot = lotRepository.findById(uuid).orElse(null);
-            if (lot != null && Boolean.FALSE.equals(lot.getState().isUpdatable())) {
-                throw new BadRequestException(ErrorMessage.LOT_NOT_UPDATED);
-            }
-            return true;
-        }
-    }
 
     @Component
     class AssetValidator implements ConstraintValidator<IsUpdatable, UUID> {
