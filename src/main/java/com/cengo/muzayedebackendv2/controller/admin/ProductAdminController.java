@@ -40,7 +40,7 @@ public class ProductAdminController {
 
     @DeleteMapping("/{productId}")
     public ResponseEntity<Object> delete(@PathVariable @IsUpdatable(IsUpdatable.EntityType.PRODUCT) UUID productId) {
-        productService.deleteProduct(productId);
+        productService.deleteProductById(productId);
         return ResponseEntity.ok().build();
     }
 

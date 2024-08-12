@@ -5,7 +5,6 @@ import com.cengo.muzayedebackendv2.domain.request.ArtistUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.admin.ArtistAdminListResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.ArtistAdminNameResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.ArtistAdminResponse;
-import com.cengo.muzayedebackendv2.domain.validation.IsDeletableArtist;
 import com.cengo.muzayedebackendv2.security.permission.AdminRole;
 import com.cengo.muzayedebackendv2.service.ArtistService;
 import jakarta.validation.Valid;
@@ -41,7 +40,7 @@ public class ArtistAdminController {
     }
 
     @DeleteMapping("/{artistId}")
-    public ResponseEntity<Object> delete(@PathVariable @IsDeletableArtist UUID artistId) {
+    public ResponseEntity<Object> delete(@PathVariable UUID artistId) {
         artistService.deleteArtist(artistId);
         return ResponseEntity.ok().build();
     }

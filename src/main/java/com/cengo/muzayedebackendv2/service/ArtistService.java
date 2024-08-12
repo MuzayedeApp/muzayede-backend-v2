@@ -19,6 +19,7 @@ import com.cengo.muzayedebackendv2.mapper.ArtistMapper;
 import com.cengo.muzayedebackendv2.repository.ArtistRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.service.video.ArtistBiographyVideoService;
+import com.cengo.muzayedebackendv2.validation.artist.ArtistIsDeletableValidation;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -37,13 +38,17 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
     private final ArtistBiographyVideoService videoService;
     private final LotService lotService;
     private final ArtistMapper artistMapper;
+    private final ProductService productService;
+    private final ArtistIsDeletableValidation artistIsDeletableValidation;
 
-    protected ArtistService(ArtistRepository repository, AssetService assetService, ArtistBiographyVideoService videoService, ArtistMapper artistMapper, LotService lotService) {
+    protected ArtistService(ArtistRepository repository, AssetService assetService, ArtistBiographyVideoService videoService, ArtistMapper artistMapper, LotService lotService, ProductService productService, ArtistIsDeletableValidation artistIsDeletableValidation) {
         super(repository);
         this.assetService = assetService;
         this.videoService = videoService;
         this.lotService = lotService;
         this.artistMapper = artistMapper;
+        this.productService = productService;
+        this.artistIsDeletableValidation = artistIsDeletableValidation;
     }
 
     @Transactional
@@ -77,7 +82,13 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
     @Transactional
     public void deleteArtist(UUID artistId) {
         var artist = getById(artistId);
-        lotService.deleteAllByArtistId(artistId);
+        var lots = lotService.findLotsByArtistId(artistId);
+        var products = productService.findProductsByArtistId(artistId);
+
+        artistIsDeletableValidation.validate(new ArtistIsDeletableValidation.Context(lots, products));
+
+        lotService.deleteAllLots(lots);
+        productService.deleteAllProducts(products);
         assetService.deleteAllByReferenceId(artistId);
         videoService.deleteVideosByArtistId(artistId);
         delete(artist);

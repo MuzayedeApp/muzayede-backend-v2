@@ -146,8 +146,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     }
 
     @Transactional
-    public void deleteAllByArtistId(UUID artistId) {
-        List<Lot> lots = getRepository().findAllByArtistId(artistId);
+    public void deleteAllLots(List<Lot> lots) {
         lots.forEach(this::deleteLot);
     }
 
@@ -158,6 +157,10 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
 
     public List<Lot> findLotsByAuctionId(UUID auctionId) {
         return getRepository().findAllByAuctionId(auctionId);
+    }
+
+    public List<Lot> findLotsByArtistId(UUID artistId) {
+        return getRepository().findAllByArtistId(artistId);
     }
 
     public void setLotsReady(List<Lot> lots, LocalDateTime endTime) {
@@ -210,4 +213,6 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
 
         return assetService.saveAssets(assetsToSave);
     }
+
+
 }

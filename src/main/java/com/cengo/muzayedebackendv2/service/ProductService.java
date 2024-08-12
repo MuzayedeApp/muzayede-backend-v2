@@ -10,6 +10,7 @@ import com.cengo.muzayedebackendv2.domain.response.admin.ProductAdminResponse;
 import com.cengo.muzayedebackendv2.mapper.ProductMapper;
 import com.cengo.muzayedebackendv2.repository.ProductRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -28,7 +29,7 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
     private final ArtistService artistService;
     private final AssetService assetService;
 
-    protected ProductService(ProductRepository repository, ProductMapper productMapper, ArtistService artistService, AssetService assetService) {
+    protected ProductService(ProductRepository repository, ProductMapper productMapper, @Lazy ArtistService artistService, AssetService assetService) {
         super(repository);
         this.productMapper = productMapper;
         this.artistService = artistService;
@@ -57,9 +58,18 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
     }
 
     @Transactional
-    public void deleteProduct(UUID productId) {
+    public void deleteProductById(UUID productId) {
         var product = getById(productId);
-        assetService.deleteAllByReferenceId(productId);
+        delete(product);
+    }
+
+    @Transactional
+    public void deleteAllProducts(List<Product> products) {
+        products.forEach(this::deleteProduct);
+    }
+
+    public void deleteProduct(Product product) {
+        assetService.deleteAllByReferenceId(product.getId());
         delete(product);
     }
 
@@ -71,6 +81,10 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
 
     public ProductAdminResponse adminGetProductById(UUID productId) {
         return getProductAdminResponse(getById(productId));
+    }
+
+    public List<Product> findProductsByArtistId(UUID artistId) {
+        return getRepository().findAllByArtistId(artistId);
     }
 
 
