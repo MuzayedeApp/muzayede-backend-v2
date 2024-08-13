@@ -34,7 +34,7 @@ public class AssetChangeOrderValidation implements Validation<AssetChangeOrderVa
     private static class AssetIdValidationStep extends ValidationStep<Context> {
         @Override
         public void validate(Context context) {
-            checkCondition(context.asset1.getId() != context.asset2.getId(), ErrorMessage.ASSET_ORDER_SAME_ID);
+            checkCondition(!context.asset1.getId().equals(context.asset2.getId()), ErrorMessage.ASSET_ORDER_SAME_ID);
             checkNext(context);
         }
     }
@@ -42,7 +42,9 @@ public class AssetChangeOrderValidation implements Validation<AssetChangeOrderVa
     private static class AssetReferenceIdValidationStep extends ValidationStep<Context> {
         @Override
         public void validate(Context context) {
-            checkCondition(context.asset1.getReferenceId() == context.asset2.getReferenceId(), ErrorMessage.ASSET_ORDER_NOT_CHANGED);
+            checkCondition(context.asset1.getReferenceId().equals(context.asset2.getReferenceId())
+                            && context.asset1.getDomainType().equals(context.asset2.getDomainType()),
+                    ErrorMessage.ASSET_ORDER_NOT_CHANGED);
             checkNext(context);
         }
     }
