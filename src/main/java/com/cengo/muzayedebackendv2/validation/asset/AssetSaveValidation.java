@@ -1,46 +1,57 @@
 package com.cengo.muzayedebackendv2.validation.asset;
 
-import com.cengo.muzayedebackendv2.domain.entity.Artist;
-import com.cengo.muzayedebackendv2.domain.entity.Lot;
-import com.cengo.muzayedebackendv2.domain.entity.Product;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
 import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
+import com.cengo.muzayedebackendv2.repository.ArtistRepository;
+import com.cengo.muzayedebackendv2.repository.LotRepository;
+import com.cengo.muzayedebackendv2.repository.ProductRepository;
 import com.cengo.muzayedebackendv2.validation.Validation;
 import com.cengo.muzayedebackendv2.validation.ValidationContext;
 import com.cengo.muzayedebackendv2.validation.ValidationStep;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.springframework.stereotype.Component;
 
-import java.util.Optional;
+import java.util.UUID;
 
 @Component
+@RequiredArgsConstructor
 public class AssetSaveValidation implements Validation<AssetSaveValidation.Context> {
+    private final ArtistRepository artistRepository;
+    private final LotRepository lotRepository;
+    private final ProductRepository productRepository;
 
     @Override
     public void validate(Context context) {
         initialize()
-                .linkWith(new ArtistValidationStep())
-                .linkWith(new LotStateValidationStep())
-                .linkWith(new ProductStateValidationStep())
+                .linkWith(new ArtistValidationStep(artistRepository))
+                .linkWith(new LotStateValidationStep(lotRepository))
+                .linkWith(new ProductStateValidationStep(productRepository))
                 .linkWith(new ContextValidationStep())
                 .validate(context);
     }
 
+    @RequiredArgsConstructor
     private static class ArtistValidationStep extends ValidationStep<Context> {
+        private final ArtistRepository artistRepository;
+
         @Override
         public void validate(Context context) {
-            var artist = context.getArtist();
+            var artist = artistRepository.findById(context.getReferenceId());
             if (artist.isPresent()) context.setAssetDomainType(AssetDomainType.ARTIST_WORK);
             checkNext(context);
         }
     }
 
+    @RequiredArgsConstructor
     private static class LotStateValidationStep extends ValidationStep<Context> {
+        private final LotRepository lotRepository;
+
         @Override
         public void validate(Context context) {
-            var lot = context.getLot();
+            var lot = lotRepository.findById(context.getReferenceId());
             if (lot.isPresent()) {
                 checkCondition(lot.get().getState().isUpdatable(), ErrorMessage.ASSET_NOT_SAVED);
                 context.setAssetDomainType(AssetDomainType.LOT_MEDIA);
@@ -49,10 +60,13 @@ public class AssetSaveValidation implements Validation<AssetSaveValidation.Conte
         }
     }
 
+    @RequiredArgsConstructor
     private static class ProductStateValidationStep extends ValidationStep<Context> {
+        private final ProductRepository productRepository;
+
         @Override
         public void validate(Context context) {
-            var product = context.getProduct();
+            var product = productRepository.findById(context.getReferenceId());
             if (product.isPresent()) {
                 checkCondition(product.get().getState().isUpdatable(), ErrorMessage.ASSET_NOT_SAVED);
                 context.setAssetDomainType(AssetDomainType.PRODUCT_MEDIA);
@@ -72,9 +86,7 @@ public class AssetSaveValidation implements Validation<AssetSaveValidation.Conte
     @AllArgsConstructor
     @Getter
     public static class Context implements ValidationContext {
-        Optional<Artist> artist;
-        Optional<Lot> lot;
-        Optional<Product> product;
+        UUID referenceId;
         @Setter
         AssetDomainType assetDomainType;
     }

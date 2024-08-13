@@ -29,29 +29,19 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
     private final AssetMapper assetMapper;
 
     private final AppProperties appProperties;
-    private final ArtistRepository artistRepository;
-    private final LotRepository lotRepository;
-    private final ProductRepository productRepository;
     private final AssetSaveValidation assetSaveValidation;
 
-    protected AssetService(AssetRepository repository, FileService fileService, AssetMapper assetMapper, AppProperties appProperties, ArtistRepository artistRepository, LotRepository lotRepository, ProductRepository productRepository, AssetSaveValidation assetSaveValidation) {
+    protected AssetService(AssetRepository repository, FileService fileService, AssetMapper assetMapper, AppProperties appProperties, AssetSaveValidation assetSaveValidation) {
         super(repository);
         this.fileService = fileService;
         this.assetMapper = assetMapper;
         this.appProperties = appProperties;
-        this.artistRepository = artistRepository;
-        this.lotRepository = lotRepository;
-        this.productRepository = productRepository;
         this.assetSaveValidation = assetSaveValidation;
     }
 
     @Transactional
     public AssetResponse saveAssetRequest(UUID referenceId, MultipartFile file) {
-        var artist = artistRepository.findById(referenceId);
-        var lot = lotRepository.findById(referenceId);
-        var product = productRepository.findById(referenceId);
-
-        var context = new AssetSaveValidation.Context(artist, lot, product, null);
+        var context = new AssetSaveValidation.Context(referenceId, null);
         assetSaveValidation.validate(context);
 
         return saveAsset(SaveAssetDTO.builder()
