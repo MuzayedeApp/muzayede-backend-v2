@@ -2,7 +2,6 @@ package com.cengo.muzayedebackendv2.controller.admin;
 
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.validation.IsDeletableAsset;
-import com.cengo.muzayedebackendv2.domain.validation.IsUpdatable;
 import com.cengo.muzayedebackendv2.security.permission.AdminRole;
 import com.cengo.muzayedebackendv2.service.AssetService;
 import lombok.RequiredArgsConstructor;
