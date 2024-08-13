@@ -28,7 +28,7 @@ public class AssetController {
     }
 
     @PutMapping("/{assetId}")
-    public ResponseEntity<AssetResponse> update(@PathVariable @IsUpdatable(IsUpdatable.EntityType.ASSET) UUID assetId,
+    public ResponseEntity<AssetResponse> update(@PathVariable UUID assetId,
                                                 @RequestPart MultipartFile file) {
         return ResponseEntity.ok(assetService.updateAsset(assetId, file));
     }

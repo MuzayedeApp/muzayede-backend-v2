@@ -12,6 +12,7 @@ import com.cengo.muzayedebackendv2.repository.*;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.service.file.FileService;
 import com.cengo.muzayedebackendv2.validation.asset.AssetSaveValidation;
+import com.cengo.muzayedebackendv2.validation.asset.AssetUpdateValidation;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,13 +31,15 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
 
     private final AppProperties appProperties;
     private final AssetSaveValidation assetSaveValidation;
+    private final AssetUpdateValidation assetUpdateValidation;
 
-    protected AssetService(AssetRepository repository, FileService fileService, AssetMapper assetMapper, AppProperties appProperties, AssetSaveValidation assetSaveValidation) {
+    protected AssetService(AssetRepository repository, FileService fileService, AssetMapper assetMapper, AppProperties appProperties, AssetSaveValidation assetSaveValidation, AssetUpdateValidation assetUpdateValidation) {
         super(repository);
         this.fileService = fileService;
         this.assetMapper = assetMapper;
         this.appProperties = appProperties;
         this.assetSaveValidation = assetSaveValidation;
+        this.assetUpdateValidation = assetUpdateValidation;
     }
 
     @Transactional
@@ -85,6 +88,9 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
     @Transactional
     public AssetResponse updateAsset(UUID assetId, MultipartFile file) {
         var deletedAsset = getById(assetId);
+
+        assetUpdateValidation.validate(new AssetUpdateValidation.Context(deletedAsset));
+
         fileService.deleteFile(String.valueOf(assetId));
         delete(deletedAsset);
 
