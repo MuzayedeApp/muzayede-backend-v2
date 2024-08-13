@@ -6,11 +6,11 @@ import com.cengo.muzayedebackendv2.domain.entity.Asset;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetMimeType;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
-import com.cengo.muzayedebackendv2.domain.validation.IsOrderChangeable;
 import com.cengo.muzayedebackendv2.mapper.AssetMapper;
 import com.cengo.muzayedebackendv2.repository.*;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.service.file.FileService;
+import com.cengo.muzayedebackendv2.validation.asset.AssetChangeOrderValidation;
 import com.cengo.muzayedebackendv2.validation.asset.AssetSaveValidation;
 import com.cengo.muzayedebackendv2.validation.asset.AssetUpdateValidation;
 import jakarta.validation.Valid;
@@ -32,14 +32,16 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
     private final AppProperties appProperties;
     private final AssetSaveValidation assetSaveValidation;
     private final AssetUpdateValidation assetUpdateValidation;
+    private final AssetChangeOrderValidation assetChangeOrderValidation;
 
-    protected AssetService(AssetRepository repository, FileService fileService, AssetMapper assetMapper, AppProperties appProperties, AssetSaveValidation assetSaveValidation, AssetUpdateValidation assetUpdateValidation) {
+    protected AssetService(AssetRepository repository, FileService fileService, AssetMapper assetMapper, AppProperties appProperties, AssetSaveValidation assetSaveValidation, AssetUpdateValidation assetUpdateValidation, AssetChangeOrderValidation assetChangeOrderValidation) {
         super(repository);
         this.fileService = fileService;
         this.assetMapper = assetMapper;
         this.appProperties = appProperties;
         this.assetSaveValidation = assetSaveValidation;
         this.assetUpdateValidation = assetUpdateValidation;
+        this.assetChangeOrderValidation = assetChangeOrderValidation;
     }
 
     @Transactional
@@ -132,9 +134,11 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
         delete(asset);
     }
 
-    public List<AssetResponse> changeOrder(@IsOrderChangeable List<UUID> ids) {
+    public List<AssetResponse> changeOrder(List<UUID> ids) {
         var asset1 = getById(ids.get(0));
         var asset2 = getById(ids.get(1));
+
+        assetChangeOrderValidation.validate(new AssetChangeOrderValidation.Context(asset1, asset2));
 
         int tmpOrderNo = asset1.getOrderNo();
         asset1.setOrderNo(asset2.getOrderNo());

@@ -15,7 +15,7 @@ public enum ErrorMessage implements BaseErrorMessage {
     ASSET_NOT_DELETED("Bu dosya tipi silinemez.", "Dosya silinemedi!"),
     ASSET_NOT_UPDATED("Taslak olamayan kaydın dosyası güncellenemez.", "Dosya güncellenemedi!"),
     ASSET_NOT_SAVED("Taslak olamayan kayda dosya eklenemez.", "Dosya eklenemedi!"),
-    ASSET_ORDER_NOT_CHANGED("Aynı kaydın dosyaları değiştirilebilir.", "Dosyalar düzenlenemedi!"),
+    ASSET_ORDER_NOT_CHANGED("Farklı kayıtların dosyaları değiştirilemez.", "Dosyalar düzenlenemedi!"),
     ASSET_ORDER_SAME_ID("Değiştirilmek istenen dosyalar aynı.", "Dosyalar düzenlenemedi!"),
 
     AUCTION_NOT_UPDATED("Taslak olmayan müzayede değiştirilemez.", "Müzayede güncellenmedi!"),

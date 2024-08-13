@@ -40,8 +40,8 @@ public class AssetController {
     }
 
     @PatchMapping("/{id1}/{id2}")
-    public ResponseEntity<List<AssetResponse>> changeOrder(@PathVariable @IsUpdatable(IsUpdatable.EntityType.ASSET) UUID id1,
-                                                           @PathVariable @IsUpdatable(IsUpdatable.EntityType.ASSET) UUID id2) {
+    public ResponseEntity<List<AssetResponse>> changeOrder(@PathVariable UUID id1,
+                                                           @PathVariable UUID id2) {
         return ResponseEntity.ok(assetService.changeOrder(List.of(id1, id2)));
     }
 }
