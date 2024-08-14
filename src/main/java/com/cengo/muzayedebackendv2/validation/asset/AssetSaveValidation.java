@@ -9,6 +9,7 @@ import com.cengo.muzayedebackendv2.validation.Validation;
 import com.cengo.muzayedebackendv2.validation.ValidationContext;
 import com.cengo.muzayedebackendv2.validation.ValidationStep;
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.springframework.stereotype.Component;
@@ -85,6 +86,7 @@ public class AssetSaveValidation implements Validation<AssetSaveValidation.Conte
     @AllArgsConstructor
     public static class Context implements ValidationContext {
         UUID referenceId;
+        @Getter
         @Setter
         AssetDomainType assetDomainType;
     }
