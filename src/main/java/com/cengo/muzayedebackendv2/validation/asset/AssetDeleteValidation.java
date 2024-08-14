@@ -68,7 +68,7 @@ public class AssetDeleteValidation implements Validation<AssetDeleteValidation.C
     private static class AssetDomainTypeValidation extends ValidationStep<Context> {
         @Override
         public void validate(Context context) {
-            checkCondition(context.asset.getDomainType().isDeletable(), ErrorMessage.ASSET_NOT_UPDATED);
+            checkCondition(context.asset.getDomainType().isDeletable(), ErrorMessage.ASSET_NOT_DELETED);
             checkNext(context);
         }
     }
