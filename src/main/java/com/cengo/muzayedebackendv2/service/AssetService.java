@@ -11,6 +11,7 @@ import com.cengo.muzayedebackendv2.repository.*;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.service.file.FileService;
 import com.cengo.muzayedebackendv2.validation.asset.AssetChangeOrderValidation;
+import com.cengo.muzayedebackendv2.validation.asset.AssetDeleteValidation;
 import com.cengo.muzayedebackendv2.validation.asset.AssetSaveValidation;
 import com.cengo.muzayedebackendv2.validation.asset.AssetUpdateValidation;
 import jakarta.validation.Valid;
@@ -33,8 +34,9 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
     private final AssetSaveValidation assetSaveValidation;
     private final AssetUpdateValidation assetUpdateValidation;
     private final AssetChangeOrderValidation assetChangeOrderValidation;
+    private final AssetDeleteValidation assetDeleteValidation;
 
-    protected AssetService(AssetRepository repository, FileService fileService, AssetMapper assetMapper, AppProperties appProperties, AssetSaveValidation assetSaveValidation, AssetUpdateValidation assetUpdateValidation, AssetChangeOrderValidation assetChangeOrderValidation) {
+    protected AssetService(AssetRepository repository, FileService fileService, AssetMapper assetMapper, AppProperties appProperties, AssetSaveValidation assetSaveValidation, AssetUpdateValidation assetUpdateValidation, AssetChangeOrderValidation assetChangeOrderValidation, AssetDeleteValidation assetDeleteValidation) {
         super(repository);
         this.fileService = fileService;
         this.assetMapper = assetMapper;
@@ -42,6 +44,7 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
         this.assetSaveValidation = assetSaveValidation;
         this.assetUpdateValidation = assetUpdateValidation;
         this.assetChangeOrderValidation = assetChangeOrderValidation;
+        this.assetDeleteValidation = assetDeleteValidation;
     }
 
     @Transactional
@@ -120,6 +123,9 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
     @Transactional
     public void deleteAsset(UUID assetId) {
         var asset = getById(assetId);
+
+        assetDeleteValidation.validate(new AssetDeleteValidation.Context(asset));
+
         var referenceAssets = getRepository()
                 .findAllByReferenceIdAndDomainTypeOrderByOrderNo(asset.getReferenceId(), asset.getDomainType())
                 .stream()

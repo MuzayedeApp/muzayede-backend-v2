@@ -1,7 +1,6 @@
 package com.cengo.muzayedebackendv2.controller.admin;
 
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
-import com.cengo.muzayedebackendv2.domain.validation.IsDeletableAsset;
 import com.cengo.muzayedebackendv2.security.permission.AdminRole;
 import com.cengo.muzayedebackendv2.service.AssetService;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +32,7 @@ public class AssetController {
     }
 
     @DeleteMapping("/{assetId}")
-    public ResponseEntity<Object> delete(@PathVariable @IsDeletableAsset UUID assetId) {
+    public ResponseEntity<Object> delete(@PathVariable UUID assetId) {
         assetService.deleteAsset(assetId);
         return ResponseEntity.ok().build();
     }
