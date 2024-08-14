@@ -36,16 +36,14 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     private final ArtistService artistService;
     private final AssetService assetService;
     private final LotMapper lotMapper;
-    private final AuctionService auctionService;
     private final LotSaveValidation lotSaveValidation;
     private final LotUpdateValidation lotIsUpdatableValidation;
 
-    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, @Lazy AuctionService auctionService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation) {
+    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation) {
         super(repository);
         this.artistService = artistService;
         this.assetService = assetService;
         this.lotMapper = lotMapper;
-        this.auctionService = auctionService;
         this.lotSaveValidation = lotSaveValidation;
         this.lotIsUpdatableValidation = lotIsUpdatableValidation;
     }
@@ -53,9 +51,8 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     @Transactional
     public LotAdminResponse saveLot(LotSaveRequest request, MultipartFile coverImage, List<MultipartFile> images) {
         var lot = save(lotMapper.convertToLot(request));
-        var auction = auctionService.findAuctionById(lot.getAuctionId());
 
-        lotSaveValidation.validate(new LotSaveValidation.Context(auction));
+        lotSaveValidation.validate(new LotSaveValidation.Context(lot));
 
         images = images == null ? Stream.of((MultipartFile) null).toList() : images;
 
