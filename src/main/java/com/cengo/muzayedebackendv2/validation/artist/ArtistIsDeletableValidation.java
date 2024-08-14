@@ -9,7 +9,7 @@ import com.cengo.muzayedebackendv2.validation.Validation;
 import com.cengo.muzayedebackendv2.validation.ValidationContext;
 import com.cengo.muzayedebackendv2.validation.ValidationStep;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
+
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -28,7 +28,7 @@ public class ArtistIsDeletableValidation implements Validation<ArtistIsDeletable
     private static class LotStateValidationStep extends ValidationStep<Context> {
         @Override
         public void validate(Context context) {
-            var lots = context.getLots();
+            var lots = context.lots;
             checkCondition(lots.isEmpty() || lots.stream().map(Lot::getState).allMatch(LotState::isUpdatable), ErrorMessage.ARTIST_NOT_DELETED);
             checkNext(context);
         }
@@ -37,14 +37,13 @@ public class ArtistIsDeletableValidation implements Validation<ArtistIsDeletable
     private static class ProductStateValidationStep extends ValidationStep<Context> {
         @Override
         public void validate(Context context) {
-            var products = context.getProducts();
+            var products = context.products;
             checkCondition(products.isEmpty() || products.stream().map(Product::getState).allMatch(ProductState::isUpdatable), ErrorMessage.ARTIST_NOT_DELETED);
             checkNext(context);
         }
     }
 
     @AllArgsConstructor
-    @Getter
     public static class Context implements ValidationContext {
         List<Lot> lots;
         List<Product> products;

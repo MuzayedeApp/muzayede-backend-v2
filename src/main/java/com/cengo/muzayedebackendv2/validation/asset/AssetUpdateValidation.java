@@ -9,7 +9,6 @@ import com.cengo.muzayedebackendv2.validation.Validation;
 import com.cengo.muzayedebackendv2.validation.ValidationContext;
 import com.cengo.muzayedebackendv2.validation.ValidationStep;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.stereotype.Component;
@@ -37,7 +36,7 @@ public class AssetUpdateValidation implements Validation<AssetUpdateValidation.C
 
         @Override
         public void validate(Context context) {
-            var auction = auctionRepository.findById(context.getAsset().getReferenceId());
+            var auction = auctionRepository.findById(context.asset.getReferenceId());
             checkCondition(auction.isEmpty() || auction.get().getState().isUpdatable(), ErrorMessage.ASSET_NOT_UPDATED);
             checkNext(context);
         }
@@ -49,7 +48,7 @@ public class AssetUpdateValidation implements Validation<AssetUpdateValidation.C
 
         @Override
         public void validate(Context context) {
-            var lot = lotRepository.findById(context.getAsset().getReferenceId());
+            var lot = lotRepository.findById(context.asset.getReferenceId());
             checkCondition(lot.isEmpty() || lot.get().getState().isUpdatable(), ErrorMessage.ASSET_NOT_UPDATED);
             checkNext(context);
         }
@@ -61,14 +60,13 @@ public class AssetUpdateValidation implements Validation<AssetUpdateValidation.C
 
         @Override
         public void validate(Context context) {
-            var product = productRepository.findById(context.getAsset().getReferenceId());
+            var product = productRepository.findById(context.asset.getReferenceId());
             checkCondition(product.isEmpty() || product.get().getState().isUpdatable(), ErrorMessage.ASSET_NOT_UPDATED);
             checkNext(context);
         }
     }
 
     @AllArgsConstructor
-    @Getter
     public static class Context implements ValidationContext {
         Asset asset;
     }

@@ -9,7 +9,6 @@ import com.cengo.muzayedebackendv2.validation.Validation;
 import com.cengo.muzayedebackendv2.validation.ValidationContext;
 import com.cengo.muzayedebackendv2.validation.ValidationStep;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.springframework.stereotype.Component;
@@ -39,7 +38,7 @@ public class AssetSaveValidation implements Validation<AssetSaveValidation.Conte
 
         @Override
         public void validate(Context context) {
-            var artist = artistRepository.findById(context.getReferenceId());
+            var artist = artistRepository.findById(context.referenceId);
             if (artist.isPresent()) context.setAssetDomainType(AssetDomainType.ARTIST_WORK);
             checkNext(context);
         }
@@ -51,7 +50,7 @@ public class AssetSaveValidation implements Validation<AssetSaveValidation.Conte
 
         @Override
         public void validate(Context context) {
-            var lot = lotRepository.findById(context.getReferenceId());
+            var lot = lotRepository.findById(context.referenceId);
             if (lot.isPresent()) {
                 checkCondition(lot.get().getState().isUpdatable(), ErrorMessage.ASSET_NOT_SAVED);
                 context.setAssetDomainType(AssetDomainType.LOT_MEDIA);
@@ -66,7 +65,7 @@ public class AssetSaveValidation implements Validation<AssetSaveValidation.Conte
 
         @Override
         public void validate(Context context) {
-            var product = productRepository.findById(context.getReferenceId());
+            var product = productRepository.findById(context.referenceId);
             if (product.isPresent()) {
                 checkCondition(product.get().getState().isUpdatable(), ErrorMessage.ASSET_NOT_SAVED);
                 context.setAssetDomainType(AssetDomainType.PRODUCT_MEDIA);
@@ -78,13 +77,12 @@ public class AssetSaveValidation implements Validation<AssetSaveValidation.Conte
     private static class ContextValidationStep extends ValidationStep<Context> {
         @Override
         public void validate(Context context) {
-            checkCondition(context.getAssetDomainType() != null, ErrorMessage.ITEM_NOT_FOUND);
+            checkCondition(context.assetDomainType != null, ErrorMessage.ITEM_NOT_FOUND);
             checkNext(context);
         }
     }
 
     @AllArgsConstructor
-    @Getter
     public static class Context implements ValidationContext {
         UUID referenceId;
         @Setter

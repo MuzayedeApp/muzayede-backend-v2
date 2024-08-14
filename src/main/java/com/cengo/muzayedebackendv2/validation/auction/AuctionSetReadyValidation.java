@@ -7,7 +7,6 @@ import com.cengo.muzayedebackendv2.validation.Validation;
 import com.cengo.muzayedebackendv2.validation.ValidationContext;
 import com.cengo.muzayedebackendv2.validation.ValidationStep;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -25,7 +24,7 @@ public class AuctionSetReadyValidation implements Validation<AuctionSetReadyVali
     private static class AuctionStateValidationStep extends ValidationStep<Context> {
         @Override
         public void validate(Context context) {
-            checkCondition(context.getAuction().getState().isUpdatable(), ErrorMessage.AUCTION_NOT_UPDATED);
+            checkCondition(context.auction.getState().isUpdatable(), ErrorMessage.AUCTION_NOT_UPDATED);
             checkNext(context);
         }
     }
@@ -33,13 +32,12 @@ public class AuctionSetReadyValidation implements Validation<AuctionSetReadyVali
     private static class LotsNotEmptyValidationStep extends ValidationStep<Context> {
         @Override
         public void validate(Context context) {
-            checkCondition(!context.getLots().isEmpty(), ErrorMessage.AUCTION_LOT_EMPTY);
+            checkCondition(!context.lots.isEmpty(), ErrorMessage.AUCTION_LOT_EMPTY);
             checkNext(context);
         }
     }
 
     @AllArgsConstructor
-    @Getter
     public static class Context implements ValidationContext {
         Auction auction;
         List<Lot> lots;
