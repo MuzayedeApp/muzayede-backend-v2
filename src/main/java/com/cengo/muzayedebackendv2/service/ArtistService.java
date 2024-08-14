@@ -19,7 +19,7 @@ import com.cengo.muzayedebackendv2.mapper.ArtistMapper;
 import com.cengo.muzayedebackendv2.repository.ArtistRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.service.video.ArtistBiographyVideoService;
-import com.cengo.muzayedebackendv2.validation.artist.ArtistIsDeletableValidation;
+import com.cengo.muzayedebackendv2.validation.artist.ArtistDeleteValidation;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -39,9 +39,9 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
     private final LotService lotService;
     private final ArtistMapper artistMapper;
     private final ProductService productService;
-    private final ArtistIsDeletableValidation artistIsDeletableValidation;
+    private final ArtistDeleteValidation artistIsDeletableValidation;
 
-    protected ArtistService(ArtistRepository repository, AssetService assetService, ArtistBiographyVideoService videoService, ArtistMapper artistMapper, LotService lotService, ProductService productService, ArtistIsDeletableValidation artistIsDeletableValidation) {
+    protected ArtistService(ArtistRepository repository, AssetService assetService, ArtistBiographyVideoService videoService, ArtistMapper artistMapper, LotService lotService, ProductService productService, ArtistDeleteValidation artistIsDeletableValidation) {
         super(repository);
         this.assetService = assetService;
         this.videoService = videoService;
@@ -85,7 +85,7 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
         var lots = lotService.findLotsByArtistId(artistId);
         var products = productService.findProductsByArtistId(artistId);
 
-        artistIsDeletableValidation.validate(new ArtistIsDeletableValidation.Context(lots, products));
+        artistIsDeletableValidation.validate(new ArtistDeleteValidation.Context(lots, products));
 
         lotService.deleteAllLots(lots);
         productService.deleteAllProducts(products);

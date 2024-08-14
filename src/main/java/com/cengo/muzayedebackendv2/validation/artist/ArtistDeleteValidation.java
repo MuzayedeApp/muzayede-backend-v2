@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 @Component
-public class ArtistIsDeletableValidation implements Validation<ArtistIsDeletableValidation.Context> {
+public class ArtistDeleteValidation implements Validation<ArtistDeleteValidation.Context> {
 
     @Override
     public void validate(Context context) {
