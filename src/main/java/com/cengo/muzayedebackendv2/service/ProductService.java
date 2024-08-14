@@ -10,6 +10,7 @@ import com.cengo.muzayedebackendv2.domain.response.admin.ProductAdminResponse;
 import com.cengo.muzayedebackendv2.mapper.ProductMapper;
 import com.cengo.muzayedebackendv2.repository.ProductRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
+import com.cengo.muzayedebackendv2.validation.product.ProductUpdateValidation;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,12 +29,14 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
     private final ProductMapper productMapper;
     private final ArtistService artistService;
     private final AssetService assetService;
+    private final ProductUpdateValidation productUpdateValidation;
 
-    protected ProductService(ProductRepository repository, ProductMapper productMapper, @Lazy ArtistService artistService, AssetService assetService) {
+    protected ProductService(ProductRepository repository, ProductMapper productMapper, @Lazy ArtistService artistService, AssetService assetService, ProductUpdateValidation productUpdateValidation) {
         super(repository);
         this.productMapper = productMapper;
         this.artistService = artistService;
         this.assetService = assetService;
+        this.productUpdateValidation = productUpdateValidation;
     }
 
     @Transactional
@@ -52,6 +55,9 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
     @Transactional
     public ProductAdminResponse updateProduct(UUID productId, ProductUpdateRequest productUpdateRequest) {
         Product product = getById(productId);
+
+        productUpdateValidation.validate(new ProductUpdateValidation.Context(product));
+
         productMapper.updateProduct(product, productUpdateRequest);
 
         return getProductAdminResponse(save(product));
@@ -60,6 +66,9 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
     @Transactional
     public void deleteProductById(UUID productId) {
         var product = getById(productId);
+
+        productUpdateValidation.validate(new ProductUpdateValidation.Context(product));
+
         delete(product);
     }
 

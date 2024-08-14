@@ -3,7 +3,6 @@ package com.cengo.muzayedebackendv2.controller.admin;
 import com.cengo.muzayedebackendv2.domain.request.ProductSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.ProductUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.admin.ProductAdminResponse;
-import com.cengo.muzayedebackendv2.domain.validation.IsUpdatable;
 import com.cengo.muzayedebackendv2.security.permission.AdminRole;
 import com.cengo.muzayedebackendv2.service.ProductService;
 import jakarta.validation.Valid;
@@ -33,13 +32,13 @@ public class ProductAdminController {
     }
 
     @PutMapping("/{productId}")
-    public ResponseEntity<ProductAdminResponse> update(@PathVariable @IsUpdatable(IsUpdatable.EntityType.PRODUCT) UUID productId,
+    public ResponseEntity<ProductAdminResponse> update(@PathVariable UUID productId,
                                                        @RequestBody @Valid ProductUpdateRequest productUpdateRequest) {
         return ResponseEntity.ok(productService.updateProduct(productId, productUpdateRequest));
     }
 
     @DeleteMapping("/{productId}")
-    public ResponseEntity<Object> delete(@PathVariable @IsUpdatable(IsUpdatable.EntityType.PRODUCT) UUID productId) {
+    public ResponseEntity<Object> delete(@PathVariable UUID productId) {
         productService.deleteProductById(productId);
         return ResponseEntity.ok().build();
     }

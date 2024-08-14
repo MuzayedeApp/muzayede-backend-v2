@@ -39,7 +39,7 @@ public class Product extends BaseEntity {
     @NotNull
     @Column(name = "state", nullable = false)
     @Enumerated(EnumType.STRING)
-    private ProductState state = ProductState.DRAFT;
+    private ProductState state = ProductState.ON_SALE;
 
     @NotBlank
     @Column(name = "category", nullable = false)
