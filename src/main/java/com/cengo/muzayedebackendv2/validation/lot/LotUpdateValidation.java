@@ -10,7 +10,7 @@ import lombok.Getter;
 import org.springframework.stereotype.Component;
 
 @Component
-public class LotIsUpdatableValidation implements Validation<LotIsUpdatableValidation.Context> {
+public class LotUpdateValidation implements Validation<LotUpdateValidation.Context> {
 
     @Override
     public void validate(Context context) {

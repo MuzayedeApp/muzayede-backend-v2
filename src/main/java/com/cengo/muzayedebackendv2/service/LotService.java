@@ -15,7 +15,7 @@ import com.cengo.muzayedebackendv2.domain.response.lot.LotResponse;
 import com.cengo.muzayedebackendv2.mapper.LotMapper;
 import com.cengo.muzayedebackendv2.repository.LotRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
-import com.cengo.muzayedebackendv2.validation.lot.LotIsUpdatableValidation;
+import com.cengo.muzayedebackendv2.validation.lot.LotUpdateValidation;
 import com.cengo.muzayedebackendv2.validation.lot.LotSaveValidation;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
@@ -38,9 +38,9 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     private final LotMapper lotMapper;
     private final AuctionService auctionService;
     private final LotSaveValidation lotSaveValidation;
-    private final LotIsUpdatableValidation lotIsUpdatableValidation;
+    private final LotUpdateValidation lotIsUpdatableValidation;
 
-    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, @Lazy AuctionService auctionService, LotSaveValidation lotSaveValidation, LotIsUpdatableValidation lotIsUpdatableValidation) {
+    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, @Lazy AuctionService auctionService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation) {
         super(repository);
         this.artistService = artistService;
         this.assetService = assetService;
@@ -70,7 +70,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     public LotAdminResponse updateLot(UUID lotId, LotUpdateRequest lotUpdateRequest) {
         Lot lot = getById(lotId);
 
-        lotIsUpdatableValidation.validate(new LotIsUpdatableValidation.Context(lot));
+        lotIsUpdatableValidation.validate(new LotUpdateValidation.Context(lot));
 
         lotMapper.updateLot(lot, lotUpdateRequest);
 
@@ -81,7 +81,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     public void deleteLotById(UUID lotId) {
         var lot = getById(lotId);
 
-        lotIsUpdatableValidation.validate(new LotIsUpdatableValidation.Context(lot));
+        lotIsUpdatableValidation.validate(new LotUpdateValidation.Context(lot));
 
         deleteLot(lot);
     }

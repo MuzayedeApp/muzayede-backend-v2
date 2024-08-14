@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 
 @Component
-public class AuctionIsUpdatableValidation implements Validation<AuctionIsUpdatableValidation.Context> {
+public class AuctionUpdateValidation implements Validation<AuctionUpdateValidation.Context> {
 
     @Override
     public void validate(Context context) {
