@@ -7,6 +7,7 @@ import com.cengo.muzayedebackendv2.domain.request.ProductSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.ProductUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.ProductAdminResponse;
+import com.cengo.muzayedebackendv2.domain.response.product.ProductListResponse;
 import com.cengo.muzayedebackendv2.mapper.ProductMapper;
 import com.cengo.muzayedebackendv2.repository.ProductRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
@@ -101,6 +102,19 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
         return getRepository().findAllByArtistId(artistId);
     }
 
+    public Page<ProductListResponse> getAllProducts(Pageable pageable) {
+        Page<Product> products = findAll(pageable);
+        return products.map(this::getProductListResponse);
+    }
+
+
+    private ProductListResponse getProductListResponse(Product product) {
+        var coverImageAsset = assetService.getAssetByReferenceIdAndType(product.getId(), AssetDomainType.PRODUCT_COVER);
+        var mediaAssets = assetService.getAssetsByReferenceIdAndType(product.getId(), AssetDomainType.PRODUCT_MEDIA);
+        var artistName = artistService.getArtistById(product.getArtistId()).fullName();
+
+        return productMapper.convertToProductListResponse(product, coverImageAsset, mediaAssets, artistName);
+    }
 
     private ProductAdminResponse getProductAdminResponse(Product product) {
         var coverImageAsset = assetService.getAssetByReferenceIdAndType(product.getId(), AssetDomainType.PRODUCT_COVER);
