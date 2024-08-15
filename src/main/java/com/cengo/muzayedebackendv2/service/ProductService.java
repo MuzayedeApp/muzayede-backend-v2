@@ -10,6 +10,7 @@ import com.cengo.muzayedebackendv2.domain.response.admin.ProductAdminResponse;
 import com.cengo.muzayedebackendv2.mapper.ProductMapper;
 import com.cengo.muzayedebackendv2.repository.ProductRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
+import com.cengo.muzayedebackendv2.validation.product.ProductSaveValidation;
 import com.cengo.muzayedebackendv2.validation.product.ProductUpdateValidation;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
@@ -30,18 +31,22 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
     private final ArtistService artistService;
     private final AssetService assetService;
     private final ProductUpdateValidation productUpdateValidation;
+    private final ProductSaveValidation productSaveValidation;
 
-    protected ProductService(ProductRepository repository, ProductMapper productMapper, @Lazy ArtistService artistService, AssetService assetService, ProductUpdateValidation productUpdateValidation) {
+    protected ProductService(ProductRepository repository, ProductMapper productMapper, @Lazy ArtistService artistService, AssetService assetService, ProductUpdateValidation productUpdateValidation, ProductSaveValidation productSaveValidation) {
         super(repository);
         this.productMapper = productMapper;
         this.artistService = artistService;
         this.assetService = assetService;
         this.productUpdateValidation = productUpdateValidation;
+        this.productSaveValidation = productSaveValidation;
     }
 
     @Transactional
     public ProductAdminResponse saveProduct(ProductSaveRequest request, MultipartFile coverImage, List<MultipartFile> images) {
         Product product = save(productMapper.convertToProduct(request));
+
+        productSaveValidation.validate(new ProductSaveValidation.Context(product));
 
         images = images == null ? Stream.of((MultipartFile) null).toList() : images;
 

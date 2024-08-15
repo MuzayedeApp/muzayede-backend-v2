@@ -2,7 +2,6 @@ package com.cengo.muzayedebackendv2.domain.entity;
 
 import com.cengo.muzayedebackendv2.domain.entity.base.BaseEntity;
 import com.cengo.muzayedebackendv2.domain.entity.enums.LotState;
-import com.cengo.muzayedebackendv2.domain.validation.ValidGivenId;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
@@ -22,7 +21,6 @@ import java.util.UUID;
 @NoArgsConstructor
 @Getter
 @Setter
-@ValidGivenId
 public class Lot extends BaseEntity {
 
     @NotBlank

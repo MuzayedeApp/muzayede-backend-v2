@@ -2,7 +2,6 @@ package com.cengo.muzayedebackendv2.domain.entity;
 
 import com.cengo.muzayedebackendv2.domain.entity.base.BaseEntity;
 import com.cengo.muzayedebackendv2.domain.entity.enums.ProductState;
-import com.cengo.muzayedebackendv2.domain.validation.ValidGivenId;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -20,7 +19,6 @@ import java.util.UUID;
 @NoArgsConstructor
 @Getter
 @Setter
-@ValidGivenId
 public class Product extends BaseEntity {
 
     @NotBlank
