@@ -144,14 +144,6 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
                 .build();
     }
 
-    private GiveOfferResponse prepareGiveOfferResponse(OfferResultDTO offerResult){
-        var isSuccess = offerResult.hasNewOfferWon();
-        return GiveOfferResponse.builder()
-                .isSuccess(isSuccess)
-                .message(isSuccess ? SUCCESSFUL_BID_MESSAGE : UNSUCCESSFUL_BID_MESSAGE)
-                .build();
-    }
-
     private GiveOfferResponse getSuccessfulGiveOfferResponse(){
         return new GiveOfferResponse(true, SUCCESSFUL_BID_MESSAGE);
     }
