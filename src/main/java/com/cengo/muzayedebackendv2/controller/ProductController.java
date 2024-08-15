@@ -30,7 +30,7 @@ public class ProductController {
     @UserRole
     @PostMapping ("/buy/{productId}")
     public ResponseEntity<Object> buyProduct(@AuthenticationPrincipal UserPrincipal user,
-                                                      @PathVariable UUID productId) {
+                                             @PathVariable UUID productId) {
         productService.buyProduct(productId, user.getUserId());
         return ResponseEntity.ok().build();
     }
