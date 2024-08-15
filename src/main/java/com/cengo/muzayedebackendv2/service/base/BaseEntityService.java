@@ -21,7 +21,7 @@ public abstract class BaseEntityService<E extends BaseEntity, R extends JpaRepos
         this.repository = repository;
     }
 
-    protected E save(E entity) {
+    public E save(E entity) {
         LocalDateTime now = LocalDateTime.now();
 
         if (entity.getId() == null) {
@@ -34,7 +34,7 @@ public abstract class BaseEntityService<E extends BaseEntity, R extends JpaRepos
         return entity;
     }
 
-    protected List<E> saveAll(List<E> entities) {
+    public List<E> saveAll(List<E> entities) {
         return entities.stream().map(this::save).toList();
     }
 

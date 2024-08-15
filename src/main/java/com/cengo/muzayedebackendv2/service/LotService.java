@@ -92,6 +92,11 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         return lots.map(this::getLotAdminResponse);
     }
 
+    // todo burada entity dönmemiz farz ama fonksiyon isminin aynı olması kötü oldu aşağıdakine getLotResponse falan mı desek
+    public Lot getLotById(UUID lotId) {
+        return getById(lotId);
+    }
+
     public LotResponse getLotById(UUID lotId, UUID userId) {
         Lot lot = getById(lotId);
 

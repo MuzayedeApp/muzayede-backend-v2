@@ -73,4 +73,12 @@ public class Lot extends BaseEntity {
     public Boolean isBiddingEnabled() {
         return state == LotState.ON_SALE;
     }
+
+    public LocalDateTime getFinalSaleEndTime() {
+        return getExtendedEndTime() == null ? getEndTime() : getExtendedEndTime();
+    }
+
+    public Integer getCurrentPrice() {
+        return getFinalPrice() == null ? getInitialPrice() : getFinalPrice();
+    }
 }

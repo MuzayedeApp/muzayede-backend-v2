@@ -21,14 +21,28 @@ public enum ErrorMessage implements BaseErrorMessage {
     AUCTION_NOT_UPDATED("Taslak olmayan müzayede değiştirilemez.", "Müzayede güncellenmedi!"),
     AUCTION_LOT_EMPTY("Eseri olmayan müzayede hazıra alınamaz.", "Müzayede güncellenmedi!"),
     AUCTION_STARTED("Başlayan müzayede taslağa alınamaz!", "Müzayede taslağa alınamadı!"),
+    AUCTION_NOT_STARTED("Başlamamış bir müzayedeye teklif verilemez.", "Teklifiniz alınamadı!"),
     CURRENT_AUCTION_NOT_FOUND("Aktif müzayedemiz bulunmamaktadır. Yakında görüşmek dileğiyle..."),
 
     LOT_NOT_UPDATED("Taslak olmayan eser değiştirilemez.", "Eser güncellenmedi!"),
 
     PRODUCT_NOT_UPDATED("Taslak olmayan ürün değiştirilemez.", "Ürün güncellenmedi!"),
+    LOT_SALE_TIME_ENDED("Lot için teklif verme süresi bitti.", "Teklifiniz alınamadı!"),
+    LOT_STATE_NOT_SUITABLE_FOR_OFFER("Lot teklif vermeye uygun değil.", "Teklifiniz alınamadı!"),
+
+    ARTIST_NOT_DELETED("Aktif ürünü olan sanatçı silinemez!", "Sanatçı silinemedi!"),
+
+    CURRENT_AUCTION_NOT_FOUND("Aktif müzayedemiz bulunmamaktadır. Yakında görüşmek dileğiyle..."),
+
+    BID_CONFLICT("Çok fazla teklif alıyoruz. Lütfen tekrar deneyiniz."),
 
     ARTIST_NOT_DELETED("Aktif ürünü olan sanatçı silinemez!", "Sanatçı silinemedi!");
 
+    OFFER_NOT_GRATER_THAN_LOT_PRICE("Teklifiniz eserin güncel fiyatından fazla olmalı.", "Teklifiniz alınamadı!"),
+    INVALID_OFFER_PRICE("Teklifiniz eserin güncel fiyatına uygun değil.", "Teklifiniz alınamadı!"),
+    OFFER_NOT_GRATER_THAN_EXISTING_OFFER("Teklifiniz bir önceki tekliften büyük olmalı.", "Teklifiniz alınamadı!"),
+
+    INTERNAL_SERVER_ERROR("Beklenmedik bir hata alıyoruz. Lütfen daha sonra tekrar deneyiniz.", "İşlem Başarısız!");
 
 
     private final String message;

@@ -1,0 +1,18 @@
+package com.cengo.muzayedebackendv2.domain.dto;
+
+import lombok.Builder;
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+@Builder
+public record BidDTO(
+        UUID offerId,
+        UUID userId,
+        LocalDateTime time,
+        Integer price
+) {
+    public BidDTO copyForDifferentUser(UUID otherUserId){
+        // since java records immutable shallow copy is ok
+        return new BidDTO(offerId, otherUserId, time, price);
+    }
+}

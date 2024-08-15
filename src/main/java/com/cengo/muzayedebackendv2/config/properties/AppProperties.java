@@ -8,6 +8,8 @@ import java.time.Period;
 public record AppProperties(
         String awsBaseUrl,
         Integer bidIncrementLimit,
-        Period incomingAuctionTimePeriod
+        Period incomingAuctionTimePeriod,
+        Integer maxOfferPriceLimit,
+        Integer defaultExtraTimeInMinutes
 ) {
 }
