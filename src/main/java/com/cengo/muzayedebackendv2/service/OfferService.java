@@ -17,6 +17,7 @@ import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.service.offer.OfferPriceHelper;
 import com.cengo.muzayedebackendv2.service.validation.NewOfferValidatorService;
 import com.cengo.muzayedebackendv2.util.LotExtraTimeManager;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -96,7 +97,12 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
        lot.setFinalPrice(offerResult.updatedPrice());
        lot.setWinnerBidId(newBids.getLast().getId());
        var extraTime = extendLotEndTimeIfNecessary(lot, offer);
-       lot = lotService.save(lot);
+       try {
+           lot = lotService.save(lot);
+       }catch (OptimisticLockingFailureException e){
+           throw new BidConflictException();
+       }
+
 
        if(offerResult.isBuyerReplaced()){
            // notify old winner
