@@ -3,6 +3,7 @@ package com.cengo.muzayedebackendv2.service;
 import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
 import com.cengo.muzayedebackendv2.domain.entity.Product;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
+import com.cengo.muzayedebackendv2.domain.entity.enums.ProductState;
 import com.cengo.muzayedebackendv2.domain.request.ProductSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.ProductUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
@@ -11,6 +12,7 @@ import com.cengo.muzayedebackendv2.domain.response.product.ProductListResponse;
 import com.cengo.muzayedebackendv2.mapper.ProductMapper;
 import com.cengo.muzayedebackendv2.repository.ProductRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
+import com.cengo.muzayedebackendv2.validation.product.ProductBuyValidation;
 import com.cengo.muzayedebackendv2.validation.product.ProductSaveValidation;
 import com.cengo.muzayedebackendv2.validation.product.ProductUpdateValidation;
 import org.springframework.context.annotation.Lazy;
@@ -33,14 +35,16 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
     private final AssetService assetService;
     private final ProductUpdateValidation productUpdateValidation;
     private final ProductSaveValidation productSaveValidation;
+    private final ProductBuyValidation productBuyValidation;
 
-    protected ProductService(ProductRepository repository, ProductMapper productMapper, @Lazy ArtistService artistService, AssetService assetService, ProductUpdateValidation productUpdateValidation, ProductSaveValidation productSaveValidation) {
+    protected ProductService(ProductRepository repository, ProductMapper productMapper, @Lazy ArtistService artistService, AssetService assetService, ProductUpdateValidation productUpdateValidation, ProductSaveValidation productSaveValidation, ProductBuyValidation productBuyValidation) {
         super(repository);
         this.productMapper = productMapper;
         this.artistService = artistService;
         this.assetService = assetService;
         this.productUpdateValidation = productUpdateValidation;
         this.productSaveValidation = productSaveValidation;
+        this.productBuyValidation = productBuyValidation;
     }
 
     @Transactional
@@ -105,6 +109,16 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
     public Page<ProductListResponse> getAllProducts(Pageable pageable) {
         Page<Product> products = findAll(pageable);
         return products.map(this::getProductListResponse);
+    }
+
+    @Transactional
+    public void buyProduct(UUID productId, UUID userId) {
+        Product product = getById(productId);
+
+        productBuyValidation.validate(new ProductBuyValidation.Context(product));
+
+        product.setRequesterId(userId);
+        product.setState(ProductState.SALE_REQUEST);
     }
 
 
