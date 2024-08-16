@@ -47,6 +47,9 @@ public class Product extends BaseEntity {
     @Column(name = "artist_id", nullable = false)
     private UUID artistId;
 
+    @Column(name = "requester_id")
+    private UUID requesterId;
+
     @Column(name = "buyer_id")
     private UUID buyerId;
 }
