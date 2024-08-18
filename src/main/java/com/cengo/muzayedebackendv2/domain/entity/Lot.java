@@ -67,7 +67,7 @@ public class Lot extends BaseEntity {
     private LocalDateTime extendedEndTime;
 
     @Column(name = "winner_bid_id")
-    private UUID winnerBidId;
+    private UUID winnerOfferId;
 
 
     public Boolean isBiddingEnabled() {

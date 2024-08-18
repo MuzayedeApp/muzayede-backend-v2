@@ -29,7 +29,7 @@ public class Offer extends BaseEntity {
 
     @NotNull
     @Column(name = "time", nullable = false)
-    private LocalDateTime time;
+    private LocalDateTime time = LocalDateTime.now();
 
     @NotNull
     @Column(name = "user_id", nullable = false)
