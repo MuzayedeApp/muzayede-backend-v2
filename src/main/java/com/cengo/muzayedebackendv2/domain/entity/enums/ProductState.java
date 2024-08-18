@@ -17,4 +17,8 @@ public enum ProductState {
     public Boolean isUpdatable() {
         return this == ON_SALE;
     }
+
+    public Boolean isRequested() {
+        return this == SALE_REQUEST;
+    }
 }

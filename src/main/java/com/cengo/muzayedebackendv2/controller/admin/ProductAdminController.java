@@ -31,6 +31,11 @@ public class ProductAdminController {
         return ResponseEntity.ok(productService.saveProduct(productSaveRequest, coverImage, assets));
     }
 
+    @PostMapping("/{productId}/confirm")
+    public ResponseEntity<ProductAdminResponse> confirmSale(@PathVariable UUID productId) {
+        return ResponseEntity.ok(productService.confirmSale(productId));
+    }
+
     @PutMapping("/{productId}")
     public ResponseEntity<ProductAdminResponse> update(@PathVariable UUID productId,
                                                        @RequestBody @Valid ProductUpdateRequest productUpdateRequest) {
@@ -46,6 +51,11 @@ public class ProductAdminController {
     @GetMapping
     public ResponseEntity<Page<ProductAdminResponse>> getAllProducts(Pageable pageable) {
         return ResponseEntity.ok(productService.adminGetAllProducts(pageable));
+    }
+
+    @GetMapping("/requests")
+    public ResponseEntity<List<ProductAdminResponse>> getRequestProducts() {
+        return ResponseEntity.ok(productService.adminGetRequestProducts());
     }
 
     @GetMapping("/{productId}")
