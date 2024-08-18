@@ -1,6 +1,7 @@
 package com.cengo.muzayedebackendv2.controller;
 
 import com.cengo.muzayedebackendv2.domain.response.product.ProductListResponse;
+import com.cengo.muzayedebackendv2.domain.response.product.ProductResponse;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.security.permission.PermitAll;
 import com.cengo.muzayedebackendv2.security.permission.UserRole;
@@ -25,6 +26,12 @@ public class ProductController {
     @GetMapping
     public ResponseEntity<Page<ProductListResponse>> getAllProducts(Pageable pageable) {
         return ResponseEntity.ok(productService.getAllProducts(pageable));
+    }
+
+    @PermitAll
+    @GetMapping("/{productId}")
+    public ResponseEntity<ProductResponse> getProduct(@PathVariable UUID productId) {
+        return ResponseEntity.ok(productService.getProductById(productId));
     }
 
     @UserRole
