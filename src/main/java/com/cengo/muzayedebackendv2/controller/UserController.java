@@ -32,7 +32,7 @@ public class UserController {
     @UserRole
     @GetMapping("/me")
     public ResponseEntity<UserResponse> getMe(@AuthenticationPrincipal UserPrincipal user) {
-        return ResponseEntity.ok(userService.getUserById(user.getUserId()));
+        return ResponseEntity.ok(userService.getUserResponseById(user.getUserId()));
     }
 
     @UserRole

@@ -72,7 +72,11 @@ public class UserService extends BaseEntityService<User, UserRepository> {
         return userMapper.convertToUserResponse(save(user));
     }
 
-    public UserResponse getUserById(UUID id) {
+    public User getUserById(UUID userId) {
+        return getById(userId);
+    }
+
+    public UserResponse getUserResponseById(UUID id) {
         return userMapper.convertToUserResponse(getById(id));
     }
 

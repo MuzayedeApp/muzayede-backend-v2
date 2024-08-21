@@ -14,17 +14,30 @@ import java.util.UUID;
 public class BidService extends BaseEntityService<Bid, BidRepository> {
 
     private final BidMapper bidMapper;
+    private final UserService userService;
 
-    protected BidService(BidRepository repository, BidMapper bidMapper) {
+    protected BidService(BidRepository repository, BidMapper bidMapper, UserService userService) {
         super(repository);
         this.bidMapper = bidMapper;
+        this.userService = userService;
     }
 
     public void saveAllBids(List<Bid> newBids) {
         saveAll(newBids);
     }
 
-    public List<BidLotResponse> getAllBidsByLotId(UUID lotId) {
-        return getRepository().findAllByLotIdOrderByCreateDate(lotId).stream().map(bidMapper::convertToBidLotResponse).toList();
+    public List<Bid> getAllBidsByLotId(UUID lotId) {
+        return getRepository().findAllByLotIdOrderByCreateDate(lotId);
+    }
+
+    public List<BidLotResponse> getAllBidResponsesByLotId(List<Bid> bids, UUID requesterId) {
+        return bids.stream()
+                .map(bid -> {
+                    if (requesterId.equals(bid.getUserId())) {
+                        var user = userService.getUserById(bid.getUserId());
+                        return bidMapper.convertToBidLotResponse(bid, user.getFullName());
+                    }
+                    return bidMapper.convertToBidLotResponse(bid, "******");
+                }).toList();
     }
 }

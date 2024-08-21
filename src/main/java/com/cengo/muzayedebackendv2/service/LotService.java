@@ -110,9 +110,10 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         Lot lot = getById(lotId);
         var bids = bidService.getAllBidsByLotId(lotId);
 
-        var isBidPlaced = bids.stream().anyMatch(bid -> bid.userId().equals(userId));
-        var winnerUser = !bids.isEmpty() ? bids.getLast().userId(): null;
+        var isBidPlaced = bids.stream().anyMatch(bid -> bid.getUserId().equals(userId));
+        var winnerUser = !bids.isEmpty() ? bids.getLast().getUserId(): null;
         var isWinner = winnerUser != null && winnerUser.equals(userId);
+        var bidResponses = bidService.getAllBidResponsesByLotId(bids, userId);
 
         var dto = LotResponseDTO.builder()
                 .artistInfo(artistService.getArtistInfo(lot.getArtistId()))
@@ -121,7 +122,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
                 .isBidPlaced(isBidPlaced)
                 .isWinner(isWinner)
                 .bidCount(bids.size())
-                .givenBids(bids)
+                .givenBids(bidResponses)
                 .build();
 
         return lotMapper.convertToLotResponse(lot, dto);
@@ -136,8 +137,8 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     private LotAuctionResponse getLotAuctionResponse(Lot lot, UUID userId, boolean isCurrentAuction) {
         var bids = bidService.getAllBidsByLotId(lot.getId());
 
-        var isBidPlaced = bids.stream().anyMatch(bid -> bid.userId().equals(userId));
-        var winnerUser = !bids.isEmpty() ? bids.getLast().userId(): null;
+        var isBidPlaced = bids.stream().anyMatch(bid -> bid.getUserId().equals(userId));
+        var winnerUser = !bids.isEmpty() ? bids.getLast().getUserId(): null;
         var isWinner = winnerUser != null && winnerUser.equals(userId);
 
         var bannerText = lot.getState().getBannerText(isWinner, isCurrentAuction);
