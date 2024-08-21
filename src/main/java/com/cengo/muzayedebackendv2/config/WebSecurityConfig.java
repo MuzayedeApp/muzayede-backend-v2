@@ -1,6 +1,8 @@
-package com.cengo.muzayedebackendv2.security;
+package com.cengo.muzayedebackendv2.config;
 
 import com.cengo.muzayedebackendv2.exception.advicer.UnauthorizedHandler;
+import com.cengo.muzayedebackendv2.security.JwtAuthenticationFilter;
+import com.cengo.muzayedebackendv2.security.UserDetailServiceImpl;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -70,6 +72,7 @@ public class WebSecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOriginPatterns(List.of("https://*.upart.art", "https://upart.art", "http://localhost:[*]"));
+        //TODO change allowed origins
         configuration.setAllowCredentials(true);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE"));
         configuration.setAllowedHeaders(List.of("*"));

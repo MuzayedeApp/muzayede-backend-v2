@@ -14,6 +14,7 @@ import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.util.LotTimeManager;
 import com.cengo.muzayedebackendv2.validation.offer.OfferSaveValidation;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.messaging.simp.SimpMessageSendingOperations;
 import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +25,7 @@ import java.util.UUID;
 public class OfferService extends BaseEntityService<Offer, OfferRepository> {
     private static final String SUCCESSFUL_BID_MESSAGE = "Teklifinizi başarıyla verdiniz. Güncel kazanan sizsiniz";
     private static final String UNSUCCESSFUL_BID_MESSAGE = "En yüksek teklifin altında kaldınız. Lütfen daha yüksek teklif vermeyi deneyiniz";
+    private static final String SOCKET_TOPIC = "/bids";
 
     private final OfferMapper offerMapper;
     private final LotService lotService;
@@ -33,8 +35,9 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
     private final AuctioneerService auctioneerService;
     private final BidMapper bidMapper;
     private final LotTimeManager lotTimeManager;
+    private final SimpMessageSendingOperations socket;
 
-    protected OfferService(OfferRepository repository, OfferMapper offerMapper, OfferSaveValidation offerSaveValidation, LotService lotService, BidService bidService, AuctioneerService auctioneerService, BidMapper bidMapper, LotTimeManager lotTimeManager) {
+    protected OfferService(OfferRepository repository, OfferMapper offerMapper, OfferSaveValidation offerSaveValidation, LotService lotService, BidService bidService, AuctioneerService auctioneerService, BidMapper bidMapper, LotTimeManager lotTimeManager, SimpMessageSendingOperations socket) {
         super(repository);
         this.offerMapper = offerMapper;
         this.offerSaveValidation = offerSaveValidation;
@@ -43,6 +46,7 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
         this.auctioneerService = auctioneerService;
         this.bidMapper = bidMapper;
         this.lotTimeManager = lotTimeManager;
+        this.socket = socket;
     }
 
     @Retryable(retryFor = BidConflictException.class)
@@ -56,7 +60,7 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
         var currentOfferId = lot.getWinnerOfferId();
         var currentOffer = currentOfferId.flatMap(offerId -> getRepository().findById(offerId));
 
-        if (currentOffer.isPresent() && lot.isOfferFromSameUser(offer.getUserId())){
+        if (currentOffer.isPresent() && Boolean.TRUE.equals(lot.isOfferFromSameUser(offer.getUserId()))){
             updateOfferWithNewPrice(currentOffer.get(), offer.getPrice());
             return getSuccessfulOfferResponse();
         }
@@ -83,20 +87,17 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
 //            //TODO notify old winner
 //        }
 
-        var pushMessage = prepareNewOfferGivenMessage(lot, offer, extraTime);
+        socket.convertAndSend(SOCKET_TOPIC, prepareNewOfferGivenMessage(lot, offer, extraTime));
 
-        //TODO soketten pushMessage gönder
-
-        return offerResult.hasNewOfferWon() ? getSuccessfulOfferResponse() : getFailedOfferResponse();
+        return Boolean.TRUE.equals(offerResult.hasNewOfferWon()) ? getSuccessfulOfferResponse() : getFailedOfferResponse();
     }
 
-    private NewOfferGivenMessage prepareNewOfferGivenMessage(Lot lot, Offer offer, Integer extraTimeInMinutes){
+    private NewOfferGivenMessage prepareNewOfferGivenMessage(Lot lot, Offer offer, Integer extraTime){
         return NewOfferGivenMessage.builder()
                 .lotId(lot.getId())
                 .lotPrice(lot.getCurrentPrice())
                 .userId(offer.getUserId())
-                .offerTime(offer.getTime())
-                .extraTime(extraTimeInMinutes)
+                .extraTime(extraTime)
                 .build();
     }
 
