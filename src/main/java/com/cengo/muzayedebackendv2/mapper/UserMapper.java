@@ -38,6 +38,9 @@ public interface UserMapper {
 
     void updateUser(@MappingTarget User user, UserUpdateRequest request);
 
+    @Mapping(target = "password", qualifiedBy = EncodedMapping.class)
+    void updatePassword(@MappingTarget User user, String password);
+
     @Named("mapAuthorities")
     default List<GrantedAuthority> mapAuthorities(UserRole role) {
         return List.of(new SimpleGrantedAuthority(role.toString()));

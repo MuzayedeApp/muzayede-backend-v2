@@ -4,6 +4,7 @@ import com.cengo.muzayedebackendv2.domain.dto.SendVerificationDTO;
 import com.cengo.muzayedebackendv2.domain.entity.User;
 import com.cengo.muzayedebackendv2.domain.entity.enums.UserRole;
 import com.cengo.muzayedebackendv2.domain.request.UserSaveRequest;
+import com.cengo.muzayedebackendv2.domain.request.UserUpdatePasswordRequest;
 import com.cengo.muzayedebackendv2.domain.request.UserUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.user.UserLoginResponse;
 import com.cengo.muzayedebackendv2.domain.response.user.UserProductResponse;
@@ -15,6 +16,7 @@ import com.cengo.muzayedebackendv2.repository.UserRepository;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.service.verification.VerificationService;
+import com.cengo.muzayedebackendv2.validation.user.UserUpdatePasswordValidation;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Service;
@@ -28,6 +30,7 @@ import java.util.UUID;
 public class UserService extends BaseEntityService<User, UserRepository> {
     private final VerificationService verificationService;
     private final UserMapper userMapper;
+    private final UserUpdatePasswordValidation userUpdatePasswordValidation;
 
     @Value("${spring.security.admin.name}")
     private String adminEmail;
@@ -35,10 +38,11 @@ public class UserService extends BaseEntityService<User, UserRepository> {
     private String adminPassword;
 
 
-    protected UserService(UserRepository repository, VerificationService verificationService, UserMapper userMapper) {
+    protected UserService(UserRepository repository, VerificationService verificationService, UserMapper userMapper, UserUpdatePasswordValidation userUpdatePasswordValidation) {
         super(repository);
         this.verificationService = verificationService;
         this.userMapper = userMapper;
+        this.userUpdatePasswordValidation = userUpdatePasswordValidation;
     }
 
     @Transactional
@@ -55,6 +59,16 @@ public class UserService extends BaseEntityService<User, UserRepository> {
         User user = getById(userId);
         userMapper.updateUser(user, userUpdateRequest);
 
+        return userMapper.convertToUserResponse(save(user));
+    }
+
+    @Transactional
+    public UserResponse updateUserPassword(UUID userId, UserUpdatePasswordRequest userUpdatePasswordRequest) {
+        User user = getById(userId);
+
+        userUpdatePasswordValidation.validate(new UserUpdatePasswordValidation.Context(userUpdatePasswordRequest));
+
+        userMapper.updatePassword(user, userUpdatePasswordRequest.newPassword());
         return userMapper.convertToUserResponse(save(user));
     }
 

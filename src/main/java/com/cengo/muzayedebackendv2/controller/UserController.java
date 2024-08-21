@@ -1,6 +1,7 @@
 package com.cengo.muzayedebackendv2.controller;
 
 import com.cengo.muzayedebackendv2.domain.request.UserSaveRequest;
+import com.cengo.muzayedebackendv2.domain.request.UserUpdatePasswordRequest;
 import com.cengo.muzayedebackendv2.domain.request.UserUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.user.UserResponse;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
@@ -35,10 +36,17 @@ public class UserController {
     }
 
     @UserRole
-    @PutMapping
+    @PatchMapping
     public ResponseEntity<UserResponse> update(@AuthenticationPrincipal UserPrincipal user,
-                                               @RequestBody @Valid UserUpdateRequest userUpdateRequest){
+                                               @RequestBody @Valid UserUpdateRequest userUpdateRequest) {
         return ResponseEntity.ok(userService.updateUser(user.getUserId(), userUpdateRequest));
+    }
+
+    @UserRole
+    @PatchMapping("/password")
+    public ResponseEntity<UserResponse> updatePassword(@AuthenticationPrincipal UserPrincipal user,
+                                                       @RequestBody @Valid UserUpdatePasswordRequest userUpdatePasswordRequest) {
+        return ResponseEntity.ok(userService.updateUserPassword(user.getUserId(), userUpdatePasswordRequest));
     }
 
 }
