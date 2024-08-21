@@ -13,7 +13,7 @@ public record LotResponseDTO(
         AssetResponse coverImage,
         List<AssetResponse> assets,
         Boolean isBidPlaced,
-        Boolean isOutBidded,
+        Boolean isWinner,
         Integer bidCount,
         List<BidLotResponse> givenBids
 ) {

@@ -38,14 +38,16 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     private final LotMapper lotMapper;
     private final LotSaveValidation lotSaveValidation;
     private final LotUpdateValidation lotIsUpdatableValidation;
+    private final BidService bidService;
 
-    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation) {
+    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation, BidService bidService) {
         super(repository);
         this.artistService = artistService;
         this.assetService = assetService;
         this.lotMapper = lotMapper;
         this.lotSaveValidation = lotSaveValidation;
         this.lotIsUpdatableValidation = lotIsUpdatableValidation;
+        this.bidService = bidService;
     }
 
     @Transactional
@@ -102,19 +104,21 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
 
     public LotResponse getLotResponse(UUID lotId, UUID userId) {
         Lot lot = getById(lotId);
+        var bids = bidService.getAllBidsByLotId(lotId);
+
+        var isBidPlaced = bids.stream().anyMatch(bid -> bid.userId().equals(userId));
+        var winnerUser = !bids.isEmpty() ? bids.getLast().userId(): null;
+        var isWinner = winnerUser != null && winnerUser.equals(userId);
 
         var dto = LotResponseDTO.builder()
                 .artistInfo(artistService.getArtistInfo(lot.getArtistId()))
                 .coverImage(assetService.getAssetByReferenceIdAndType(lotId, AssetDomainType.LOT_COVER))
                 .assets(assetService.getAssetsByReferenceIdAndType(lotId, AssetDomainType.LOT_MEDIA))
-//                .isBidPlaced()
-//                .isOutBidded()
-//                .bidCount()
-//                .currentPrice()
-//                .givenBids()
-                //TODO bid operations
+                .isBidPlaced(isBidPlaced)
+                .isWinner(isWinner)
+                .bidCount(bids.size())
+                .givenBids(bids)
                 .build();
-
 
         return lotMapper.convertToLotResponse(lot, dto);
     }
@@ -125,7 +129,14 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         return lots.map(lot -> getLotAuctionResponse(lot, userId, isCurrentAuction));
     }
 
-    private LotAuctionResponse getLotAuctionResponse(Lot lot, UUID userId, Boolean isCurrentAuction) {
+    private LotAuctionResponse getLotAuctionResponse(Lot lot, UUID userId, boolean isCurrentAuction) {
+        var bids = bidService.getAllBidsByLotId(lot.getId());
+
+        var isBidPlaced = bids.stream().anyMatch(bid -> bid.userId().equals(userId));
+        var winnerUser = !bids.isEmpty() ? bids.getLast().userId(): null;
+        var isWinner = winnerUser != null && winnerUser.equals(userId);
+
+        var bannerText = lot.getState().getBannerText(isWinner, isCurrentAuction);
 
         var dto = LotAuctionResponseDTO.builder()
                 .artistName(artistService.getArtistById(lot.getArtistId()).fullName())
@@ -133,15 +144,14 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
                 .assets(assetService.getAssetsByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_MEDIA))
                 .isBiddingEnabled(lot.getState().isStarted())
                 .isCurrentAuction(isCurrentAuction)
-//                .isBidPlaced(isBidPlaced)
-//                .isOutBidded(isBidPlaced && !isWinner)
-//                .isWinner(isWinner)
-//                //.isInWatchList()
-//                .bidCount()
-//                .currentPrice()
-//                .bannerText()
+                .isBidPlaced(isBidPlaced)
+                .isWinner(isWinner)
+                //.isInWatchList() //TODO watch list
+                .bidCount(bids.size())
+                .bannerText(bannerText)
                 .build();
-        return lotMapper.convertToLotAuctionResponse(lot, dto);
+
+        return lotMapper.convertToLotAuctionResponse(lot, dto, isCurrentAuction);
     }
 
     @Transactional

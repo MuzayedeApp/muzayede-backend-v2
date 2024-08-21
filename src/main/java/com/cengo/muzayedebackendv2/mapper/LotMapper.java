@@ -11,7 +11,10 @@ import com.cengo.muzayedebackendv2.domain.response.lot.LotAuctionResponse;
 import com.cengo.muzayedebackendv2.domain.response.lot.LotResponse;
 import org.mapstruct.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = "spring")
 public interface LotMapper {
@@ -19,13 +22,55 @@ public interface LotMapper {
     Lot convertToLot(LotSaveRequest request);
 
     @Mapping(target = "id", source = "lot.id")
+    @Mapping(target = "winnerOfferId", source = "lot.winnerOfferId", qualifiedByName = "mapWinner")
     LotAdminResponse convertToLotAdminResponse(Lot lot, AssetResponse coverImage,
                                                 List<AssetResponse> mediaAssets, String artistName);
 
     LotResponse convertToLotResponse(Lot lot, LotResponseDTO dto);
 
-    LotAuctionResponse convertToLotAuctionResponse(Lot lot, LotAuctionResponseDTO dto);
+    @Mapping(target = "id", source = "lot", qualifiedByName = "mapId")
+    @Mapping(target = "currentPrice", source = "lot", qualifiedByName = "mapCurrentPrice")
+    @Mapping(target = "bidCount", source = "dto", qualifiedByName = "mapBidCount")
+    @Mapping(target = "saleEndTime", source = "lot", qualifiedByName = "mapEndTime")
+    LotAuctionResponse convertToLotAuctionResponse(Lot lot, LotAuctionResponseDTO dto, @Context boolean isCurrent);
 
     void updateLot(@MappingTarget Lot lot, LotUpdateRequest lotUpdateRequest);
 
+
+    @Named("mapWinner")
+    default UUID mapWinner(Optional<UUID> winnerOfferId) {
+        return winnerOfferId.orElse(null);
+    }
+
+    @Named("mapId")
+    default UUID mapId(Lot lot, @Context boolean isCurrent) {
+        if (isCurrent) {
+            return lot.getId();
+        }
+        return null;
+    }
+
+    @Named("mapBidCount")
+    default Integer mapBidCount(LotAuctionResponseDTO dto, @Context boolean isCurrent) {
+        if (isCurrent) {
+            return dto.bidCount();
+        }
+        return null;
+    }
+
+    @Named("mapEndTime")
+    default LocalDateTime mapEndTime(Lot lot, @Context boolean isCurrent) {
+        if (isCurrent) {
+            return lot.getSaleEndTime();
+        }
+        return null;
+    }
+
+    @Named("mapCurrentPrice")
+    default Integer mapCurrentPrice(Lot lot, @Context boolean isCurrent) {
+        if (isCurrent) {
+            return lot.getCurrentPrice();
+        }
+        return null;
+    }
 }

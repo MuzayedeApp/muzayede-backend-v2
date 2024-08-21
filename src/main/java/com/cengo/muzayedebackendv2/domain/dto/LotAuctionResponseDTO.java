@@ -13,7 +13,6 @@ public record LotAuctionResponseDTO(
         Boolean isBiddingEnabled,
         Boolean isCurrentAuction,
         Boolean isBidPlaced,
-        Boolean isOutBidded,
         Boolean isWinner,
         Boolean isInWatchList,
         Integer bidCount,

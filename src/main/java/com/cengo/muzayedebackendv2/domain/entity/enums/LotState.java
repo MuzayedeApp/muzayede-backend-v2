@@ -6,7 +6,6 @@ public enum LotState {
     ON_SALE,
     SOLD,
     NOT_SOLD,
-    NOT_FOR_SALE,
     WAITING_FOR_APPROVAL,
     WAITING_FOR_PAYMENT;
 
@@ -17,5 +16,24 @@ public enum LotState {
 
     public Boolean isStarted() {
         return this == ON_SALE;
+    }
+
+    public String getBannerText(boolean isWinner, boolean isCurrentAuction) {
+        if (isCurrentAuction) {
+            if (this == SOLD || this == NOT_SOLD) {
+                return "KAPANDI";
+            }
+        }else {
+            if (isWinner) {
+                return "SATIN ALDINIZ";
+            }
+
+            if (this == SOLD) {
+                return "SATILDI";
+            } else if (this == NOT_SOLD) {
+                return "SATILMADI";
+            }
+        }
+        return null;
     }
 }
