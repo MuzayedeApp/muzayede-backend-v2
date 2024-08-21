@@ -17,7 +17,6 @@ public record LotAuctionResponseDTO(
         Boolean isWinner,
         Boolean isInWatchList,
         Integer bidCount,
-        Integer currentPrice,
         String bannerText
 ) {
 }

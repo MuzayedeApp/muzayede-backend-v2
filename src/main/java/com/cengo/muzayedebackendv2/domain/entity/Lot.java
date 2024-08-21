@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.UUID;
 
 @Entity
@@ -66,11 +67,22 @@ public class Lot extends BaseEntity {
     @Column(name = "extended_end_time")
     private LocalDateTime extendedEndTime;
 
-    @Column(name = "winner_bid_id")
+    @Column(name = "winner_offer_id")
     private UUID winnerOfferId;
 
+    public LocalDateTime getSaleEndTime() {
+        return extendedEndTime == null ? endTime : extendedEndTime;
+    }
 
-    public Boolean isBiddingEnabled() {
-        return state == LotState.ON_SALE;
+    public Integer getCurrentPrice() {
+        return finalPrice == null ? initialPrice : finalPrice;
+    }
+
+    public Optional<UUID> getWinnerOfferId() {
+        return Optional.ofNullable(winnerOfferId);
+    }
+
+    public Boolean isOfferFromSameUser(UUID userId) {
+        return winnerOfferId != null && winnerOfferId.equals(userId);
     }
 }

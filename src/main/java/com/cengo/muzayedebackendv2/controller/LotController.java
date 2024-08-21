@@ -22,6 +22,6 @@ public class LotController {
     @GetMapping("/{lotId}")
     public ResponseEntity<LotResponse> getLot(@AuthenticationPrincipal UserPrincipal user,
                                               @PathVariable UUID lotId) {
-        return ResponseEntity.ok(lotService.getLotById(lotId, user.getUserId()));
+        return ResponseEntity.ok(lotService.getLotResponse(lotId, user.getUserId()));
     }
 }

@@ -92,7 +92,15 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         return lots.map(this::getLotAdminResponse);
     }
 
-    public LotResponse getLotById(UUID lotId, UUID userId) {
+    public Lot getLotById(UUID lotId) {
+        return getById(lotId);
+    }
+
+    public Lot saveLotEntity(Lot lot) {
+        return save(lot);
+    }
+
+    public LotResponse getLotResponse(UUID lotId, UUID userId) {
         Lot lot = getById(lotId);
 
         var dto = LotResponseDTO.builder()
@@ -123,7 +131,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
                 .artistName(artistService.getArtistById(lot.getArtistId()).fullName())
                 .coverImage(assetService.getAssetByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_COVER))
                 .assets(assetService.getAssetsByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_MEDIA))
-                .isBiddingEnabled(lot.isBiddingEnabled())
+                .isBiddingEnabled(lot.getState().isStarted())
                 .isCurrentAuction(isCurrentAuction)
 //                .isBidPlaced(isBidPlaced)
 //                .isOutBidded(isBidPlaced && !isWinner)

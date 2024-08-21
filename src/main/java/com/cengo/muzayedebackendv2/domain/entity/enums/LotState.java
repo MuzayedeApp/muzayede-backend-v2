@@ -14,4 +14,8 @@ public enum LotState {
     public Boolean isUpdatable() {
         return this == DRAFT;
     }
+
+    public Boolean isStarted() {
+        return this == ON_SALE;
+    }
 }

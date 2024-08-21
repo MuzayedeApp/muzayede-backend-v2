@@ -15,7 +15,6 @@ public record LotResponseDTO(
         Boolean isBidPlaced,
         Boolean isOutBidded,
         Integer bidCount,
-        Integer currentPrice,
         List<BidLotResponse> givenBids
 ) {
 }

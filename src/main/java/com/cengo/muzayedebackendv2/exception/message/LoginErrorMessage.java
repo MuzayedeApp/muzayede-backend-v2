@@ -9,7 +9,7 @@ public enum LoginErrorMessage implements BaseErrorMessage{
     NOT_APPROVED("Mail gelen kutunuzu kontrol ediniz.");
 
     private final String message;
-    private final String title = "Giriş Başarısız";
+    private final String title = "Giriş Başarısız!";
 
     LoginErrorMessage(String message) {
         this.message = message;

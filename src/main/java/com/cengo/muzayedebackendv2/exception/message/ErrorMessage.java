@@ -20,7 +20,7 @@ public enum ErrorMessage implements BaseErrorMessage {
 
     AUCTION_NOT_UPDATED("Taslak olmayan müzayede değiştirilemez.", "Müzayede güncellenmedi!"),
     AUCTION_LOT_EMPTY("Eseri olmayan müzayede hazıra alınamaz.", "Müzayede güncellenmedi!"),
-    AUCTION_STARTED("Başlayan müzayede taslağa alınamaz!", "Müzayede taslağa alınamadı!"),
+    AUCTION_STARTED("Başlayan müzayede taslağa alınamaz.", "Müzayede taslağa alınamadı!"),
     CURRENT_AUCTION_NOT_FOUND("Aktif müzayedemiz bulunmamaktadır. Yakında görüşmek dileğiyle..."),
 
     LOT_NOT_UPDATED("Taslak olmayan eser değiştirilemez.", "Eser güncellenmedi!"),
@@ -28,7 +28,9 @@ public enum ErrorMessage implements BaseErrorMessage {
     PRODUCT_NOT_UPDATED("Taslak olmayan ürün değiştirilemez.", "Ürün güncellenmedi!"),
     PRODUCT_NOT_BOUGHT("Ürün satın alınmış.", "Ürün alınamadı!"),
 
-    ARTIST_NOT_DELETED("Aktif ürünü olan sanatçı silinemez!", "Sanatçı silinemedi!");
+    ARTIST_NOT_DELETED("Aktif ürünü olan sanatçı silinemez.", "Sanatçı silinemedi!"),
+
+    INTERNAL_SERVER_ERROR("Beklenmedik bir hata alıyoruz. Lütfen daha sonra tekrar deneyiniz.", "İşlem Başarısız!");
 
 
 

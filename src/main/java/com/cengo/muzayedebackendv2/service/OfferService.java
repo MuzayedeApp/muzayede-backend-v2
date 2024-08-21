@@ -1,14 +1,127 @@
 package com.cengo.muzayedebackendv2.service;
 
+import com.cengo.muzayedebackendv2.domain.entity.Lot;
 import com.cengo.muzayedebackendv2.domain.entity.Offer;
+import com.cengo.muzayedebackendv2.domain.message.NewOfferGivenMessage;
+import com.cengo.muzayedebackendv2.domain.request.OfferRequest;
+import com.cengo.muzayedebackendv2.domain.response.OfferResponse;
+import com.cengo.muzayedebackendv2.exception.BidConflictException;
+import com.cengo.muzayedebackendv2.mapper.BidMapper;
+import com.cengo.muzayedebackendv2.mapper.OfferMapper;
 import com.cengo.muzayedebackendv2.repository.OfferRepository;
+import com.cengo.muzayedebackendv2.service.auctioneer.AuctioneerService;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
+import com.cengo.muzayedebackendv2.util.LotTimeManager;
+import com.cengo.muzayedebackendv2.validation.offer.OfferSaveValidation;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 @Service
 public class OfferService extends BaseEntityService<Offer, OfferRepository> {
+    private static final String SUCCESSFUL_BID_MESSAGE = "Teklifinizi başarıyla verdiniz. Güncel kazanan sizsiniz";
+    private static final String UNSUCCESSFUL_BID_MESSAGE = "En yüksek teklifin altında kaldınız. Lütfen daha yüksek teklif vermeyi deneyiniz";
 
-    protected OfferService(OfferRepository repository) {
+    private final OfferMapper offerMapper;
+    private final LotService lotService;
+    private final BidService bidService;
+
+    private final OfferSaveValidation offerSaveValidation;
+    private final AuctioneerService auctioneerService;
+    private final BidMapper bidMapper;
+    private final LotTimeManager lotTimeManager;
+
+    protected OfferService(OfferRepository repository, OfferMapper offerMapper, OfferSaveValidation offerSaveValidation, LotService lotService, BidService bidService, AuctioneerService auctioneerService, BidMapper bidMapper, LotTimeManager lotTimeManager) {
         super(repository);
+        this.offerMapper = offerMapper;
+        this.offerSaveValidation = offerSaveValidation;
+        this.lotService = lotService;
+        this.bidService = bidService;
+        this.auctioneerService = auctioneerService;
+        this.bidMapper = bidMapper;
+        this.lotTimeManager = lotTimeManager;
+    }
+
+    @Retryable(retryFor = BidConflictException.class)
+    @Transactional
+    public OfferResponse saveOffer(OfferRequest offerRequest, UUID userId) {
+        var offer = offerMapper.convertToOffer(offerRequest, userId);
+        var lot = lotService.getLotById(offer.getLotId());
+
+        offerSaveValidation.validate(new OfferSaveValidation.Context(offer, lot));
+
+        var currentOfferId = lot.getWinnerOfferId();
+        var currentOffer = currentOfferId.flatMap(offerId -> getRepository().findById(offerId));
+
+        if (currentOffer.isPresent() && lot.isOfferFromSameUser(offer.getUserId())){
+            updateOfferWithNewPrice(currentOffer.get(), offer.getPrice());
+            return getSuccessfulOfferResponse();
+        }
+        offer = save(offer);
+
+        var offerResult = auctioneerService.getResult(offer, currentOffer, lot.getCurrentPrice());
+
+        var lotId = lot.getId();
+        var newBids = offerResult.givenBids().stream()
+                .map( bidDTO -> bidMapper.convertToBid(bidDTO, lotId) )
+                .toList();
+        bidService.saveAllBids(newBids);
+
+        lot.setFinalPrice(offerResult.updatedPrice());
+        lot.setWinnerOfferId(offerResult.winnerOffer().getId());
+        var extraTime = extendLotEndTimeIfNecessary(lot, offer);
+        try {
+            lot = lotService.saveLotEntity(lot);
+        }catch (OptimisticLockingFailureException e){
+            throw new BidConflictException();
+        }
+
+//        if (offerResult.isBuyerReplaced()){
+//            //TODO notify old winner
+//        }
+
+        var pushMessage = prepareNewOfferGivenMessage(lot, offer, extraTime);
+
+        //TODO soketten pushMessage gönder
+
+        return offerResult.hasNewOfferWon() ? getSuccessfulOfferResponse() : getFailedOfferResponse();
+    }
+
+    private NewOfferGivenMessage prepareNewOfferGivenMessage(Lot lot, Offer offer, Integer extraTimeInMinutes){
+        return NewOfferGivenMessage.builder()
+                .lotId(lot.getId())
+                .lotPrice(lot.getCurrentPrice())
+                .userId(offer.getUserId())
+                .offerTime(offer.getTime())
+                .extraTime(extraTimeInMinutes)
+                .build();
+    }
+
+    private int extendLotEndTimeIfNecessary(Lot lot, Offer offer){
+        var extraTime =  lotTimeManager.getAuctionExtraTime(
+                lot.getEndTime(),
+                lot.getExtendedEndTime(),
+                offer.getTime()
+        );
+
+        if(extraTime > 0) lot.setExtendedEndTime(lot.getEndTime().plusMinutes(extraTime));
+
+        return extraTime;
+    }
+
+    private void updateOfferWithNewPrice(Offer offer, Integer newPrice) {
+        offer.setPrice(newPrice);
+        save(offer);
+    }
+
+    private OfferResponse getSuccessfulOfferResponse(){
+        return new OfferResponse(true, SUCCESSFUL_BID_MESSAGE);
+    }
+
+    private OfferResponse getFailedOfferResponse(){
+        return new OfferResponse(false, UNSUCCESSFUL_BID_MESSAGE);
     }
 }
