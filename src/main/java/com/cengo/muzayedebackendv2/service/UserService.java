@@ -6,6 +6,7 @@ import com.cengo.muzayedebackendv2.domain.entity.enums.UserRole;
 import com.cengo.muzayedebackendv2.domain.request.UserSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.UserUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.user.UserLoginResponse;
+import com.cengo.muzayedebackendv2.domain.response.user.UserProductResponse;
 import com.cengo.muzayedebackendv2.domain.response.user.UserResponse;
 import com.cengo.muzayedebackendv2.exception.BadRequestException;
 import com.cengo.muzayedebackendv2.exception.message.LoginErrorMessage;
@@ -87,4 +88,11 @@ public class UserService extends BaseEntityService<User, UserRepository> {
         verificationService.sendVerificationRequest(request);
     }
 
+    public UserProductResponse getProductUserById(UUID userId) {
+        if (userId == null){
+            return null;
+        }
+        return userMapper.convertToUserProductResponse(getById(userId));
+
+    }
 }

@@ -6,6 +6,7 @@ import com.cengo.muzayedebackendv2.domain.entity.enums.UserRole;
 import com.cengo.muzayedebackendv2.domain.request.UserSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.UserUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.user.UserLoginResponse;
+import com.cengo.muzayedebackendv2.domain.response.user.UserProductResponse;
 import com.cengo.muzayedebackendv2.domain.response.user.UserResponse;
 import com.cengo.muzayedebackendv2.mapper.password.EncodedMapping;
 import com.cengo.muzayedebackendv2.mapper.password.PasswordEncoderMapper;
@@ -30,6 +31,8 @@ public interface UserMapper {
     UserPrincipal convertToUserPrincipal(User user);
 
     UserLoginResponse convertToUserLogin(User user);
+
+    UserProductResponse convertToUserProductResponse(User user);
 
     SendVerificationDTO convertToVerificationRequest(User savedUser);
 
