@@ -106,6 +106,11 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
         return new PriceOptionsResponse(prices);
     }
 
+    public UUID getUserId(UUID winnerOfferId) {
+        return getById(winnerOfferId).getUserId();
+    }
+
+
     private NewOfferGivenMessage prepareNewOfferGivenMessage(Lot lot, Offer offer, Integer extraTime){
         return NewOfferGivenMessage.builder()
                 .lotId(lot.getId())

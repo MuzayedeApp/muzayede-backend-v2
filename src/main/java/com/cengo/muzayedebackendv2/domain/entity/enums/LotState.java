@@ -18,6 +18,10 @@ public enum LotState {
         return this == ON_SALE;
     }
 
+    public Boolean isEnded() {
+        return this == SOLD || this == NOT_SOLD;
+    }
+
     public String getBannerText(boolean isWinner, boolean isCurrentAuction) {
         if (isCurrentAuction) {
             if (this == SOLD || this == NOT_SOLD) {

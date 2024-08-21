@@ -26,7 +26,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -39,8 +41,9 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     private final LotSaveValidation lotSaveValidation;
     private final LotUpdateValidation lotIsUpdatableValidation;
     private final BidService bidService;
+    private final OfferService offerService;
 
-    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation, BidService bidService) {
+    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation, BidService bidService, @Lazy OfferService offerService) {
         super(repository);
         this.artistService = artistService;
         this.assetService = assetService;
@@ -48,6 +51,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         this.lotSaveValidation = lotSaveValidation;
         this.lotIsUpdatableValidation = lotIsUpdatableValidation;
         this.bidService = bidService;
+        this.offerService = offerService;
     }
 
     @Transactional
@@ -156,7 +160,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
 
     @Transactional
     public void deleteAllByAuctionId(UUID auctionId) {
-        List<Lot> lots = getRepository().findAllByAuctionId(auctionId);
+        List<Lot> lots = findLotsByAuctionId(auctionId);
         lots.forEach(this::deleteLot);
     }
 
@@ -168,6 +172,33 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     public void deleteLot(Lot lot) {
         assetService.deleteAllByReferenceId(lot.getId());
         delete(lot);
+    }
+
+    public void startLots(UUID auctionId) {
+        List<Lot> lots = findLotsByAuctionId(auctionId);
+        lots.forEach(lot -> lot.setState(LotState.ON_SALE));
+        saveAll(lots);
+    }
+
+    public List<Lot> endLots(UUID auctionId) {
+        List<Lot> lots = findLotsByAuctionId(auctionId);
+        Map<Boolean, List<Lot>> partition = lots.stream()
+                .collect(Collectors.partitioningBy(Lot::isEnd));
+
+        var endLots = partition.get(true);
+        var currentLots = partition.get(false);
+
+        endLots.forEach(lot -> {
+            if (lot.getWinnerOfferId().isPresent()) {
+                lot.setState(LotState.SOLD);
+                lot.setBuyerId(offerService.getUserId(lot.getWinnerOfferId().get()));
+                //TODO async promotion
+            } else {
+                lot.setState(LotState.NOT_SOLD);
+            }
+        });
+
+        return Stream.concat(currentLots.stream(), saveAll(endLots).stream()).toList();
     }
 
     public List<Lot> findLotsByAuctionId(UUID auctionId) {
@@ -189,7 +220,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     }
 
     public void setLotsDraft(UUID auctionId) {
-        var lots = getRepository().findAllByAuctionId(auctionId);
+        var lots = findLotsByAuctionId(auctionId);
         lots.forEach(lot -> lot.setState(LotState.DRAFT));
 
         saveAll(lots);

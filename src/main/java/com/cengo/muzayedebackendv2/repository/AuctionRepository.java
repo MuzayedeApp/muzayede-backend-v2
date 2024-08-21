@@ -21,4 +21,6 @@ public interface AuctionRepository extends JpaRepository<Auction, UUID> {
     Page<Auction> findAllByStateOrderByEndTimeDesc(AuctionState auctionState, Pageable pageable);
 
     List<Auction> findAllByStateOrderByName(AuctionState auctionState);
+
+    Optional<Auction> findByStateAndStartTimeIsGreaterThanEqual(AuctionState auctionState, LocalDateTime now);
 }
