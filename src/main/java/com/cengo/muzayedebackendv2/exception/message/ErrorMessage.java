@@ -30,6 +30,8 @@ public enum ErrorMessage implements BaseErrorMessage {
 
     ARTIST_NOT_DELETED("Aktif ürünü olan sanatçı silinemez.", "Sanatçı silinemedi!"),
 
+    PASSWORD_NOT_MATCH("Sifreler eşleşmiyor.", "Şifre güncellenemedi!"),
+
     INTERNAL_SERVER_ERROR("Beklenmedik bir hata alıyoruz. Lütfen daha sonra tekrar deneyiniz.", "İşlem Başarısız!");
 
 

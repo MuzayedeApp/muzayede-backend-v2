@@ -2,9 +2,9 @@ package com.cengo.muzayedebackendv2.domain.entity;
 
 import com.cengo.muzayedebackendv2.domain.entity.base.BaseEntity;
 import com.cengo.muzayedebackendv2.domain.entity.enums.UserRole;
-import com.cengo.muzayedebackendv2.domain.validation.UniqueEmail;
-import com.cengo.muzayedebackendv2.domain.validation.UniquePhone;
-import com.cengo.muzayedebackendv2.domain.validation.ValidTckn;
+import com.cengo.muzayedebackendv2.validation.annotation.UniqueEmail;
+import com.cengo.muzayedebackendv2.validation.annotation.UniquePhone;
+import com.cengo.muzayedebackendv2.validation.annotation.ValidTckn;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;

@@ -5,8 +5,9 @@ import com.cengo.muzayedebackendv2.domain.entity.User;
 import com.cengo.muzayedebackendv2.domain.entity.enums.UserRole;
 import com.cengo.muzayedebackendv2.domain.request.UserSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.UserUpdateRequest;
-import com.cengo.muzayedebackendv2.domain.response.UserLoginResponse;
-import com.cengo.muzayedebackendv2.domain.response.UserResponse;
+import com.cengo.muzayedebackendv2.domain.response.user.UserLoginResponse;
+import com.cengo.muzayedebackendv2.domain.response.user.UserProductResponse;
+import com.cengo.muzayedebackendv2.domain.response.user.UserResponse;
 import com.cengo.muzayedebackendv2.mapper.password.EncodedMapping;
 import com.cengo.muzayedebackendv2.mapper.password.PasswordEncoderMapper;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
@@ -31,9 +32,14 @@ public interface UserMapper {
 
     UserLoginResponse convertToUserLogin(User user);
 
+    UserProductResponse convertToUserProductResponse(User user);
+
     SendVerificationDTO convertToVerificationRequest(User savedUser);
 
     void updateUser(@MappingTarget User user, UserUpdateRequest request);
+
+    @Mapping(target = "password", qualifiedBy = EncodedMapping.class)
+    void updatePassword(@MappingTarget User user, String password);
 
     @Named("mapAuthorities")
     default List<GrantedAuthority> mapAuthorities(UserRole role) {

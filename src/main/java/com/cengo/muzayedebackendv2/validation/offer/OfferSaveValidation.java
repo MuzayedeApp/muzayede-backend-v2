@@ -88,7 +88,7 @@ public class OfferSaveValidation implements Validation<OfferSaveValidation.Conte
         private final AppProperties appProperties;
         @Override
         public void validate(Context context) {
-            checkCondition(offerInterval.isOfferInLimit(context.offer.getPrice(), context.lot.getCurrentPrice(), appProperties.maxOfferPriceLimit()),
+            checkCondition(offerInterval.isOfferInLimit(context.offer.getPrice(), context.lot.getCurrentPrice(), appProperties.offerLimit()),
                     BidErrorMessage.INVALID_OFFER_PRICE);
             checkNext(context);
         }

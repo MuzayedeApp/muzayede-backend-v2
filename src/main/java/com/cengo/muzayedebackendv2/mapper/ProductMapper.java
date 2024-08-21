@@ -8,6 +8,7 @@ import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.ProductAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.product.ProductListResponse;
 import com.cengo.muzayedebackendv2.domain.response.product.ProductResponse;
+import com.cengo.muzayedebackendv2.domain.response.user.UserProductResponse;
 import org.mapstruct.*;
 
 import java.util.List;
@@ -18,8 +19,10 @@ public interface ProductMapper {
     Product convertToProduct(ProductSaveRequest request);
 
     @Mapping(target = "id", source = "product.id")
+    @Mapping(target = "name", source = "product.name")
     ProductAdminResponse convertToProductAdminResponse(Product product, AssetResponse coverImage,
-                                                       List<AssetResponse> mediaAssets, String artistName);
+                                                       List<AssetResponse> mediaAssets, String artistName,
+                                                       UserProductResponse requester, UserProductResponse buyer);
 
     @Mapping(target = "id", source = "product.id")
     @Mapping(target = "bannerText", source = "product.state", qualifiedByName = "mapBanner")

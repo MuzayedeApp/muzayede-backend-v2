@@ -39,8 +39,9 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
     private final ProductSaveValidation productSaveValidation;
     private final ProductBuyValidation productBuyValidation;
     private final ProductConfirmSaleValidation productConfirmSaleValidation;
+    private final UserService userService;
 
-    protected ProductService(ProductRepository repository, ProductMapper productMapper, @Lazy ArtistService artistService, AssetService assetService, ProductUpdateValidation productUpdateValidation, ProductSaveValidation productSaveValidation, ProductBuyValidation productBuyValidation, ProductConfirmSaleValidation productConfirmSaleValidation) {
+    protected ProductService(ProductRepository repository, ProductMapper productMapper, @Lazy ArtistService artistService, AssetService assetService, ProductUpdateValidation productUpdateValidation, ProductSaveValidation productSaveValidation, ProductBuyValidation productBuyValidation, ProductConfirmSaleValidation productConfirmSaleValidation, UserService userService) {
         super(repository);
         this.productMapper = productMapper;
         this.artistService = artistService;
@@ -49,6 +50,7 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
         this.productSaveValidation = productSaveValidation;
         this.productBuyValidation = productBuyValidation;
         this.productConfirmSaleValidation = productConfirmSaleValidation;
+        this.userService = userService;
     }
 
     @Transactional
@@ -63,7 +65,7 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
         var mediaAssets = saveProductMediaImages(images, product.getId());
         var artistName = artistService.getArtistById(product.getArtistId()).fullName();
 
-        return productMapper.convertToProductAdminResponse(product, coverImageAsset, mediaAssets, artistName);
+        return productMapper.convertToProductAdminResponse(product, coverImageAsset, mediaAssets, artistName, null, null);
     }
 
     @Transactional
@@ -73,6 +75,7 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
         productConfirmSaleValidation.validate(new ProductConfirmSaleValidation.Context(product));
 
         product.setBuyerId(product.getRequesterId());
+        product.setRequesterId(null);
         product.setState(ProductState.SOLD);
 
         return getProductAdminResponse(save(product));
@@ -168,8 +171,10 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
         var coverImageAsset = assetService.getAssetByReferenceIdAndType(product.getId(), AssetDomainType.PRODUCT_COVER);
         var mediaAssets = assetService.getAssetsByReferenceIdAndType(product.getId(), AssetDomainType.PRODUCT_MEDIA);
         var artistName = artistService.getArtistById(product.getArtistId()).fullName();
+        var requester = userService.getProductUserById(product.getRequesterId());
+        var buyer = userService.getProductUserById(product.getBuyerId());
 
-        return productMapper.convertToProductAdminResponse(product, coverImageAsset, mediaAssets, artistName);
+        return productMapper.convertToProductAdminResponse(product, coverImageAsset, mediaAssets, artistName, requester, buyer);
     }
 
     private AssetResponse saveProductCoverImage(MultipartFile coverImage, UUID id) {

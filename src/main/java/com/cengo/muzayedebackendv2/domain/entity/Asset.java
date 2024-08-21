@@ -3,7 +3,7 @@ package com.cengo.muzayedebackendv2.domain.entity;
 import com.cengo.muzayedebackendv2.domain.entity.base.BaseEntity;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetMimeType;
-import com.cengo.muzayedebackendv2.domain.validation.CompatibleType;
+import com.cengo.muzayedebackendv2.validation.annotation.CompatibleType;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;

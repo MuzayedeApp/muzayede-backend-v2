@@ -1,10 +1,13 @@
 package com.cengo.muzayedebackendv2.service;
 
+import com.cengo.muzayedebackendv2.config.offer.OfferInterval;
+import com.cengo.muzayedebackendv2.config.properties.AppProperties;
 import com.cengo.muzayedebackendv2.domain.entity.Lot;
 import com.cengo.muzayedebackendv2.domain.entity.Offer;
 import com.cengo.muzayedebackendv2.domain.message.NewOfferGivenMessage;
 import com.cengo.muzayedebackendv2.domain.request.OfferRequest;
 import com.cengo.muzayedebackendv2.domain.response.OfferResponse;
+import com.cengo.muzayedebackendv2.domain.response.PriceOptionsResponse;
 import com.cengo.muzayedebackendv2.exception.BidConflictException;
 import com.cengo.muzayedebackendv2.mapper.BidMapper;
 import com.cengo.muzayedebackendv2.mapper.OfferMapper;
@@ -32,21 +35,25 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
     private final BidService bidService;
 
     private final OfferSaveValidation offerSaveValidation;
+    private final OfferInterval offerInterval;
     private final AuctioneerService auctioneerService;
     private final BidMapper bidMapper;
     private final LotTimeManager lotTimeManager;
     private final SimpMessageSendingOperations socket;
+    private final AppProperties appProperties;
 
-    protected OfferService(OfferRepository repository, OfferMapper offerMapper, OfferSaveValidation offerSaveValidation, LotService lotService, BidService bidService, AuctioneerService auctioneerService, BidMapper bidMapper, LotTimeManager lotTimeManager, SimpMessageSendingOperations socket) {
+    protected OfferService(OfferRepository repository, OfferMapper offerMapper, OfferSaveValidation offerSaveValidation, LotService lotService, BidService bidService, OfferInterval offerInterval, AuctioneerService auctioneerService, BidMapper bidMapper, LotTimeManager lotTimeManager, SimpMessageSendingOperations socket, AppProperties appProperties) {
         super(repository);
         this.offerMapper = offerMapper;
         this.offerSaveValidation = offerSaveValidation;
         this.lotService = lotService;
         this.bidService = bidService;
+        this.offerInterval = offerInterval;
         this.auctioneerService = auctioneerService;
         this.bidMapper = bidMapper;
         this.lotTimeManager = lotTimeManager;
         this.socket = socket;
+        this.appProperties = appProperties;
     }
 
     @Retryable(retryFor = BidConflictException.class)
@@ -91,6 +98,18 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
 
         return Boolean.TRUE.equals(offerResult.hasNewOfferWon()) ? getSuccessfulOfferResponse() : getFailedOfferResponse();
     }
+
+    public PriceOptionsResponse getPriceOptions(UUID lotId) {
+        var lot = lotService.getLotById(lotId);
+        var prices = offerInterval.getOfferPrices(lot.getCurrentPrice(), appProperties.offerLimit());
+
+        return new PriceOptionsResponse(prices);
+    }
+
+    public UUID getUserId(UUID winnerOfferId) {
+        return getById(winnerOfferId).getUserId();
+    }
+
 
     private NewOfferGivenMessage prepareNewOfferGivenMessage(Lot lot, Offer offer, Integer extraTime){
         return NewOfferGivenMessage.builder()

@@ -12,7 +12,6 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -56,6 +55,15 @@ public class VerificationService {
                 .build();
     }
 
+    public List<VerificationToken> getAllExpiredTokens(LocalDateTime now) {
+        return verificationRepository.findAllByExpiryDateBefore(now);
+    }
+
+    public void deleteAllTokens(List<VerificationToken> expiredTokens) {
+        verificationRepository.deleteAll(expiredTokens);
+    }
+
+
     private void verifyUser(UUID userId) {
         User user = userRepository.findById(userId).orElse(null);
         if (user != null){
@@ -63,13 +71,4 @@ public class VerificationService {
             userRepository.save(user);
         }
     }
-
-    @Scheduled(fixedDelay = 600000)
-    public void deleteExpiredTokens() {
-        List<VerificationToken> expiredTokens = verificationRepository
-                .findAllByExpiryDateBefore(LocalDateTime.now());
-        logger.info("Deleting expired tokens: {}", expiredTokens);
-        verificationRepository.deleteAll(expiredTokens);
-    }
-
 }

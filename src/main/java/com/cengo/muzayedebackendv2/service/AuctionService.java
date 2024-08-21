@@ -27,7 +27,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -87,6 +89,23 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
     }
 
     @Transactional
+    public void startAuction(UUID auctionId) {
+        var auction = getById(auctionId);
+
+        auction.setState(AuctionState.STARTED);
+        lotService.startLots(auctionId);
+        save(auction);
+    }
+
+    public void endAuction(UUID auctionId) {
+        var auction = getById(auctionId);
+
+        auction.setState(AuctionState.COMPLETED);
+        save(auction);
+        //TODO send email
+    }
+
+    @Transactional
     public AuctionAdminResponse setReady(UUID auctionId) {
         var auction = getById(auctionId);
         var lots = lotService.findLotsByAuctionId(auctionId);
@@ -111,6 +130,14 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
         return getAuctionAdminResponse(save(auction));
     }
 
+    public Optional<Auction> getReadyAuction() {
+        return getRepository().findByStateAndStartTimeIsGreaterThanEqual(AuctionState.READY, LocalDateTime.now());
+    }
+
+    public Optional<Auction> getCurrentAuction() {
+        return getRepository().findByState(AuctionState.STARTED);
+    }
+
     public List<AuctionAdminListResponse> adminGetReadyAuctions() {
         List<Auction> readyAuctions = getRepository().findAllByStateOrderByName(AuctionState.READY);
 
@@ -132,7 +159,7 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
         return lotService.adminGetLotsByAuctionId(auctionId, pageable);
     }
 
-    public AuctionListResponse getCurrentAuction() {
+    public AuctionListResponse getCurrentAuctionResponse() {
         Auction auction = getRepository().findByState(AuctionState.STARTED)
                 .orElseThrow(() -> new ItemNotFoundException(ErrorMessage.CURRENT_AUCTION_NOT_FOUND));
         return getAuctionResponse(auction);

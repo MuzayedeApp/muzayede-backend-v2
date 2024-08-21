@@ -25,7 +25,7 @@ public class AuctionController {
     @PermitAll
     @GetMapping("/current")
     public ResponseEntity<AuctionListResponse> getCurrentAuction() {
-        return ResponseEntity.ok(auctionService.getCurrentAuction());
+        return ResponseEntity.ok(auctionService.getCurrentAuctionResponse());
     }
 
     @PermitAll

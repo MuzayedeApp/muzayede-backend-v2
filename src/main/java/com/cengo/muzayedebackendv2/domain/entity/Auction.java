@@ -2,8 +2,8 @@ package com.cengo.muzayedebackendv2.domain.entity;
 
 import com.cengo.muzayedebackendv2.domain.entity.base.BaseEntity;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AuctionState;
-import com.cengo.muzayedebackendv2.domain.validation.NonConflictAuction;
-import com.cengo.muzayedebackendv2.domain.validation.ValidTimes;
+import com.cengo.muzayedebackendv2.validation.annotation.NonConflictAuction;
+import com.cengo.muzayedebackendv2.validation.annotation.ValidTimes;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
