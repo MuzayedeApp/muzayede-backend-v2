@@ -1,4 +1,4 @@
-package com.cengo.muzayedebackendv2.domain.validation;
+package com.cengo.muzayedebackendv2.validation.annotation;
 
 import com.cengo.muzayedebackendv2.client.tckn.TcknClient;
 import com.cengo.muzayedebackendv2.client.tckn.TcknVerifyRequest;
