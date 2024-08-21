@@ -3,6 +3,8 @@ package com.cengo.muzayedebackendv2.config.offer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.NoSuchElementException;
 
 public class OfferInterval {
@@ -18,6 +20,16 @@ public class OfferInterval {
         this.minPrice = minPrice;
         this.maxPrice = maxPrice;
         this.raiseAmount = raiseAmount;
+    }
+
+    public List<Integer> getOfferPrices(Integer currentPrice, Integer limit) {
+        List<Integer> offerPrices = new ArrayList<>();
+        var nextPrice = currentPrice;
+        for (var i = 0; i < limit; i++) {
+            nextPrice = getNextOfferPrice(nextPrice);
+            offerPrices.add(nextPrice);
+        }
+        return offerPrices;
     }
 
     public Boolean isOfferInLimit(Integer offerPrice, Integer currentPrice, Integer limit) {

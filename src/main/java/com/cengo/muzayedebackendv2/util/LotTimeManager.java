@@ -15,7 +15,7 @@ public class LotTimeManager {
 
     public int getAuctionExtraTime(LocalDateTime endTime, LocalDateTime extendedEndTime, LocalDateTime offerTime){
         if(extendedEndTime == null && offerTime.until(endTime, ChronoUnit.MINUTES) <= 3){
-            return appProperties.defaultExtraTimeInMinutes();
+            return appProperties.defaultExtraTime();
         }
 
         if (offerTime.until(endTime, ChronoUnit.MINUTES) <= 1){
