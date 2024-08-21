@@ -14,11 +14,10 @@ public record LotResponse(
         ArtistLotResponse artistInfo,
         AssetResponse coverImage,
         List<AssetResponse> assets,
-        LocalDateTime endTime,
+        LocalDateTime saleEndTime,
         Boolean isBidPlaced,
-        Boolean isOutBidded,
+        Boolean isWinner,
         Integer bidCount,
-        Integer initialPrice,
         Integer currentPrice,
         List<BidLotResponse> givenBids
 ) {

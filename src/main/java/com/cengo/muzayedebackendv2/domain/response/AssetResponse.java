@@ -7,6 +7,7 @@ import java.util.UUID;
 public record AssetResponse(
         UUID id,
         String url,
+        String alt,
         AssetMimeType type,
         Integer orderNo
 ) {

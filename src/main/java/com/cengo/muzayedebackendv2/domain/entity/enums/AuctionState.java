@@ -13,4 +13,8 @@ public enum AuctionState {
     public Boolean isDraftable() {
         return this == READY || this == DRAFT;
     }
+
+    public Boolean isStarted() {
+        return this == STARTED;
+    }
 }

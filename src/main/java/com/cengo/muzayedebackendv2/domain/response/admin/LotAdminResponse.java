@@ -21,7 +21,7 @@ public record LotAdminResponse(
         Integer lotNumber,
         LocalDateTime endTime,
         LocalDateTime extendedEndTime,
-        UUID winnerBidId,
+        UUID winnerOfferId,
         AssetResponse coverImage,
         List<AssetResponse> mediaAssets
 ) {

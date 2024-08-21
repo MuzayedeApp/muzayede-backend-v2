@@ -31,12 +31,15 @@ public class Asset extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private AssetDomainType domainType;
 
-    @Column(name = "mime_type")
+    @Column(name = "mime_type", nullable = false)
     @Enumerated(EnumType.STRING)
     private AssetMimeType mimeType;
 
     @Column(name = "url")
     private String url;
+
+    @Column(name = "alt")
+    private String alt;
 
     @Column(name = "order_no")
     private Integer orderNo;

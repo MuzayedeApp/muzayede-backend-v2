@@ -68,13 +68,16 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
     public AssetResponse saveAsset(@Valid SaveAssetDTO saveRequest) {
         Asset asset = save(assetMapper.convertToAsset(saveRequest));
         String url;
+        String alt = null; //TODO default imagelar icin alt a karar ver
         if (asset.getMimeType() == AssetMimeType.DEFAULT) {
             url = appProperties.awsBaseUrl() + asset.getDomainType().name();
             asset.setMimeType(AssetMimeType.IMAGE);
         }else {
             url = uploadFile(asset.getId(), saveRequest.file());
+            alt = saveRequest.file().getOriginalFilename() + " - UpArt";
         }
         asset.setUrl(url);
+        asset.setAlt(alt);
 
         return assetMapper.convertToAssetResponse(save(asset));
     }
@@ -106,10 +109,7 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
                 .file(file)
                 .build();
 
-        var newAsset = save(assetMapper.convertToAsset(request));
-        newAsset.setUrl(uploadFile(newAsset.getId(), file));
-        newAsset.setMimeType(AssetMimeType.fromFile(file));
-        return assetMapper.convertToAssetResponse(save(newAsset));
+        return saveAsset(request);
     }
 
     @Transactional

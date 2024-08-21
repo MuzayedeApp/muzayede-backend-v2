@@ -1,9 +1,10 @@
 package com.cengo.muzayedebackendv2.domain.response;
 
-import lombok.Builder;
 
-@Builder
+import java.util.UUID;
+
 public record UserLoginResponse(
+        UUID id,
         String name,
         String surname
 ) {

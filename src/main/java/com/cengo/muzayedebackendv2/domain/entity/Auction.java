@@ -49,6 +49,6 @@ public class Auction extends BaseEntity {
     private AuctionState state = AuctionState.DRAFT;
 
     public Boolean isCurrentAuction() {
-        return state == AuctionState.STARTED;
+        return state.isStarted();
     }
 }
