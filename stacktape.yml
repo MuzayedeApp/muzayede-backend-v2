@@ -23,6 +23,8 @@ resources:
           value: $Secret('muzayede.ENV_VARIABLES')
       customDomains:
         - domainName: backend.upart.art
+      loadBalancing:
+        type: application-load-balancer
 
   database:
     type: relational-database
