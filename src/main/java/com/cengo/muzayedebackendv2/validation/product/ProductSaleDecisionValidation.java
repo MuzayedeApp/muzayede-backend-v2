@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-public class ProductConfirmSaleValidation implements Validation<ProductConfirmSaleValidation.Context> {
+public class ProductSaleDecisionValidation implements Validation<ProductSaleDecisionValidation.Context> {
     private final UserRepository userRepository;
 
     @Override

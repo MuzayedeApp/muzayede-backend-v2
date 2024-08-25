@@ -14,7 +14,7 @@ import com.cengo.muzayedebackendv2.mapper.ProductMapper;
 import com.cengo.muzayedebackendv2.repository.ProductRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.validation.product.ProductBuyValidation;
-import com.cengo.muzayedebackendv2.validation.product.ProductConfirmSaleValidation;
+import com.cengo.muzayedebackendv2.validation.product.ProductSaleDecisionValidation;
 import com.cengo.muzayedebackendv2.validation.product.ProductSaveValidation;
 import com.cengo.muzayedebackendv2.validation.product.ProductUpdateValidation;
 import org.springframework.context.annotation.Lazy;
@@ -38,10 +38,10 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
     private final ProductUpdateValidation productUpdateValidation;
     private final ProductSaveValidation productSaveValidation;
     private final ProductBuyValidation productBuyValidation;
-    private final ProductConfirmSaleValidation productConfirmSaleValidation;
+    private final ProductSaleDecisionValidation productSaleDecisionValidation;
     private final UserService userService;
 
-    protected ProductService(ProductRepository repository, ProductMapper productMapper, @Lazy ArtistService artistService, AssetService assetService, ProductUpdateValidation productUpdateValidation, ProductSaveValidation productSaveValidation, ProductBuyValidation productBuyValidation, ProductConfirmSaleValidation productConfirmSaleValidation, UserService userService) {
+    protected ProductService(ProductRepository repository, ProductMapper productMapper, @Lazy ArtistService artistService, AssetService assetService, ProductUpdateValidation productUpdateValidation, ProductSaveValidation productSaveValidation, ProductBuyValidation productBuyValidation, ProductSaleDecisionValidation productSaleDecisionValidation, UserService userService) {
         super(repository);
         this.productMapper = productMapper;
         this.artistService = artistService;
@@ -49,7 +49,7 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
         this.productUpdateValidation = productUpdateValidation;
         this.productSaveValidation = productSaveValidation;
         this.productBuyValidation = productBuyValidation;
-        this.productConfirmSaleValidation = productConfirmSaleValidation;
+        this.productSaleDecisionValidation = productSaleDecisionValidation;
         this.userService = userService;
     }
 
@@ -69,14 +69,18 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
     }
 
     @Transactional
-    public ProductAdminResponse confirmSale(UUID productId) {
+    public ProductAdminResponse decideSale(UUID productId, Boolean decision) {
         Product product = getById(productId);
 
-        productConfirmSaleValidation.validate(new ProductConfirmSaleValidation.Context(product));
+        productSaleDecisionValidation.validate(new ProductSaleDecisionValidation.Context(product));
+        if (Boolean.TRUE.equals(decision)) {
+            product.setBuyerId(product.getRequesterId());
+            product.setState(ProductState.SOLD);
+        } else {
+            product.setState(ProductState.ON_SALE);
+        }
 
-        product.setBuyerId(product.getRequesterId());
         product.setRequesterId(null);
-        product.setState(ProductState.SOLD);
 
         return getProductAdminResponse(save(product));
     }
