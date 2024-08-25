@@ -131,7 +131,7 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
     }
 
     public Optional<Auction> getReadyAuction() {
-        return getRepository().findByStateAndStartTimeIsGreaterThanEqual(AuctionState.READY, LocalDateTime.now());
+        return getRepository().findByStateAndStartTimeIsBefore(AuctionState.READY, LocalDateTime.now());
     }
 
     public Optional<Auction> getCurrentAuction() {

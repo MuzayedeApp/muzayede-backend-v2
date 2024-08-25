@@ -31,9 +31,10 @@ public class ProductAdminController {
         return ResponseEntity.ok(productService.saveProduct(productSaveRequest, coverImage, assets));
     }
 
-    @PostMapping("/{productId}/confirm")
-    public ResponseEntity<ProductAdminResponse> confirmSale(@PathVariable UUID productId) {
-        return ResponseEntity.ok(productService.confirmSale(productId));
+    @PostMapping("/{productId}/decision")
+    public ResponseEntity<ProductAdminResponse> decideSale(@PathVariable UUID productId,
+                                                            @RequestParam Boolean decision) {
+        return ResponseEntity.ok(productService.decideSale(productId, decision));
     }
 
     @PutMapping("/{productId}")
