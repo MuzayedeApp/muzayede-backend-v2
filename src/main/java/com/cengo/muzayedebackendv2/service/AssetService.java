@@ -68,9 +68,9 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
     public AssetResponse saveAsset(@Valid SaveAssetDTO saveRequest) {
         Asset asset = save(assetMapper.convertToAsset(saveRequest));
         String url;
-        String alt = null; //TODO default imagelar icin alt a karar ver
+        String alt = null;
         if (asset.getMimeType() == AssetMimeType.DEFAULT) {
-            url = appProperties.awsBaseUrl() + asset.getDomainType().name();
+            url = appProperties.awsBaseUrl() + "/default" + asset.getDomainType().name();
             asset.setMimeType(AssetMimeType.IMAGE);
         }else {
             url = uploadFile(asset.getId(), saveRequest.file());
