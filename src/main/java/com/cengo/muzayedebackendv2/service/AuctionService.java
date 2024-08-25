@@ -178,6 +178,10 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
         return auctionMapper.convertToAuctionListResponse(lots);
     }
 
+    protected Auction getEntityById(UUID auctionId){
+        return getById(auctionId);
+    }
+
 
     private AuctionAdminResponse getAuctionAdminResponse(Auction auction) {
         var coverAsset = assetService.getAssetByReferenceIdAndType(auction.getId(), AssetDomainType.AUCTION_COVER_IMAGE);

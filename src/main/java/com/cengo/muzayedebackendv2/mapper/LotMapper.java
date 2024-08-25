@@ -10,7 +10,6 @@ import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.lot.LotAuctionResponse;
 import com.cengo.muzayedebackendv2.domain.response.lot.LotResponse;
 import org.mapstruct.*;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
