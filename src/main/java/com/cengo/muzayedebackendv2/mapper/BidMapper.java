@@ -13,5 +13,5 @@ public interface BidMapper {
 
     Bid convertToBid(BidDTO dto, UUID lotId);
 
-    BidLotResponse convertToBidLotResponse(Bid bid);
+    BidLotResponse convertToBidLotResponse(Bid bid, String userFullName);
 }
