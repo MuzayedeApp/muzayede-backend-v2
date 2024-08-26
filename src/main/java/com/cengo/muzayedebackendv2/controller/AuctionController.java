@@ -39,6 +39,6 @@ public class AuctionController {
     public ResponseEntity<AuctionResponse> getAuctionLots(@AuthenticationPrincipal UserPrincipal user,
                                                           @PathVariable UUID auctionId,
                                                           Pageable pageable) {
-        return ResponseEntity.ok(auctionService.getAuctionLots(auctionId, user, pageable));
+        return ResponseEntity.ok(auctionService.getAuctionLots(auctionId, user.getUserId(), pageable));
     }
 }
