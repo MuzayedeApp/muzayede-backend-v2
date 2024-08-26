@@ -20,7 +20,7 @@ public class InternalExceptionController {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleException(Exception ex, WebRequest request) {
-        var requestMessage = request.getDescription(false);
+        var requestMessage = request.toString();
         logger.error("Internal server error: ", ex);
         logger.error("Request: {}", requestMessage);
         return getErrorResponse(request);
