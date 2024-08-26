@@ -16,6 +16,7 @@ import com.cengo.muzayedebackendv2.exception.ItemNotFoundException;
 import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
 import com.cengo.muzayedebackendv2.mapper.AuctionMapper;
 import com.cengo.muzayedebackendv2.repository.AuctionRepository;
+import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.validation.auction.AuctionUpdateValidation;
 import com.cengo.muzayedebackendv2.validation.auction.AuctionSetDraftValidation;
@@ -170,9 +171,9 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
         return pastAuctions.map(this::getAuctionResponse);
     }
 
-    public AuctionResponse getAuctionLots(UUID auctionId, UUID userId, Pageable pageable) {
+    public AuctionResponse getAuctionLots(UUID auctionId, UserPrincipal user, Pageable pageable) {
         var auction = getById(auctionId);
-        var lots = lotService.getLotsByAuctionId(auctionId, userId, auction.isCurrentAuction(), pageable);
+        var lots = lotService.getLotsByAuctionId(auctionId, user, auction.isCurrentAuction(), pageable);
 
         return auctionMapper.convertToAuctionListResponse(lots);
     }
