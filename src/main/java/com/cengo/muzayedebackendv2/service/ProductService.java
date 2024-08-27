@@ -84,7 +84,7 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
             var dto = SendNotificationDTO.builder()
                     .userId(product.getRequesterId())
                     .type(NotificationType.PRODUCT)
-                    .link("TODO") //TODO tiklayinca acilacak link
+                    .link(NotificationType.PRODUCT.getLink(productId))
                     .build();
             notificationService.saveNotification(dto);
         } else {
