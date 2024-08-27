@@ -7,7 +7,7 @@ import java.util.UUID;
 
 @Getter
 public enum NotificationType {
-    PRODUCT("Ürün satın alımı onaylandı."),
+    PRODUCT("Ürün satın alımı onaylandı."), //TODO link location
     BID("Teklifiniz geçildi.");
 
     @Value("${notification.baseUrl}")
