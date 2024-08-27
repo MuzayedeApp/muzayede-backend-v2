@@ -7,6 +7,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record AppProperties(
         String awsBaseUrl,
         Integer offerLimit,
-        Integer defaultExtraTime
+        Integer defaultExtraTime,
+        Long lotEndTimeInterval
 ) {
 }
