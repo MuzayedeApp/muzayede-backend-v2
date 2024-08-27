@@ -37,6 +37,10 @@ public class Notification extends BaseEntity {
     @Column(name = "message", nullable = false)
     private String message;
 
+    @NotBlank
+    @Column(name = "link", nullable = false)
+    private String link;
+
     public void setRead() {
         this.isRead = true;
     }

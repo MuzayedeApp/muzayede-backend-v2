@@ -5,8 +5,8 @@ import lombok.Getter;
 @Getter
 public enum MailTemplate {
     VERIFICATION_MAIL("verification-mail.html", "Email Doğrulama"),
-    BID_INFO_MAIL("bid-info-mail.html", ""),
-    BALANCE_MAIL("user-balance-mail.html", "");
+    BID_INFO_MAIL("bid-info-mail.html", "Teklif Geçildi"),
+    BALANCE_MAIL("user-balance-mail.html", ""); //TODO
 
     private final String fileName;
     private final String subject;

@@ -2,6 +2,7 @@ package com.cengo.muzayedebackendv2.controller;
 
 import com.cengo.muzayedebackendv2.domain.response.notification.NotificationListResponse;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
+import com.cengo.muzayedebackendv2.security.permission.UserRole;
 import com.cengo.muzayedebackendv2.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 
+@UserRole
 @RestController
 @RequestMapping("/api/v1/notifications")
 @RequiredArgsConstructor
