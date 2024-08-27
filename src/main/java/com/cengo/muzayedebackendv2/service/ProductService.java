@@ -1,9 +1,11 @@
 package com.cengo.muzayedebackendv2.service;
 
 import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
+import com.cengo.muzayedebackendv2.domain.dto.SendNotificationDTO;
 import com.cengo.muzayedebackendv2.domain.entity.Product;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
 import com.cengo.muzayedebackendv2.domain.entity.enums.ProductState;
+import com.cengo.muzayedebackendv2.domain.enums.NotificationType;
 import com.cengo.muzayedebackendv2.domain.request.ProductSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.ProductUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
@@ -40,8 +42,9 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
     private final ProductBuyValidation productBuyValidation;
     private final ProductSaleDecisionValidation productSaleDecisionValidation;
     private final UserService userService;
+    private final NotificationService notificationService;
 
-    protected ProductService(ProductRepository repository, ProductMapper productMapper, @Lazy ArtistService artistService, AssetService assetService, ProductUpdateValidation productUpdateValidation, ProductSaveValidation productSaveValidation, ProductBuyValidation productBuyValidation, ProductSaleDecisionValidation productSaleDecisionValidation, UserService userService) {
+    protected ProductService(ProductRepository repository, ProductMapper productMapper, @Lazy ArtistService artistService, AssetService assetService, ProductUpdateValidation productUpdateValidation, ProductSaveValidation productSaveValidation, ProductBuyValidation productBuyValidation, ProductSaleDecisionValidation productSaleDecisionValidation, UserService userService, NotificationService notificationService) {
         super(repository);
         this.productMapper = productMapper;
         this.artistService = artistService;
@@ -51,6 +54,7 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
         this.productBuyValidation = productBuyValidation;
         this.productSaleDecisionValidation = productSaleDecisionValidation;
         this.userService = userService;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -76,6 +80,13 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
         if (Boolean.TRUE.equals(decision)) {
             product.setBuyerId(product.getRequesterId());
             product.setState(ProductState.SOLD);
+
+            var dto = SendNotificationDTO.builder()
+                    .userId(product.getRequesterId())
+                    .type(NotificationType.PRODUCT)
+                    .link("TODO") //TODO tiklayinca acilacak link
+                    .build();
+            notificationService.saveNotification(dto);
         } else {
             product.setState(ProductState.ON_SALE);
         }
