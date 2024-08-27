@@ -8,6 +8,7 @@ public record NotificationResponse(
         UUID id,
         NotificationType type,
         Boolean isRead,
-        String message
+        String message,
+        String link
 ) {
 }

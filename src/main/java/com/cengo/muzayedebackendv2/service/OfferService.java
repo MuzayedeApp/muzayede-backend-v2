@@ -2,8 +2,10 @@ package com.cengo.muzayedebackendv2.service;
 
 import com.cengo.muzayedebackendv2.config.offer.OfferInterval;
 import com.cengo.muzayedebackendv2.config.properties.AppProperties;
+import com.cengo.muzayedebackendv2.domain.dto.SendNotificationDTO;
 import com.cengo.muzayedebackendv2.domain.entity.Lot;
 import com.cengo.muzayedebackendv2.domain.entity.Offer;
+import com.cengo.muzayedebackendv2.domain.enums.NotificationType;
 import com.cengo.muzayedebackendv2.domain.message.NewOfferGivenMessage;
 import com.cengo.muzayedebackendv2.domain.request.OfferRequest;
 import com.cengo.muzayedebackendv2.domain.response.OfferResponse;
@@ -41,8 +43,9 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
     private final LotTimeManager lotTimeManager;
     private final SimpMessageSendingOperations socket;
     private final AppProperties appProperties;
+    private final NotificationService notificationService;
 
-    protected OfferService(OfferRepository repository, OfferMapper offerMapper, OfferSaveValidation offerSaveValidation, LotService lotService, BidService bidService, OfferInterval offerInterval, AuctioneerService auctioneerService, BidMapper bidMapper, LotTimeManager lotTimeManager, SimpMessageSendingOperations socket, AppProperties appProperties) {
+    protected OfferService(OfferRepository repository, OfferMapper offerMapper, OfferSaveValidation offerSaveValidation, LotService lotService, BidService bidService, OfferInterval offerInterval, AuctioneerService auctioneerService, BidMapper bidMapper, LotTimeManager lotTimeManager, SimpMessageSendingOperations socket, AppProperties appProperties, NotificationService notificationService) {
         super(repository);
         this.offerMapper = offerMapper;
         this.offerSaveValidation = offerSaveValidation;
@@ -54,6 +57,7 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
         this.lotTimeManager = lotTimeManager;
         this.socket = socket;
         this.appProperties = appProperties;
+        this.notificationService = notificationService;
     }
 
     @Retryable(retryFor = BidConflictException.class)
@@ -90,9 +94,16 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
             throw new BidConflictException();
         }
 
-//        if (offerResult.isBuyerReplaced()){
-//            //TODO notify old winner
-//        }
+        if (currentOffer.isPresent() && Boolean.TRUE.equals(offerResult.isBuyerReplaced())){
+            var dto = SendNotificationDTO.builder()
+                    .userId(currentOffer.get().getUserId())
+                    .type(NotificationType.BID)
+                    .link("TODO") //TODO tiklayinca acilacak link
+                    .build();
+            notificationService.saveNotification(dto);
+
+            //TODO email old winner
+        }
 
         socket.convertAndSend(SOCKET_TOPIC, prepareNewOfferGivenMessage(lot, offer, extraTime));
 
