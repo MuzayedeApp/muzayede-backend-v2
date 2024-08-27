@@ -105,7 +105,7 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
             var notificationDto = SendNotificationDTO.builder()
                     .userId(currentUserId)
                     .type(NotificationType.BID)
-                    .link("TODO") //TODO tiklayinca acilacak link
+                    .link(NotificationType.BID.getLink(lot.getId()))
                     .build();
             notificationService.saveNotification(notificationDto);
 
