@@ -1,5 +1,6 @@
 package com.cengo.muzayedebackendv2.service;
 
+import com.cengo.muzayedebackendv2.config.properties.AppProperties;
 import com.cengo.muzayedebackendv2.domain.dto.LotAuctionResponseDTO;
 import com.cengo.muzayedebackendv2.domain.dto.LotResponseDTO;
 import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
@@ -44,8 +45,9 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     private final LotUpdateValidation lotIsUpdatableValidation;
     private final BidService bidService;
     private final OfferService offerService;
+    private final AppProperties appProperties;
 
-    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation, BidService bidService, @Lazy OfferService offerService) {
+    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation, BidService bidService, @Lazy OfferService offerService, AppProperties appProperties) {
         super(repository);
         this.artistService = artistService;
         this.assetService = assetService;
@@ -54,6 +56,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         this.lotIsUpdatableValidation = lotIsUpdatableValidation;
         this.bidService = bidService;
         this.offerService = offerService;
+        this.appProperties = appProperties;
     }
 
     @Transactional
@@ -229,7 +232,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         IntStream.range(0, lots.size()).forEach(index -> {
             var lot = lots.get(index);
             lot.setLotNumber(index + 1);
-            lot.setEndTime(endTime.plusMinutes(index));
+            lot.setEndTime(endTime.plusMinutes(index * appProperties.lotEndTimeInterval()));
             lot.setState(LotState.READY);
         });
         saveAll(lots);

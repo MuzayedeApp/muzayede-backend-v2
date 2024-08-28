@@ -77,6 +77,7 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
         Product product = getById(productId);
 
         productSaleDecisionValidation.validate(new ProductSaleDecisionValidation.Context(product));
+
         if (Boolean.TRUE.equals(decision)) {
             product.setBuyerId(product.getRequesterId());
             product.setState(ProductState.SOLD);
