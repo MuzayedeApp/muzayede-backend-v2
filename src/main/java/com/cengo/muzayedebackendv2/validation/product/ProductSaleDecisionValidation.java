@@ -18,8 +18,8 @@ public class ProductSaleDecisionValidation implements Validation<ProductSaleDeci
     @Override
     public void validate(Context context) {
         initialize()
-                .linkWith(new RequesterValidationStep(userRepository))
                 .linkWith(new ProductStateValidationStep())
+                .linkWith(new RequesterValidationStep(userRepository))
                 .validate(context);
     }
 
