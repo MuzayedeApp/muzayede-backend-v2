@@ -1,6 +1,5 @@
 package com.cengo.muzayedebackendv2.domain.enums;
 
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.springframework.beans.factory.annotation.Value;
@@ -9,9 +8,9 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
-@Getter
+
 public enum NotificationType {
-    PRODUCT("Ürün satın alımı onaylandı."), //TODO link location
+    PRODUCT(" ürününe ait satın alımınız onaylandı."), //TODO link location
     BID("Teklifiniz geçildi.");
 
     @Setter
@@ -23,9 +22,14 @@ public enum NotificationType {
     }
 
     public String getLink(UUID id) {
-        if (this == BID) return baseUrl + "lots/" + id;
+        if (this == BID) return baseUrl + "hemen-al/" + id;
         return baseUrl;
     }
+
+    public String getMessage(String name) {
+        return name + message;
+    }
+
 
     @Component
     @RequiredArgsConstructor

@@ -11,6 +11,7 @@ import java.util.UUID;
 public record SendNotificationDTO(
         @NotNull UUID userId,
         @NotNull NotificationType type,
+        @NotBlank String productName,
         @NotBlank String link
 ) {
 }
