@@ -2,8 +2,11 @@ package com.cengo.muzayedebackendv2.service;
 
 import com.cengo.muzayedebackendv2.config.offer.OfferInterval;
 import com.cengo.muzayedebackendv2.config.properties.AppProperties;
+import com.cengo.muzayedebackendv2.domain.dto.SendBidInfoDTO;
+import com.cengo.muzayedebackendv2.domain.dto.SendNotificationDTO;
 import com.cengo.muzayedebackendv2.domain.entity.Lot;
 import com.cengo.muzayedebackendv2.domain.entity.Offer;
+import com.cengo.muzayedebackendv2.domain.enums.NotificationType;
 import com.cengo.muzayedebackendv2.domain.message.NewOfferGivenMessage;
 import com.cengo.muzayedebackendv2.domain.request.OfferRequest;
 import com.cengo.muzayedebackendv2.domain.response.OfferResponse;
@@ -14,6 +17,7 @@ import com.cengo.muzayedebackendv2.mapper.OfferMapper;
 import com.cengo.muzayedebackendv2.repository.OfferRepository;
 import com.cengo.muzayedebackendv2.service.auctioneer.AuctioneerService;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
+import com.cengo.muzayedebackendv2.service.mail.MailTemplateService;
 import com.cengo.muzayedebackendv2.util.LotTimeManager;
 import com.cengo.muzayedebackendv2.validation.offer.OfferSaveValidation;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -41,8 +45,11 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
     private final LotTimeManager lotTimeManager;
     private final SimpMessageSendingOperations socket;
     private final AppProperties appProperties;
+    private final NotificationService notificationService;
+    private final MailTemplateService mailTemplateService;
+    private final UserService userService;
 
-    protected OfferService(OfferRepository repository, OfferMapper offerMapper, OfferSaveValidation offerSaveValidation, LotService lotService, BidService bidService, OfferInterval offerInterval, AuctioneerService auctioneerService, BidMapper bidMapper, LotTimeManager lotTimeManager, SimpMessageSendingOperations socket, AppProperties appProperties) {
+    protected OfferService(OfferRepository repository, OfferMapper offerMapper, OfferSaveValidation offerSaveValidation, LotService lotService, BidService bidService, OfferInterval offerInterval, AuctioneerService auctioneerService, BidMapper bidMapper, LotTimeManager lotTimeManager, SimpMessageSendingOperations socket, AppProperties appProperties, NotificationService notificationService, MailTemplateService mailTemplateService, UserService userService) {
         super(repository);
         this.offerMapper = offerMapper;
         this.offerSaveValidation = offerSaveValidation;
@@ -54,6 +61,9 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
         this.lotTimeManager = lotTimeManager;
         this.socket = socket;
         this.appProperties = appProperties;
+        this.notificationService = notificationService;
+        this.mailTemplateService = mailTemplateService;
+        this.userService = userService;
     }
 
     @Retryable(retryFor = BidConflictException.class)
@@ -90,9 +100,25 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
             throw new BidConflictException();
         }
 
-//        if (offerResult.isBuyerReplaced()){
-//            //TODO notify old winner
-//        }
+        if (currentOffer.isPresent() && Boolean.TRUE.equals(offerResult.isBuyerReplaced())){
+            var currentUserId = currentOffer.get().getUserId();
+            var notificationDto = SendNotificationDTO.builder()
+                    .userId(currentUserId)
+                    .type(NotificationType.BID)
+                    .link(NotificationType.BID.getLink(lot.getId()))
+                    .build();
+            notificationService.saveNotification(notificationDto);
+
+            var currentUser = userService.getUserById(currentUserId);
+            var mailDto = SendBidInfoDTO.builder()
+                    .lotId(lot.getId())
+                    .lotName(lot.getName())
+                    .userName(currentUser.getFullName())
+                    .price(offerResult.updatedPrice())
+                    .email(currentUser.getEmail())
+                    .build();
+            mailTemplateService.sendBidInfoMail(mailDto);
+        }
 
         socket.convertAndSend(SOCKET_TOPIC, prepareNewOfferGivenMessage(lot, offer, extraTime));
 

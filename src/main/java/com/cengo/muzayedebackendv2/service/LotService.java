@@ -1,5 +1,6 @@
 package com.cengo.muzayedebackendv2.service;
 
+import com.cengo.muzayedebackendv2.config.properties.AppProperties;
 import com.cengo.muzayedebackendv2.domain.dto.LotAuctionResponseDTO;
 import com.cengo.muzayedebackendv2.domain.dto.LotResponseDTO;
 import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
@@ -10,10 +11,12 @@ import com.cengo.muzayedebackendv2.domain.request.LotSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
+import com.cengo.muzayedebackendv2.domain.response.bid.BidLotResponse;
 import com.cengo.muzayedebackendv2.domain.response.lot.LotAuctionResponse;
 import com.cengo.muzayedebackendv2.domain.response.lot.LotResponse;
 import com.cengo.muzayedebackendv2.mapper.LotMapper;
 import com.cengo.muzayedebackendv2.repository.LotRepository;
+import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.validation.lot.LotUpdateValidation;
 import com.cengo.muzayedebackendv2.validation.lot.LotSaveValidation;
@@ -42,8 +45,9 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     private final LotUpdateValidation lotIsUpdatableValidation;
     private final BidService bidService;
     private final OfferService offerService;
+    private final AppProperties appProperties;
 
-    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation, BidService bidService, @Lazy OfferService offerService) {
+    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation, BidService bidService, @Lazy OfferService offerService, AppProperties appProperties) {
         super(repository);
         this.artistService = artistService;
         this.assetService = assetService;
@@ -52,6 +56,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         this.lotIsUpdatableValidation = lotIsUpdatableValidation;
         this.bidService = bidService;
         this.offerService = offerService;
+        this.appProperties = appProperties;
     }
 
     @Transactional
@@ -106,14 +111,21 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         return save(lot);
     }
 
-    public LotResponse getLotResponse(UUID lotId, UUID userId) {
+    public LotResponse getLotResponse(UUID lotId, UserPrincipal user) {
         Lot lot = getById(lotId);
         var bids = bidService.getAllBidsByLotId(lotId);
 
-        var isBidPlaced = bids.stream().anyMatch(bid -> bid.getUserId().equals(userId));
-        var winnerUser = !bids.isEmpty() ? bids.getLast().getUserId(): null;
-        var isWinner = winnerUser != null && winnerUser.equals(userId);
-        var bidResponses = bidService.getAllBidResponsesByLotId(bids, userId);
+        Boolean isBidPlaced = null;
+        Boolean isWinner = null;
+        List<BidLotResponse> bidResponses = null;
+        if (user != null) {
+            var userId = user.getUserId();
+            var winnerUser = !bids.isEmpty() ? bids.getLast().getUserId() : null;
+
+            bidResponses = bidService.getAllBidResponsesByLotId(bids, userId);
+            isBidPlaced = bids.stream().anyMatch(bid -> bid.getUserId().equals(userId));
+            isWinner = winnerUser != null && winnerUser.equals(userId);
+        }
 
         var dto = LotResponseDTO.builder()
                 .artistInfo(artistService.getArtistInfo(lot.getArtistId()))
@@ -128,20 +140,26 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         return lotMapper.convertToLotResponse(lot, dto);
     }
 
-    public Page<LotAuctionResponse> getLotsByAuctionId(UUID auctionId, UUID userId, Boolean isCurrentAuction, Pageable pageable) {
+    public Page<LotAuctionResponse> getLotsByAuctionId(UUID auctionId, UserPrincipal user, Boolean isCurrentAuction, Pageable pageable) {
         var lots = getRepository().findAllByAuctionIdOrderByLotNumber(auctionId, pageable);
 
-        return lots.map(lot -> getLotAuctionResponse(lot, userId, isCurrentAuction));
+        return lots.map(lot -> getLotAuctionResponse(lot, user, isCurrentAuction));
     }
 
-    public LotAuctionResponse getLotAuctionResponse(Lot lot, UUID userId, boolean isCurrentAuction) {
+    public LotAuctionResponse getLotAuctionResponse(Lot lot, UserPrincipal user, boolean isCurrentAuction) {
         var bids = bidService.getAllBidsByLotId(lot.getId());
 
-        var isBidPlaced = bids.stream().anyMatch(bid -> bid.getUserId().equals(userId));
-        var winnerUser = !bids.isEmpty() ? bids.getLast().getUserId(): null;
-        var isWinner = winnerUser != null && winnerUser.equals(userId);
+        Boolean isWinner = null;
+        Boolean isBidPlaced = null;
+        String bannerText = null;
+        if (user != null) {
+            var userId = user.getUserId();
+            var winnerUser = !bids.isEmpty() ? bids.getLast().getUserId() : null;
 
-        var bannerText = lot.getState().getBannerText(isWinner, isCurrentAuction);
+            isBidPlaced = bids.stream().anyMatch(bid -> bid.getUserId().equals(userId));
+            isWinner = winnerUser != null && winnerUser.equals(userId);
+            bannerText = lot.getState().getBannerText(isWinner, isCurrentAuction);
+        }
 
         var dto = LotAuctionResponseDTO.builder()
                 .artistName(artistService.getArtistById(lot.getArtistId()).fullName())
@@ -214,7 +232,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         IntStream.range(0, lots.size()).forEach(index -> {
             var lot = lots.get(index);
             lot.setLotNumber(index + 1);
-            lot.setEndTime(endTime.plusMinutes(index));
+            lot.setEndTime(endTime.plusMinutes(index * appProperties.lotEndTimeInterval()));
             lot.setState(LotState.READY);
         });
         saveAll(lots);

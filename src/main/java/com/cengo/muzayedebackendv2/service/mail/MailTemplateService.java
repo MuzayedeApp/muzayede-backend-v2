@@ -1,5 +1,6 @@
 package com.cengo.muzayedebackendv2.service.mail;
 
+import com.cengo.muzayedebackendv2.domain.dto.SendBidInfoDTO;
 import com.cengo.muzayedebackendv2.domain.dto.SendEmailDTO;
 import com.cengo.muzayedebackendv2.domain.dto.SendVerificationDTO;
 import com.cengo.muzayedebackendv2.domain.enums.MailTemplate;
@@ -29,26 +30,41 @@ public class MailTemplateService {
     private final MailSenderService mailSenderService;
 
 
-    public void sendVerificationMail(@Valid SendVerificationDTO request, UUID token) {
+    public void sendBidInfoMail(@Valid SendBidInfoDTO request) {
         Map<String, Object> variables = new HashMap<>();
-        variables.put("NAME", request.fullName());
-        variables.put("LOGO_URL", logoUrl);
-        variables.put("URL", baseUrl + "verify/" + request.id() + '/' + token);
+        variables.put("NEW_PRICE", request.price());
+        variables.put("LOT", request.lotName());
+        variables.put("NAME", request.userName());
+        variables.put("URL", baseUrl + "lots/" + request.lotId());
 
-        MailTemplate template = MailTemplate.VERIFICATION_MAIL;
-        String htmlBody = getHtmlBody(template, variables);
-        String subject = template.getSubject();
+        MailTemplate template = MailTemplate.BID_INFO_MAIL;
 
         SendEmailDTO dto = SendEmailDTO.builder()
                 .email(request.email())
-                .subject(subject)
-                .htmlBody(htmlBody)
+                .subject(template.getSubject())
+                .htmlBody(getHtmlBody(template, variables))
+                .build();
+        mailSenderService.sendEmail(dto);
+    }
+
+    public void sendVerificationMail(@Valid SendVerificationDTO request, UUID token) {
+        Map<String, Object> variables = new HashMap<>();
+        variables.put("NAME", request.fullName());
+        variables.put("URL", baseUrl + "verify/" + request.id() + '/' + token);
+
+        MailTemplate template = MailTemplate.VERIFICATION_MAIL;
+
+        SendEmailDTO dto = SendEmailDTO.builder()
+                .email(request.email())
+                .subject(template.getSubject())
+                .htmlBody(getHtmlBody(template, variables))
                 .build();
         mailSenderService.sendEmail(dto);
     }
 
     private String getHtmlBody(MailTemplate template, Map<String, Object> variables) {
         Context thymeleafContext = new Context();
+        variables.put("LOGO_URL", logoUrl);
         variables.forEach(thymeleafContext::setVariable);
 
         return thymeleafTemplateEngine.process(template.getFileName(), thymeleafContext);

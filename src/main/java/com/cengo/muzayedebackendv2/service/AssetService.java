@@ -70,7 +70,7 @@ public class AssetService extends BaseEntityService<Asset, AssetRepository> {
         String url;
         String alt = null;
         if (asset.getMimeType() == AssetMimeType.DEFAULT) {
-            url = appProperties.awsBaseUrl() + "/default" + asset.getDomainType().name();
+            url = appProperties.awsBaseUrl() + "default/" + asset.getDomainType().name();
             asset.setMimeType(AssetMimeType.IMAGE);
         }else {
             url = uploadFile(asset.getId(), saveRequest.file());
