@@ -31,7 +31,6 @@ public class UserService extends BaseEntityService<User, UserRepository> {
     private final VerificationService verificationService;
     private final UserMapper userMapper;
     private final UserUpdatePasswordValidation userUpdatePasswordValidation;
-    private final WatchlistService watchlistService;
 
     @Value("${spring.security.admin.name}")
     private String adminEmail;
@@ -43,14 +42,12 @@ public class UserService extends BaseEntityService<User, UserRepository> {
             UserRepository repository,
             VerificationService verificationService,
             UserMapper userMapper,
-            UserUpdatePasswordValidation userUpdatePasswordValidation,
-            WatchlistService watchlistService
+            UserUpdatePasswordValidation userUpdatePasswordValidation
     ) {
         super(repository);
         this.verificationService = verificationService;
         this.userMapper = userMapper;
         this.userUpdatePasswordValidation = userUpdatePasswordValidation;
-        this.watchlistService = watchlistService;
     }
 
     @Transactional
