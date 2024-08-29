@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
 
@@ -18,11 +19,14 @@ import java.time.LocalDateTime;
 public class InternalExceptionController {
     private final Logger logger = LoggerFactory.getLogger(InternalExceptionController.class);
 
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<Object> handleNoResourceFoundException() {
+        return new ResponseEntity<>(new HttpHeaders(), HttpStatus.NOT_FOUND);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleException(Exception ex, WebRequest request) {
-        var requestMessage = request.toString();
         logger.error("Internal server error: ", ex);
-        logger.error("Request: {}", requestMessage);
         return getErrorResponse(request);
     }
 
