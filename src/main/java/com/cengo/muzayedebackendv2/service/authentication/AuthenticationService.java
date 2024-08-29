@@ -40,7 +40,7 @@ public class AuthenticationService {
         cookie.setSecure(true);
         cookie.setPath("/");
         cookie.setMaxAge(24 * 60 * 60);
-        cookie.setAttribute("SameSite", "Lax");
+        cookie.setAttribute("SameSite", "Strict");
 
         response.addCookie(cookie);
 
