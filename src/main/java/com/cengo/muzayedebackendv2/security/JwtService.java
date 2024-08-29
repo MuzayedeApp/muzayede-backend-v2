@@ -25,7 +25,7 @@ public class JwtService {
         var role = user.getAuthorities().stream()
                 .map(Object::toString)
                 .toList();
-        var expires = Instant.now().plus(Duration.of(1, ChronoUnit.SECONDS)); //TODO Duration.of(10, ChronoUnit.MINUTES));
+        var expires = Instant.now().plus(Duration.of(10, ChronoUnit.MINUTES));
         return getJwtToken(user, expires, role);
     }
 
