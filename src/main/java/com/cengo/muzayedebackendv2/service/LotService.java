@@ -16,6 +16,7 @@ import com.cengo.muzayedebackendv2.domain.response.lot.LotAuctionResponse;
 import com.cengo.muzayedebackendv2.domain.response.lot.LotResponse;
 import com.cengo.muzayedebackendv2.mapper.LotMapper;
 import com.cengo.muzayedebackendv2.repository.LotRepository;
+import com.cengo.muzayedebackendv2.repository.WatchlistRepository;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.validation.lot.LotUpdateValidation;
@@ -26,7 +27,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -46,8 +46,9 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     private final BidService bidService;
     private final OfferService offerService;
     private final AppProperties appProperties;
+    private final WatchlistRepository watchlistRepository;
 
-    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation, BidService bidService, @Lazy OfferService offerService, AppProperties appProperties) {
+    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation, BidService bidService, @Lazy OfferService offerService, AppProperties appProperties, WatchlistRepository watchlistRepository) {
         super(repository);
         this.artistService = artistService;
         this.assetService = assetService;
@@ -57,6 +58,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         this.bidService = bidService;
         this.offerService = offerService;
         this.appProperties = appProperties;
+        this.watchlistRepository = watchlistRepository;
     }
 
     @Transactional
@@ -152,6 +154,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         Boolean isWinner = null;
         Boolean isBidPlaced = null;
         String bannerText = null;
+        Boolean isInWatchlist = null;
         if (user != null) {
             var userId = user.getUserId();
             var winnerUser = !bids.isEmpty() ? bids.getLast().getUserId() : null;
@@ -159,6 +162,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
             isBidPlaced = bids.stream().anyMatch(bid -> bid.getUserId().equals(userId));
             isWinner = winnerUser != null && winnerUser.equals(userId);
             bannerText = lot.getState().getBannerText(isWinner, isCurrentAuction);
+            isInWatchlist = watchlistRepository.existsByUserIdAndLotId(user.getUserId(),lot.getId());
         }
 
         var dto = LotAuctionResponseDTO.builder()
@@ -169,7 +173,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
                 .isCurrentAuction(isCurrentAuction)
                 .isBidPlaced(isBidPlaced)
                 .isWinner(isWinner)
-                //.isInWatchList() //TODO watch list
+                .isInWatchList(isInWatchlist)
                 .bidCount(bids.size())
                 .bannerText(bannerText)
                 .build();

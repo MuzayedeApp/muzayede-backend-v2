@@ -15,4 +15,6 @@ public interface WatchlistRepository extends JpaRepository<Watchlist, UUID> {
     Page<Watchlist> findAllByUserId(UUID userId, Pageable pageable);
 
     void deleteByIdAndLotId(UUID userId, UUID lotId);
+
+    boolean existsByUserIdAndLotId(UUID userId, UUID lotId);
 }

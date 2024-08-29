@@ -4,7 +4,7 @@ import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-public record LotWatchlistResponse(
+public record LotUserWatchlistResponse(
         UUID lotId,
         UUID watchlistId,
         Integer lotNumber,
