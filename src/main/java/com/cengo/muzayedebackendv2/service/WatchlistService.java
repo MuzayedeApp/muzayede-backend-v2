@@ -38,5 +38,9 @@ public class WatchlistService extends BaseEntityService<Watchlist, WatchlistRepo
         Watchlist watchlist = new Watchlist(lotId, userIid);
         save(watchlist);
     }
+
+    public boolean existsByUserIdAndLotId(UUID userId, UUID lotId){
+        return getRepository().existsByUserIdAndLotId(userId, lotId);
+    }
 }
 

@@ -46,9 +46,9 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     private final BidService bidService;
     private final OfferService offerService;
     private final AppProperties appProperties;
-    private final WatchlistRepository watchlistRepository;
+    private final WatchlistService watchlistService;
 
-    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation, BidService bidService, @Lazy OfferService offerService, AppProperties appProperties, WatchlistRepository watchlistRepository) {
+    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation, BidService bidService, @Lazy OfferService offerService, AppProperties appProperties, WatchlistService watchlistService) {
         super(repository);
         this.artistService = artistService;
         this.assetService = assetService;
@@ -58,7 +58,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         this.bidService = bidService;
         this.offerService = offerService;
         this.appProperties = appProperties;
-        this.watchlistRepository = watchlistRepository;
+        this.watchlistService = watchlistService;
     }
 
     @Transactional
@@ -162,7 +162,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
             isBidPlaced = bids.stream().anyMatch(bid -> bid.getUserId().equals(userId));
             isWinner = winnerUser != null && winnerUser.equals(userId);
             bannerText = lot.getState().getBannerText(isWinner, isCurrentAuction);
-            isInWatchlist = watchlistRepository.existsByUserIdAndLotId(user.getUserId(),lot.getId());
+            isInWatchlist = watchlistService.existsByUserIdAndLotId(user.getUserId(),lot.getId());
         }
 
         var dto = LotAuctionResponseDTO.builder()
