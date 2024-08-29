@@ -23,7 +23,7 @@ public @interface UniqueLotAndUserId {
 
     Class<? extends Payload>[] payload() default {};
 
-    class Validator implements ConstraintValidator<UniqueEmail, Watchlist> {
+    class Validator implements ConstraintValidator<UniqueLotAndUserId, Watchlist> {
         @PersistenceContext
         private EntityManager entityManager;
 
