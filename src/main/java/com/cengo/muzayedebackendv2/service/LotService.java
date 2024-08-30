@@ -151,7 +151,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         return lots.map(lot -> getLotAuctionResponse(lot, user, isCurrentAuction));
     }
 
-    public LotAuctionResponse getLotAuctionResponse(Lot lot, UserPrincipal user, boolean isCurrentAuction) {
+    private LotAuctionResponse getLotAuctionResponse(Lot lot, UserPrincipal user, boolean isCurrentAuction) {
         var bids = bidService.getAllBidsByLotId(lot.getId());
 
         Boolean isWinner = null;
