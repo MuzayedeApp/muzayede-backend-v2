@@ -9,7 +9,7 @@ public record AuctionListResponse(
         UUID id,
         String name,
         String description,
-        Integer auctionNumber,
+        Integer auctionNo,
         LocalDateTime startTime,
         LocalDateTime endTime,
         AssetResponse coverAsset,

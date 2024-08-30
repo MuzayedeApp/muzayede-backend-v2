@@ -32,6 +32,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 @Service
 public class AuctionService extends BaseEntityService<Auction, AuctionRepository> {
@@ -117,6 +118,7 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
         auctionSetReadyValidation.validate(new AuctionSetReadyValidation.Context(auction, lots));
 
         auction.setState(AuctionState.READY);
+        setAuctionNo();
 
         lotService.setLotsReady(lots, auction.getEndTime());
         return getAuctionAdminResponse(save(auction));
@@ -218,5 +220,15 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
     private AuctionListResponse getPastAuctionListResponse(Auction auction){
         var coverImage = assetService.getAssetByReferenceIdAndType(auction.getId(), AssetDomainType.AUCTION_COVER_IMAGE);
         return auctionMapper.convertToAuctionListResponse(auction, coverImage, 0, null);
+    }
+
+    private void setAuctionNo() {
+        var numberedAuctions = getRepository().findAllByStateInOrderByStartTime(List.of(AuctionState.READY, AuctionState.STARTED, AuctionState.COMPLETED));
+        IntStream.range(0, numberedAuctions.size()).forEach(index -> {
+            var auction = numberedAuctions.get(index);
+            auction.setAuctionNo(index + 1);
+        });
+
+        saveAll(numberedAuctions);
     }
 }
