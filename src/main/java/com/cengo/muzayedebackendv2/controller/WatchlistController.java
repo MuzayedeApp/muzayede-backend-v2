@@ -1,12 +1,12 @@
 package com.cengo.muzayedebackendv2.controller;
 
+import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.security.permission.UserRole;
 import com.cengo.muzayedebackendv2.service.WatchlistService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
@@ -18,8 +18,16 @@ public class WatchlistController {
 
     private final WatchlistService watchlistService;
 
-    @DeleteMapping("/{id}")
-    public void deleteById(@PathVariable UUID id){
-        watchlistService.deleteById(id);
+
+    @PostMapping("/{lotId}")
+    public ResponseEntity<Object> saveWatchList(@AuthenticationPrincipal UserPrincipal user, @PathVariable UUID lotId) {
+        watchlistService.saveWatchlist(user.getUserId(), lotId);
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/{lotId}")
+    public ResponseEntity<Object> deleteWatchList(@AuthenticationPrincipal UserPrincipal user, @PathVariable UUID lotId) {
+        watchlistService.deleteWatchList(user.getUserId(), lotId);
+        return ResponseEntity.ok().build();
     }
 }

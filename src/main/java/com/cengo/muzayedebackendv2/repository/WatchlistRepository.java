@@ -1,6 +1,6 @@
 package com.cengo.muzayedebackendv2.repository;
 
-import com.cengo.muzayedebackendv2.domain.entity.Watchlist;
+import com.cengo.muzayedebackendv2.domain.entity.WatchList;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -10,11 +10,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-public interface WatchlistRepository extends JpaRepository<Watchlist, UUID> {
+public interface WatchlistRepository extends JpaRepository<WatchList, UUID> {
+    Optional<WatchList> findByUserIdAndLotId(UUID userId, UUID lotId);
 
-    Page<Watchlist> findAllByUserId(UUID userId, Pageable pageable);
+    void deleteByUserIdAndLotId(UUID userId, UUID lotId);
 
-    void deleteByIdAndLotId(UUID userId, UUID lotId);
-
-    boolean existsByUserIdAndLotId(UUID userId, UUID lotId);
+    Page<WatchList> findAllByUserId(UUID userId, Pageable pageable);
 }

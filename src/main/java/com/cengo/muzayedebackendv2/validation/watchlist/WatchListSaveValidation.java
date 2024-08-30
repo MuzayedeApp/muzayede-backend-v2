@@ -12,19 +12,19 @@ import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
-public class AddLotToWatchlistValidator implements Validation<AddLotToWatchlistValidator.Context> {
+public class WatchListSaveValidation implements Validation<WatchListSaveValidation.Context> {
     private final LotRepository lotRepository;
 
     @Override
     public void validate(Context context) {
         initialize()
-                .linkWith(new LotExistenceValidationStep(lotRepository))
+                .linkWith(new LotValidationStep(lotRepository))
                 .linkWith(new LotStateValidationStep(lotRepository))
                 .validate(context);
     }
 
     @RequiredArgsConstructor
-    private static class LotExistenceValidationStep extends ValidationStep<Context> {
+    private static class LotValidationStep extends ValidationStep<Context> {
         private final LotRepository lotRepository;
 
         @Override

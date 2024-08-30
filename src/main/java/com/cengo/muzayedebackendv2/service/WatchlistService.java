@@ -1,46 +1,47 @@
 package com.cengo.muzayedebackendv2.service;
 
-import com.cengo.muzayedebackendv2.domain.LotUserWatchlistResponse;
-import com.cengo.muzayedebackendv2.domain.entity.Watchlist;
-import com.cengo.muzayedebackendv2.mapper.UserWatchlistLotResponseMapper;
+import com.cengo.muzayedebackendv2.domain.response.lot.LotWatchlistResponse;
+import com.cengo.muzayedebackendv2.domain.entity.WatchList;
 import com.cengo.muzayedebackendv2.repository.WatchlistRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
-import com.cengo.muzayedebackendv2.validation.watchlist.AddLotToWatchlistValidator;
+import com.cengo.muzayedebackendv2.validation.watchlist.WatchListSaveValidation;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
 import java.util.UUID;
 
 @Service
-public class WatchlistService extends BaseEntityService<Watchlist, WatchlistRepository> {
+public class WatchlistService extends BaseEntityService<WatchList, WatchlistRepository> {
 
-    private final AddLotToWatchlistValidator addLotToWatchlistValidator;
+    private final WatchListSaveValidation watchListSaveValidation;
+    private final LotService lotService;
 
-    public WatchlistService(WatchlistRepository repository, UserWatchlistLotResponseMapper userWatchlistLotResponseMapper, AddLotToWatchlistValidator addLotToWatchlistValidator, LotService lotService, AuctionService auctionService) {
+    public WatchlistService(WatchlistRepository repository, WatchListSaveValidation watchListSaveValidation, LotService lotService) {
         super(repository);
-        this.addLotToWatchlistValidator = addLotToWatchlistValidator;
+        this.watchListSaveValidation = watchListSaveValidation;
+        this.lotService = lotService;
     }
 
-    public Page<Watchlist> findAllByUserId(UUID userId, Pageable pageable){
-        return getRepository().findAllByUserId(userId, pageable);
-    }
 
-    public void deleteById(UUID id) {
-        getRepository().deleteById(id);
-    }
+    public void saveWatchlist(UUID userId, UUID lotId) {
+        watchListSaveValidation.validate(new WatchListSaveValidation.Context(lotId));
 
-    public void removeFromWatchlist(UUID lotId, UUID userId) {
-        getRepository().deleteByIdAndLotId(userId, lotId);
-    }
-
-    public void addLotToWatchlist(UUID lotId, UUID userIid) {
-        addLotToWatchlistValidator.validate(new AddLotToWatchlistValidator.Context(lotId));
-        Watchlist watchlist = new Watchlist(lotId, userIid);
+        WatchList watchlist = new WatchList(userId, lotId);
         save(watchlist);
     }
 
-    public boolean existsByUserIdAndLotId(UUID userId, UUID lotId){
-        return getRepository().existsByUserIdAndLotId(userId, lotId);
+    public void deleteWatchList(UUID userId, UUID lotId) {
+        getRepository().deleteByUserIdAndLotId(userId, lotId);
+    }
+
+    public Page<LotWatchlistResponse> getUserWatchlist(UUID userId, Pageable pageable) {
+        var watchLists = getRepository().findAllByUserId(userId, pageable);
+        return watchLists.map(watchList -> lotService.getLotWatchListResponse(watchList.getLotId(), watchList.getUserId()));
+    }
+
+    public Boolean existsByUserIdAndLotId(UUID userId, UUID lotId) {
+        return getRepository().findByUserIdAndLotId(userId, lotId).isPresent();
     }
 }
 

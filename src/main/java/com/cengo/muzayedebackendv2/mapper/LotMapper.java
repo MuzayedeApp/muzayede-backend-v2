@@ -2,6 +2,7 @@ package com.cengo.muzayedebackendv2.mapper;
 
 import com.cengo.muzayedebackendv2.domain.dto.LotAuctionResponseDTO;
 import com.cengo.muzayedebackendv2.domain.dto.LotResponseDTO;
+import com.cengo.muzayedebackendv2.domain.dto.LotWatchlistResponseDTO;
 import com.cengo.muzayedebackendv2.domain.entity.Lot;
 import com.cengo.muzayedebackendv2.domain.request.LotSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
@@ -9,6 +10,7 @@ import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.lot.LotAuctionResponse;
 import com.cengo.muzayedebackendv2.domain.response.lot.LotResponse;
+import com.cengo.muzayedebackendv2.domain.response.lot.LotWatchlistResponse;
 import org.mapstruct.*;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -33,6 +35,12 @@ public interface LotMapper {
     @Mapping(target = "saleEndTime", source = "lot", qualifiedByName = "mapEndTime")
     LotAuctionResponse convertToLotAuctionResponse(Lot lot, LotAuctionResponseDTO dto, @Context boolean isCurrent);
 
+    @Mapping(target = "id", source = "lot", qualifiedByName = "mapId")
+    @Mapping(target = "currentPrice", source = "lot", qualifiedByName = "mapCurrentPrice")
+    @Mapping(target = "bidCount", source = "dto", qualifiedByName = "mapBidCount")
+    @Mapping(target = "saleEndTime", source = "lot", qualifiedByName = "mapEndTime")
+    LotWatchlistResponse convertToLotWatchlistResponse(Lot lot, LotWatchlistResponseDTO dto, @Context boolean isCurrent);
+
     void updateLot(@MappingTarget Lot lot, LotUpdateRequest lotUpdateRequest);
 
 
@@ -51,6 +59,14 @@ public interface LotMapper {
 
     @Named("mapBidCount")
     default Integer mapBidCount(LotAuctionResponseDTO dto, @Context boolean isCurrent) {
+        if (isCurrent) {
+            return dto.bidCount();
+        }
+        return null;
+    }
+
+    @Named("mapBidCount")
+    default Integer mapBidCount(LotWatchlistResponseDTO dto, @Context boolean isCurrent) {
         if (isCurrent) {
             return dto.bidCount();
         }

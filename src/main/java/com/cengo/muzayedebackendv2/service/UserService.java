@@ -1,6 +1,5 @@
 package com.cengo.muzayedebackendv2.service;
 
-import com.cengo.muzayedebackendv2.domain.LotUserWatchlistResponse;
 import com.cengo.muzayedebackendv2.domain.dto.SendVerificationDTO;
 import com.cengo.muzayedebackendv2.domain.entity.User;
 import com.cengo.muzayedebackendv2.domain.entity.enums.UserRole;
@@ -13,15 +12,12 @@ import com.cengo.muzayedebackendv2.domain.response.user.UserResponse;
 import com.cengo.muzayedebackendv2.exception.BadRequestException;
 import com.cengo.muzayedebackendv2.exception.message.LoginErrorMessage;
 import com.cengo.muzayedebackendv2.mapper.UserMapper;
-import com.cengo.muzayedebackendv2.mapper.UserWatchlistLotResponseMapper;
 import com.cengo.muzayedebackendv2.repository.UserRepository;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.service.verification.VerificationService;
 import com.cengo.muzayedebackendv2.validation.user.UserUpdatePasswordValidation;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,10 +31,6 @@ public class UserService extends BaseEntityService<User, UserRepository> {
     private final VerificationService verificationService;
     private final UserMapper userMapper;
     private final UserUpdatePasswordValidation userUpdatePasswordValidation;
-    private final LotService lotService;
-    private final AuctionService auctionService;
-    private final WatchlistService watchlistService;
-    private final UserWatchlistLotResponseMapper userWatchlistLotResponseMapper;
 
     @Value("${spring.security.admin.name}")
     private String adminEmail;
@@ -50,16 +42,12 @@ public class UserService extends BaseEntityService<User, UserRepository> {
             UserRepository repository,
             VerificationService verificationService,
             UserMapper userMapper,
-            UserUpdatePasswordValidation userUpdatePasswordValidation, LotService lotService, AuctionService auctionService, WatchlistService watchlistService, UserWatchlistLotResponseMapper userWatchlistLotResponseMapper
+            UserUpdatePasswordValidation userUpdatePasswordValidation
     ) {
         super(repository);
         this.verificationService = verificationService;
         this.userMapper = userMapper;
         this.userUpdatePasswordValidation = userUpdatePasswordValidation;
-        this.lotService = lotService;
-        this.auctionService = auctionService;
-        this.watchlistService = watchlistService;
-        this.userWatchlistLotResponseMapper = userWatchlistLotResponseMapper;
     }
 
     @Transactional
@@ -128,23 +116,5 @@ public class UserService extends BaseEntityService<User, UserRepository> {
             return null;
         }
         return userMapper.convertToUserProductResponse(getById(userId));
-    }
-
-    public void addLotToWatchlist(UUID lotId, UserPrincipal user){
-        watchlistService.addLotToWatchlist(lotId, user.getUserId());
-    }
-
-    public void removeFromWatchlist(UUID lotId, UserPrincipal user){
-        watchlistService.removeFromWatchlist(lotId, user.getUserId());
-    }
-
-    public Page<LotUserWatchlistResponse> getWatchlist(UserPrincipal user, Pageable pageable){
-        return watchlistService.findAllByUserId(user.getUserId(), pageable)
-                .map(watchlist -> {
-                    var lot = lotService.getLotById(watchlist.getLotId());
-                    var auction = auctionService.getEntityById(lot.getAuctionId());
-                    var auctionLotResponse = lotService.getLotAuctionResponse(lot, user, auction.isCurrentAuction());
-                    return userWatchlistLotResponseMapper.convertToLotUserWatchlistResponse(auctionLotResponse);
-                });
     }
 }

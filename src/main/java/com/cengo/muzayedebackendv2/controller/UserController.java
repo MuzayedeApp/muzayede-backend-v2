@@ -1,6 +1,6 @@
 package com.cengo.muzayedebackendv2.controller;
 
-import com.cengo.muzayedebackendv2.domain.LotUserWatchlistResponse;
+import com.cengo.muzayedebackendv2.domain.response.lot.LotWatchlistResponse;
 import com.cengo.muzayedebackendv2.domain.request.UserSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.UserUpdatePasswordRequest;
 import com.cengo.muzayedebackendv2.domain.request.UserUpdateRequest;
@@ -17,8 +17,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.UUID;
 
 
 @RestController
@@ -57,19 +55,7 @@ public class UserController {
 
     @UserRole
     @GetMapping("/watchlist")
-    public ResponseEntity<Page<LotUserWatchlistResponse>> getWatchlist(@AuthenticationPrincipal UserPrincipal user, Pageable pageable){
-        return ResponseEntity.ok(userService.getWatchlist(user, pageable));
-    }
-
-    @UserRole
-    @DeleteMapping("/watchlist/add-lot/{lotId}")
-    public void addLotToWatchlist(@AuthenticationPrincipal UserPrincipal user, UUID lotId, Pageable pageable){
-        userService.addLotToWatchlist(lotId, user);
-    }
-
-    @UserRole
-    @DeleteMapping("/watchlist/remove-lot/{lotId}")
-    public void removeLotFromWatchlist(@AuthenticationPrincipal UserPrincipal user, UUID lotId, Pageable pageable){
-        userService.removeFromWatchlist(lotId, user);
+    public ResponseEntity<Page<LotWatchlistResponse>> getWatchlist(@AuthenticationPrincipal UserPrincipal user, Pageable pageable){
+        return ResponseEntity.ok(watchlistService.getUserWatchlist(user.getUserId(), pageable));
     }
 }
