@@ -29,6 +29,12 @@ public class AuctionController {
     }
 
     @PermitAll
+    @GetMapping("/incoming")
+    public ResponseEntity<Page<AuctionListResponse>> getIncomingAuctions(Pageable pageable) {
+        return ResponseEntity.ok(auctionService.getIncomingAuctions(pageable));
+    }
+
+    @PermitAll
     @GetMapping("/pasts")
     public ResponseEntity<Page<AuctionListResponse>> getPastAuctions(Pageable pageable) {
         return ResponseEntity.ok(auctionService.getPastAuctions(pageable));

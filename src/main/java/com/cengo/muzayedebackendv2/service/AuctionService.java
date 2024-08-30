@@ -28,12 +28,17 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 @Service
 public class AuctionService extends BaseEntityService<Auction, AuctionRepository> {
+    private static final String CURRENT_AUCTION_INFO_TEXT = "Son teklifler";
+    private static final String INCOMING_AUCTION_INFO_TEXT = "Müzayede başlıyor";
+
     private final AssetService assetService;
     private final LotService lotService;
     private final AuctionMapper auctionMapper;
@@ -113,6 +118,7 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
         auctionSetReadyValidation.validate(new AuctionSetReadyValidation.Context(auction, lots));
 
         auction.setState(AuctionState.READY);
+        setAuctionNo();
 
         lotService.setLotsReady(lots, auction.getEndTime());
         return getAuctionAdminResponse(save(auction));
@@ -166,13 +172,20 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
     public AuctionListResponse getCurrentAuctionResponse() {
         Auction auction = getRepository().findByState(AuctionState.STARTED)
                 .orElseThrow(() -> new ItemNotFoundException(ErrorMessage.CURRENT_AUCTION_NOT_FOUND));
-        return getAuctionResponse(auction);
+
+        return getCurrentAuctionListResponse(auction);
+    }
+
+    public Page<AuctionListResponse> getIncomingAuctions(Pageable pageable){
+        Page<Auction> incomingAuctions = getRepository().findAllByStateOrderByEndTimeDesc(AuctionState.READY, pageable);
+
+        return incomingAuctions.map(this::getIncomingAuctionListResponse);
     }
 
     public Page<AuctionListResponse> getPastAuctions(Pageable pageable) {
         Page<Auction> pastAuctions = getRepository().findAllByStateOrderByEndTimeDesc(AuctionState.COMPLETED, pageable);
 
-        return pastAuctions.map(this::getAuctionResponse);
+        return pastAuctions.map(this::getPastAuctionListResponse);
     }
 
     public AuctionResponse getAuctionLots(UUID auctionId, UserPrincipal user, Pageable pageable) {
@@ -188,8 +201,34 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
         return auctionMapper.convertToAuctionAdminResponse(auction, coverAsset);
     }
 
-    private AuctionListResponse getAuctionResponse(Auction auction) {
-        var coverAsset = assetService.getAssetByReferenceIdAndType(auction.getId(), AssetDomainType.AUCTION_COVER_IMAGE);
-        return auctionMapper.convertToAuctionResponse(auction, coverAsset);
+    private AuctionListResponse getCurrentAuctionListResponse(Auction auction){
+        var coverImage = assetService.getAssetByReferenceIdAndType(auction.getId(), AssetDomainType.AUCTION_COVER_IMAGE);
+        var remainingTime = (int) Math.max(LocalDateTime.now().until(auction.getEndTime(), ChronoUnit.MINUTES), 0);
+        var infoText = remainingTime > 0 ? null : CURRENT_AUCTION_INFO_TEXT;
+
+        return auctionMapper.convertToAuctionListResponse(auction, coverImage, remainingTime, infoText);
+    }
+
+    private AuctionListResponse getIncomingAuctionListResponse(Auction auction){
+        var coverImage = assetService.getAssetByReferenceIdAndType(auction.getId(), AssetDomainType.AUCTION_COVER_IMAGE);
+        var remainingTime = (int) Math.max(auction.getStartTime().until(LocalDateTime.now(), ChronoUnit.MINUTES), 0);
+        var infoText = remainingTime > 0 ? null : INCOMING_AUCTION_INFO_TEXT;
+
+        return auctionMapper.convertToAuctionListResponse(auction, coverImage, remainingTime, infoText);
+    }
+
+    private AuctionListResponse getPastAuctionListResponse(Auction auction){
+        var coverImage = assetService.getAssetByReferenceIdAndType(auction.getId(), AssetDomainType.AUCTION_COVER_IMAGE);
+        return auctionMapper.convertToAuctionListResponse(auction, coverImage, 0, null);
+    }
+
+    private void setAuctionNo() {
+        var numberedAuctions = getRepository().findAllByStateInOrderByStartTime(List.of(AuctionState.READY, AuctionState.STARTED, AuctionState.COMPLETED));
+        IntStream.range(0, numberedAuctions.size()).forEach(index -> {
+            var auction = numberedAuctions.get(index);
+            auction.setAuctionNo(index + 1);
+        });
+
+        saveAll(numberedAuctions);
     }
 }

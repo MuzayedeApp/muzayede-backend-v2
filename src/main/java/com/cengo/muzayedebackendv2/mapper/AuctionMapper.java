@@ -22,7 +22,7 @@ public interface AuctionMapper {
     Auction convertToAuction(AuctionSaveRequest request);
 
     @Mapping(target = "id", source = "auction.id")
-    AuctionListResponse convertToAuctionResponse(Auction auction, AssetResponse coverAsset);
+    AuctionListResponse convertToAuctionListResponse(Auction auction, AssetResponse coverAsset, Integer remainingTime, String infoText);
 
     @Mapping(target = "id", source = "auction.id")
     AuctionAdminResponse convertToAuctionAdminResponse(Auction auction, AssetResponse coverAsset);
