@@ -42,7 +42,7 @@ public class WatchListSaveValidation implements Validation<WatchListSaveValidati
         @Override
         public void validate(Context context) {
             var lot = lotRepository.findById(context.lotId);
-            checkCondition(lot.isPresent() && lot.get().getState().isStarted(), ErrorMessage.LOT_STATE_NOT_SUITABLE_TO_WATChLIST);
+            checkCondition(lot.isPresent() && lot.get().getState().isStarted(), ErrorMessage.LOT_STATE_NOT_SUITABLE_TO_WATCHLIST);
             checkNext(context);
         }
     }

@@ -48,8 +48,9 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     private final OfferService offerService;
     private final AppProperties appProperties;
     private final WatchlistService watchlistService;
+    private final AuctionService auctionService;
 
-    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation, BidService bidService, @Lazy OfferService offerService, AppProperties appProperties, @Lazy WatchlistService watchlistService) {
+    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation, BidService bidService, @Lazy OfferService offerService, AppProperties appProperties, @Lazy WatchlistService watchlistService, @Lazy AuctionService auctionService) {
         super(repository);
         this.artistService = artistService;
         this.assetService = assetService;
@@ -60,6 +61,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         this.offerService = offerService;
         this.appProperties = appProperties;
         this.watchlistService = watchlistService;
+        this.auctionService = auctionService;
     }
 
     @Transactional
@@ -185,10 +187,11 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     public LotWatchlistResponse getLotWatchListResponse(UUID lotId, UUID userId) {
         var lot = getById(lotId);
         var bids = bidService.getAllBidsByLotId(lot.getId());
+        var auction = auctionService.getAuctionById(lot.getAuctionId());
 
         var winnerUser = !bids.isEmpty() ? bids.getLast().getUserId() : null;
 
-        var isCurrentAuction = true;
+        var isCurrentAuction = auction.isCurrentAuction();
         var isBidPlaced = bids.stream().anyMatch(bid -> bid.getUserId().equals(userId));
         var isWinner = winnerUser != null && winnerUser.equals(userId);
         var bannerText = lot.getState().getBannerText(isWinner, isCurrentAuction);
