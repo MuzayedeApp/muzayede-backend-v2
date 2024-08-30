@@ -38,4 +38,8 @@ public class Offer extends BaseEntity {
     @NotNull
     @Column(name = "lot_id", nullable = false)
     private UUID lotId;
+
+    public Boolean isOfferFromSameUser(UUID userId) {
+        return this.userId.equals(userId);
+    }
 }

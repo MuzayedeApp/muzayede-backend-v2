@@ -82,10 +82,6 @@ public class Lot extends BaseEntity {
         return Optional.ofNullable(winnerOfferId);
     }
 
-    public Boolean isOfferFromSameUser(UUID userId) {
-        return winnerOfferId != null && winnerOfferId.equals(userId);
-    }
-
     public Boolean isEnd() {
         return getSaleEndTime().isBefore(LocalDateTime.now());
     }
