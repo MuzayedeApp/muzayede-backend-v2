@@ -111,6 +111,5 @@ public class UserService extends BaseEntityService<User, UserRepository> {
             return null;
         }
         return userMapper.convertToUserProductResponse(getById(userId));
-
     }
 }
