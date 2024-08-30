@@ -130,6 +130,10 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
         return getAuctionAdminResponse(save(auction));
     }
 
+    public Auction getAuctionById(UUID auctionId) {
+        return getById(auctionId);
+    }
+
     public Optional<Auction> getReadyAuction() {
         return getRepository().findByStateAndStartTimeIsBefore(AuctionState.READY, LocalDateTime.now());
     }
