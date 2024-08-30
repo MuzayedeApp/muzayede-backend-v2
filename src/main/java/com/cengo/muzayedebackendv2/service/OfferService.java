@@ -77,7 +77,7 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
         var currentOfferId = lot.getWinnerOfferId();
         var currentOffer = currentOfferId.flatMap(offerId -> getRepository().findById(offerId));
 
-        if (currentOffer.isPresent() && Boolean.TRUE.equals(lot.isOfferFromSameUser(offer.getUserId()))){
+        if (currentOffer.isPresent() && Boolean.TRUE.equals(currentOffer.get().isOfferFromSameUser(userId))){
             updateOfferWithNewPrice(currentOffer.get(), offer.getPrice());
             return getSuccessfulOfferResponse();
         }
@@ -105,6 +105,7 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
             var notificationDto = SendNotificationDTO.builder()
                     .userId(currentUserId)
                     .type(NotificationType.BID)
+                    .productName(lot.getName())
                     .link(NotificationType.BID.getLink(lot.getId()))
                     .build();
             notificationService.saveNotification(notificationDto);
