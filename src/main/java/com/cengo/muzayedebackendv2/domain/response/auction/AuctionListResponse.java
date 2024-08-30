@@ -9,8 +9,13 @@ public record AuctionListResponse(
         UUID id,
         String name,
         String description,
+        AssetResponse coverImage,
+        Integer auctionNumber,
         LocalDateTime startTime,
         LocalDateTime endTime,
-        AssetResponse coverAsset
-) {
-}
+        Integer remainingTimeInMinutes,
+        String infoText
+) { }
+
+
+
