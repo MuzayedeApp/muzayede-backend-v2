@@ -5,7 +5,6 @@ import com.cengo.muzayedebackendv2.domain.entity.enums.AuctionState;
 import com.cengo.muzayedebackendv2.validation.annotation.NonConflictAuction;
 import com.cengo.muzayedebackendv2.validation.annotation.ValidTimes;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -36,12 +35,10 @@ public class Auction extends BaseEntity {
     @Column(name = "auction_no")
     private Integer auctionNo;
 
-    @Future
     @NotNull
     @Column(name = "start_time", nullable = false)
     private LocalDateTime startTime;
 
-    @Future
     @NotNull
     @Column(name = "end_time", nullable = false)
     private LocalDateTime endTime;

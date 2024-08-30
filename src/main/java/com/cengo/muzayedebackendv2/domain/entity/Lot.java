@@ -3,7 +3,6 @@ package com.cengo.muzayedebackendv2.domain.entity;
 import com.cengo.muzayedebackendv2.domain.entity.base.BaseEntity;
 import com.cengo.muzayedebackendv2.domain.entity.enums.LotState;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -59,11 +58,9 @@ public class Lot extends BaseEntity {
     @Column(name = "lot_number")
     private Integer lotNumber;
 
-    @Future
     @Column(name = "end_time")
     private LocalDateTime endTime;
 
-    @Future
     @Column(name = "extended_end_time")
     private LocalDateTime extendedEndTime;
 
