@@ -9,7 +9,6 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
-// bence bunların ismi validator olmalı
 public class UserUpdatePasswordValidation implements Validation<UserUpdatePasswordValidation.Context> {
 
     @Override
