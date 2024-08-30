@@ -38,12 +38,7 @@ public class UserService extends BaseEntityService<User, UserRepository> {
     private String adminPassword;
 
 
-    protected UserService(
-            UserRepository repository,
-            VerificationService verificationService,
-            UserMapper userMapper,
-            UserUpdatePasswordValidation userUpdatePasswordValidation
-    ) {
+    protected UserService(UserRepository repository, VerificationService verificationService, UserMapper userMapper, UserUpdatePasswordValidation userUpdatePasswordValidation) {
         super(repository);
         this.verificationService = verificationService;
         this.userMapper = userMapper;
