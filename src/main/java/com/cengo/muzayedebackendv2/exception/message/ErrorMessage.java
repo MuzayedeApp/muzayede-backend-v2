@@ -32,8 +32,6 @@ public enum ErrorMessage implements BaseErrorMessage {
 
     PASSWORD_NOT_MATCH("Sifreler eşleşmiyor.", "Şifre güncellenemedi!"),
 
-    LOT_STATE_NOT_SUITABLE_TO_WATCHLIST("Satışı devam etmeyen bir lot favorilere eklenemez.", "Favorilere Eklenemedi!"),
-
     INTERNAL_SERVER_ERROR("Beklenmedik bir hata alıyoruz. Lütfen daha sonra tekrar deneyiniz.", "İşlem Başarısız!");
 
 
