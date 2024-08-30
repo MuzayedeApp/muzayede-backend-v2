@@ -12,7 +12,6 @@ import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.auction.AuctionListResponse;
 import com.cengo.muzayedebackendv2.domain.response.auction.AuctionResponse;
-import com.cengo.muzayedebackendv2.domain.response.auction.PastAuctionListResponse;
 import com.cengo.muzayedebackendv2.exception.ItemNotFoundException;
 import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
 import com.cengo.muzayedebackendv2.mapper.AuctionMapper;
@@ -22,8 +21,6 @@ import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.validation.auction.AuctionUpdateValidation;
 import com.cengo.muzayedebackendv2.validation.auction.AuctionSetDraftValidation;
 import com.cengo.muzayedebackendv2.validation.auction.AuctionSetReadyValidation;
-import org.mapstruct.Context;
-import org.mapstruct.Named;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -183,7 +180,7 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
         return incomingAuctions.map(this::getIncomingAuctionListResponse);
     }
 
-    public Page<PastAuctionListResponse> getPastAuctions(Pageable pageable) {
+    public Page<AuctionListResponse> getPastAuctions(Pageable pageable) {
         Page<Auction> pastAuctions = getRepository().findAllByStateOrderByEndTimeDesc(AuctionState.COMPLETED, pageable);
 
         return pastAuctions.map(this::getPastAuctionListResponse);
@@ -205,7 +202,7 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
     private AuctionListResponse getCurrentAuctionListResponse(Auction auction){
         var coverImage = assetService.getAssetByReferenceIdAndType(auction.getId(), AssetDomainType.AUCTION_COVER_IMAGE);
         var remainingTime = (int) Math.max(LocalDateTime.now().until(auction.getEndTime(), ChronoUnit.MINUTES), 0);
-        var infoText = remainingTime > 0 ? "" : CURRENT_AUCTION_INFO_TEXT;
+        var infoText = remainingTime > 0 ? null : CURRENT_AUCTION_INFO_TEXT;
 
         return auctionMapper.convertToAuctionListResponse(auction, coverImage, remainingTime, infoText);
     }
@@ -213,13 +210,13 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
     private AuctionListResponse getIncomingAuctionListResponse(Auction auction){
         var coverImage = assetService.getAssetByReferenceIdAndType(auction.getId(), AssetDomainType.AUCTION_COVER_IMAGE);
         var remainingTime = (int) Math.max(auction.getStartTime().until(LocalDateTime.now(), ChronoUnit.MINUTES), 0);
-        var infoText = remainingTime > 0 ? "" : INCOMING_AUCTION_INFO_TEXT;
+        var infoText = remainingTime > 0 ? null : INCOMING_AUCTION_INFO_TEXT;
 
         return auctionMapper.convertToAuctionListResponse(auction, coverImage, remainingTime, infoText);
     }
 
-    private PastAuctionListResponse getPastAuctionListResponse(Auction auction){
+    private AuctionListResponse getPastAuctionListResponse(Auction auction){
         var coverImage = assetService.getAssetByReferenceIdAndType(auction.getId(), AssetDomainType.AUCTION_COVER_IMAGE);
-        return auctionMapper.convertToPastAuctionListResponse(auction, coverImage);
+        return auctionMapper.convertToAuctionListResponse(auction, coverImage, 0, null);
     }
 }

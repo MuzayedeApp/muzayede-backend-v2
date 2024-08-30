@@ -2,7 +2,6 @@ package com.cengo.muzayedebackendv2.controller;
 
 import com.cengo.muzayedebackendv2.domain.response.auction.AuctionListResponse;
 import com.cengo.muzayedebackendv2.domain.response.auction.AuctionResponse;
-import com.cengo.muzayedebackendv2.domain.response.auction.PastAuctionListResponse;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.security.permission.PermitAll;
 import com.cengo.muzayedebackendv2.service.AuctionService;
@@ -37,7 +36,7 @@ public class AuctionController {
 
     @PermitAll
     @GetMapping("/pasts")
-    public ResponseEntity<Page<PastAuctionListResponse>> getPastAuctions(Pageable pageable) {
+    public ResponseEntity<Page<AuctionListResponse>> getPastAuctions(Pageable pageable) {
         return ResponseEntity.ok(auctionService.getPastAuctions(pageable));
     }
 
