@@ -18,6 +18,8 @@ public interface AuctionRepository extends JpaRepository<Auction, UUID> {
 
     Optional<Auction> findByState(AuctionState auctionState);
 
+    List<Auction> findAllByStateInOrderByStartTime(List<AuctionState> auctionStates);
+
     Page<Auction> findAllByStateOrderByEndTimeDesc(AuctionState auctionState, Pageable pageable);
 
     List<Auction> findAllByStateOrderByName(AuctionState auctionState);

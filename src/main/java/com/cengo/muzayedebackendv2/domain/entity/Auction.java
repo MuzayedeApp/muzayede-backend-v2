@@ -33,6 +33,9 @@ public class Auction extends BaseEntity {
     @Column(name = "description", nullable = false)
     private String description;
 
+    @Column(name = "auction_no")
+    private Integer auctionNo;
+
     @Future
     @NotNull
     @Column(name = "start_time", nullable = false)
