@@ -8,9 +8,7 @@ import com.cengo.muzayedebackendv2.domain.request.LotSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
-import com.cengo.muzayedebackendv2.domain.response.lot.LotAuctionResponse;
-import com.cengo.muzayedebackendv2.domain.response.lot.LotResponse;
-import com.cengo.muzayedebackendv2.domain.response.lot.LotWatchlistResponse;
+import com.cengo.muzayedebackendv2.domain.response.lot.*;
 import org.mapstruct.*;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -40,6 +38,10 @@ public interface LotMapper {
     @Mapping(target = "bidCount", source = "dto", qualifiedByName = "mapBidCount")
     @Mapping(target = "saleEndTime", source = "lot", qualifiedByName = "mapEndTime")
     LotWatchlistResponse convertToLotWatchlistResponse(Lot lot, LotWatchlistResponseDTO dto, @Context boolean isCurrent);
+
+    @Mapping(target = "id", source = "lot.id")
+    LotWinningResponse convertToLotWinningResponse(Lot lot, AssetResponse coverImage,
+                                                   List<AssetResponse> mediaAssets, String artistName);
 
     void updateLot(@MappingTarget Lot lot, LotUpdateRequest lotUpdateRequest);
 

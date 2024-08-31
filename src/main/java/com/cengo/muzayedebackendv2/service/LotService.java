@@ -13,9 +13,7 @@ import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.bid.BidLotResponse;
-import com.cengo.muzayedebackendv2.domain.response.lot.LotAuctionResponse;
-import com.cengo.muzayedebackendv2.domain.response.lot.LotResponse;
-import com.cengo.muzayedebackendv2.domain.response.lot.LotWatchlistResponse;
+import com.cengo.muzayedebackendv2.domain.response.lot.*;
 import com.cengo.muzayedebackendv2.mapper.LotMapper;
 import com.cengo.muzayedebackendv2.repository.LotRepository;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
@@ -209,8 +207,18 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         return lotMapper.convertToLotWatchlistResponse(lot, dto, isCurrentAuction);
     }
 
+    public List<LotWinningResponse> getUserWinningLots(UUID userId, UUID auctionId) {
+        var lots = getRepository().findAllByBuyerIdAndAuctionId(userId, auctionId);
+        return lots.stream().map(lot -> {
+            var coverImageAsset = assetService.getAssetByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_COVER);
+            var mediaAssets = assetService.getAssetsByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_MEDIA);
+            var artistName = artistService.getArtistById(lot.getArtistId()).fullName();
+            return lotMapper.convertToLotWinningResponse(lot, coverImageAsset, mediaAssets, artistName);
+        }).toList();
+    }
+
     public Set<UUID> getAuctionsByUserId(UUID userId) {
-        var lots =  getRepository().findAllByBuyerId(userId);
+        var lots = getRepository().findAllByBuyerId(userId);
         return lots.stream().map(Lot::getAuctionId).collect(Collectors.toSet());
     }
 

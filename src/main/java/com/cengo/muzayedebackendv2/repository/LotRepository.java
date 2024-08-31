@@ -18,4 +18,6 @@ public interface LotRepository extends JpaRepository<Lot, UUID> {
     Page<Lot> findAllByAuctionIdOrderByLotNumber(UUID auctionId, Pageable pageable);
 
     List<Lot> findAllByBuyerId(UUID buyerId);
+
+    List<Lot> findAllByBuyerIdAndAuctionId(UUID userId, UUID auctionId);
 }
