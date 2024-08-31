@@ -29,9 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -209,6 +207,11 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
                 .build();
 
         return lotMapper.convertToLotWatchlistResponse(lot, dto, isCurrentAuction);
+    }
+
+    public Set<UUID> getAuctionsByUserId(UUID userId) {
+        var lots =  getRepository().findAllByBuyerId(userId);
+        return lots.stream().map(Lot::getAuctionId).collect(Collectors.toSet());
     }
 
     @Transactional
