@@ -5,6 +5,7 @@ import com.cengo.muzayedebackendv2.domain.dto.LotAuctionResponseDTO;
 import com.cengo.muzayedebackendv2.domain.dto.LotResponseDTO;
 import com.cengo.muzayedebackendv2.domain.dto.LotWatchlistResponseDTO;
 import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
+import com.cengo.muzayedebackendv2.domain.entity.Auction;
 import com.cengo.muzayedebackendv2.domain.entity.Lot;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
 import com.cengo.muzayedebackendv2.domain.entity.enums.LotState;
@@ -141,13 +142,13 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         return lotMapper.convertToLotResponse(lot, dto);
     }
 
-    public Page<LotAuctionResponse> getLotsByAuctionId(UUID auctionId, UserPrincipal user, Boolean isCurrentAuction, Pageable pageable) {
-        var lots = getRepository().findAllByAuctionIdOrderByLotNumber(auctionId, pageable);
+    public Page<LotAuctionResponse> getLotsByAuctionId(Auction auction, UserPrincipal user, Pageable pageable) {
+        var lots = getRepository().findAllByAuctionIdOrderByLotNumber(auction.getId(), pageable);
 
-        return lots.map(lot -> getLotAuctionResponse(lot, user, isCurrentAuction));
+        return lots.map(lot -> getLotAuctionResponse(lot, user, auction));
     }
 
-    private LotAuctionResponse getLotAuctionResponse(Lot lot, UserPrincipal user, boolean isCurrentAuction) {
+    private LotAuctionResponse getLotAuctionResponse(Lot lot, UserPrincipal user, Auction auction) {
         var bids = bidService.getAllBidsByLotId(lot.getId());
 
         Boolean isWinner = null;
@@ -160,7 +161,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
 
             isBidPlaced = bids.stream().anyMatch(bid -> bid.getUserId().equals(userId));
             isWinner = winnerUser != null && winnerUser.equals(userId);
-            bannerText = lot.getState().getBannerText(isWinner, isCurrentAuction);
+            bannerText = lot.getState().getBannerText(isWinner, auction.isCurrentAuction());
             isInWatchlist = watchlistService.existsByUserIdAndLotId(userId, lot.getId());
         }
 
@@ -169,15 +170,16 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
                 .coverImage(assetService.getAssetByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_COVER))
                 .assets(assetService.getAssetsByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_MEDIA))
                 .isBiddingEnabled(lot.getState().isStarted())
-                .isCurrentAuction(isCurrentAuction)
+                .isCurrentAuction(auction.isCurrentAuction())
                 .isBidPlaced(isBidPlaced)
                 .isWinner(isWinner)
                 .isInWatchList(isInWatchlist)
                 .bidCount(bids.size())
                 .bannerText(bannerText)
+                .startTime(auction.getStartTime())
                 .build();
 
-        return lotMapper.convertToLotAuctionResponse(lot, dto, isCurrentAuction);
+        return lotMapper.convertToLotAuctionResponse(lot, dto, auction.isCurrentAuction());
     }
 
     public LotWatchlistResponse getLotWatchListResponse(UUID lotId, UUID userId) {
