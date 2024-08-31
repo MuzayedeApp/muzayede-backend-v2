@@ -176,7 +176,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
                 .isInWatchList(isInWatchlist)
                 .bidCount(bids.size())
                 .bannerText(bannerText)
-                .startTime(auction.getStartTime())
+                .saleStartTime(auction.getStartTime())
                 .build();
 
         return lotMapper.convertToLotAuctionResponse(lot, dto, auction.isCurrentAuction());
