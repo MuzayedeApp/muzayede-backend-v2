@@ -14,6 +14,7 @@ public record LotAuctionResponse(
         String artistName,
         AssetResponse coverImage,
         List<AssetResponse> assets,
+        LocalDateTime saleStartTime,
         LocalDateTime saleEndTime,
         Boolean isBiddingEnabled,
         Boolean isCurrentAuction,

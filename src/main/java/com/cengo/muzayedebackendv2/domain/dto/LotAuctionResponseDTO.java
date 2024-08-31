@@ -3,6 +3,7 @@ package com.cengo.muzayedebackendv2.domain.dto;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import lombok.Builder;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Builder
@@ -16,6 +17,7 @@ public record LotAuctionResponseDTO(
         Boolean isWinner,
         Boolean isInWatchList,
         Integer bidCount,
-        String bannerText
+        String bannerText,
+        LocalDateTime saleStartTime
 ) {
 }
