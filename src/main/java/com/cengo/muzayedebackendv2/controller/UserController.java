@@ -1,15 +1,16 @@
 package com.cengo.muzayedebackendv2.controller;
 
+import com.cengo.muzayedebackendv2.domain.response.auction.AuctionWinningResponse;
 import com.cengo.muzayedebackendv2.domain.response.lot.LotWatchlistResponse;
 import com.cengo.muzayedebackendv2.domain.request.UserSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.UserUpdatePasswordRequest;
 import com.cengo.muzayedebackendv2.domain.request.UserUpdateRequest;
+import com.cengo.muzayedebackendv2.domain.response.lot.LotWinningResponse;
 import com.cengo.muzayedebackendv2.domain.response.user.UserResponse;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.security.permission.PermitAll;
 import com.cengo.muzayedebackendv2.security.permission.UserRole;
-import com.cengo.muzayedebackendv2.service.UserService;
-import com.cengo.muzayedebackendv2.service.WatchlistService;
+import com.cengo.muzayedebackendv2.service.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -17,6 +18,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
 
 
 @RestController
@@ -26,6 +30,8 @@ public class UserController {
 
     private final UserService userService;
     private final WatchlistService watchlistService;
+    private final AuctionService auctionService;
+    private final LotService lotService;
 
     @PermitAll
     @PostMapping
@@ -57,5 +63,17 @@ public class UserController {
     @GetMapping("/watchlist")
     public ResponseEntity<Page<LotWatchlistResponse>> getWatchlist(@AuthenticationPrincipal UserPrincipal user, Pageable pageable){
         return ResponseEntity.ok(watchlistService.getUserWatchlist(user.getUserId(), pageable));
+    }
+
+    @UserRole
+    @GetMapping("/winnings")
+    public ResponseEntity<List<AuctionWinningResponse>> getWinnings(@AuthenticationPrincipal UserPrincipal user){
+        return ResponseEntity.ok(auctionService.getUserWinnings(user.getUserId()));
+    }
+
+    @UserRole
+    @GetMapping("/winnings/{auctionId}")
+    public ResponseEntity<List<LotWinningResponse>> getWinningProducts(@AuthenticationPrincipal UserPrincipal user, @PathVariable UUID auctionId) {
+        return ResponseEntity.ok(lotService.getUserWinningLots(user.getUserId(), auctionId));
     }
 }
