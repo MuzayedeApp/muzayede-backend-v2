@@ -37,7 +37,7 @@ public @interface NonConflictAuction {
 
         @Override
         public boolean isValid(Auction auction, ConstraintValidatorContext constraintValidatorContext) {
-            if (auction.getState() == AuctionState.DRAFT) return true;
+            if (auction.getState() != AuctionState.READY) return true;
 
             entityManager.setFlushMode(FlushModeType.COMMIT);
             var exists = auctionRepository.existsByEndTimeAfterAndStateNotAndIdNot(auction.getStartTime(), AuctionState.DRAFT, auction.getId());
