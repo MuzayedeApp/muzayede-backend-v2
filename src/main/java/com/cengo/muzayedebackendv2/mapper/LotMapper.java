@@ -39,7 +39,6 @@ public interface LotMapper {
     @Mapping(target = "saleEndTime", source = "lot", qualifiedByName = "mapEndTime")
     LotWatchlistResponse convertToLotWatchlistResponse(Lot lot, LotWatchlistResponseDTO dto, @Context boolean isCurrent);
 
-    @Mapping(target = "id", source = "lot.id")
     LotWinningResponse convertToLotWinningResponse(Lot lot, AssetResponse coverImage,
                                                    List<AssetResponse> mediaAssets, String artistName);
 
