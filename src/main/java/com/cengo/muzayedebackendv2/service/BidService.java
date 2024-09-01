@@ -30,6 +30,10 @@ public class BidService extends BaseEntityService<Bid, BidRepository> {
         return getRepository().findAllByLotIdOrderByCreateDate(lotId);
     }
 
+    public List<Bid> getAllBidsByOfferId(UUID offerId){
+        return getRepository().findAllByOfferId(offerId);
+    }
+
     public List<BidLotResponse> getAllBidResponsesByLotId(List<Bid> bids, UUID requesterId) {
         return bids.stream()
                 .map(bid -> {

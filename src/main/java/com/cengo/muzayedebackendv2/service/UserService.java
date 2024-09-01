@@ -112,4 +112,8 @@ public class UserService extends BaseEntityService<User, UserRepository> {
         }
         return userMapper.convertToUserProductResponse(getById(userId));
     }
+
+    public void loadPoint(UUID userId, int pointAmount){
+        getRepository().updatePointById(userId, pointAmount);
+    }
 }

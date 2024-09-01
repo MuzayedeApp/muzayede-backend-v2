@@ -10,4 +10,6 @@ import java.util.UUID;
 @Repository
 public interface BidRepository extends JpaRepository<Bid, UUID> {
     List<Bid> findAllByLotIdOrderByCreateDate(UUID lotId);
+
+    List<Bid> findAllByOfferId(UUID offerId);
 }

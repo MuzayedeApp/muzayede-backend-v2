@@ -1,7 +1,7 @@
 package com.cengo.muzayedebackendv2.controller;
 
 import com.cengo.muzayedebackendv2.domain.request.OfferRequest;
-import com.cengo.muzayedebackendv2.domain.response.OfferResponse;
+import com.cengo.muzayedebackendv2.domain.response.SaveOfferResponse;
 import com.cengo.muzayedebackendv2.domain.response.PriceOptionsResponse;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.security.permission.UserRole;
@@ -22,13 +22,16 @@ public class OfferController {
     private final OfferService offerService;
 
     @PostMapping
-    public ResponseEntity<OfferResponse> save(@AuthenticationPrincipal UserPrincipal user,
-                                              @RequestBody @Valid OfferRequest offerRequest) {
+    public ResponseEntity<SaveOfferResponse> save(@AuthenticationPrincipal UserPrincipal user,
+                                                  @RequestBody @Valid OfferRequest offerRequest) {
         return ResponseEntity.ok(offerService.saveOffer(offerRequest, user.getUserId()));
     }
 
     @GetMapping("/price-options/{lotId}")
-    public ResponseEntity<PriceOptionsResponse> getPriceOptions(@PathVariable UUID lotId) {
-        return ResponseEntity.ok(offerService.getPriceOptions(lotId));
+    public ResponseEntity<PriceOptionsResponse> getPriceOptions(
+            @AuthenticationPrincipal UserPrincipal user,
+            @PathVariable UUID lotId
+    ) {
+        return ResponseEntity.ok(offerService.getPriceOptions(lotId, user.getUserId()));
     }
 }

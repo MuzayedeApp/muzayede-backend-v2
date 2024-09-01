@@ -2,14 +2,16 @@ package com.cengo.muzayedebackendv2.service;
 
 import com.cengo.muzayedebackendv2.config.offer.OfferInterval;
 import com.cengo.muzayedebackendv2.config.properties.AppProperties;
+import com.cengo.muzayedebackendv2.domain.dto.OfferWithBidsDTO;
 import com.cengo.muzayedebackendv2.domain.dto.SendBidInfoDTO;
 import com.cengo.muzayedebackendv2.domain.dto.SendNotificationDTO;
 import com.cengo.muzayedebackendv2.domain.entity.Lot;
 import com.cengo.muzayedebackendv2.domain.entity.Offer;
 import com.cengo.muzayedebackendv2.domain.enums.NotificationType;
+import com.cengo.muzayedebackendv2.domain.enums.PointBenefitAction;
 import com.cengo.muzayedebackendv2.domain.message.NewOfferGivenMessage;
 import com.cengo.muzayedebackendv2.domain.request.OfferRequest;
-import com.cengo.muzayedebackendv2.domain.response.OfferResponse;
+import com.cengo.muzayedebackendv2.domain.response.SaveOfferResponse;
 import com.cengo.muzayedebackendv2.domain.response.PriceOptionsResponse;
 import com.cengo.muzayedebackendv2.exception.BidConflictException;
 import com.cengo.muzayedebackendv2.mapper.BidMapper;
@@ -48,8 +50,9 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
     private final NotificationService notificationService;
     private final MailTemplateService mailTemplateService;
     private final UserService userService;
+    private final PointBenefitService pointBenefitService;
 
-    protected OfferService(OfferRepository repository, OfferMapper offerMapper, OfferSaveValidation offerSaveValidation, LotService lotService, BidService bidService, OfferInterval offerInterval, AuctioneerService auctioneerService, BidMapper bidMapper, LotTimeManager lotTimeManager, SimpMessageSendingOperations socket, AppProperties appProperties, NotificationService notificationService, MailTemplateService mailTemplateService, UserService userService) {
+    protected OfferService(OfferRepository repository, OfferMapper offerMapper, OfferSaveValidation offerSaveValidation, LotService lotService, BidService bidService, OfferInterval offerInterval, AuctioneerService auctioneerService, BidMapper bidMapper, LotTimeManager lotTimeManager, SimpMessageSendingOperations socket, AppProperties appProperties, NotificationService notificationService, MailTemplateService mailTemplateService, UserService userService, PointBenefitService pointBenefitService) {
         super(repository);
         this.offerMapper = offerMapper;
         this.offerSaveValidation = offerSaveValidation;
@@ -64,11 +67,12 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
         this.notificationService = notificationService;
         this.mailTemplateService = mailTemplateService;
         this.userService = userService;
+        this.pointBenefitService = pointBenefitService;
     }
 
     @Retryable(retryFor = BidConflictException.class)
     @Transactional
-    public OfferResponse saveOffer(OfferRequest offerRequest, UUID userId) {
+    public SaveOfferResponse saveOffer(OfferRequest offerRequest, UUID userId) {
         var offer = offerMapper.convertToOffer(offerRequest, userId);
         var lot = lotService.getLotById(offer.getLotId());
 
@@ -121,20 +125,49 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
             mailTemplateService.sendBidInfoMail(mailDto);
         }
 
-        socket.convertAndSend(SOCKET_TOPIC, prepareNewOfferGivenMessage(lot, offer, extraTime));
+        socket.convertAndSend(SOCKET_TOPIC, prepareNewOfferGivenMessage(lot, offerResult.winnerOffer(), extraTime));
 
-        return Boolean.TRUE.equals(offerResult.hasNewOfferWon()) ? getSuccessfulOfferResponse() : getFailedOfferResponse();
+        SaveOfferResponse response;
+        if(offerResult.hasNewOfferWon()){
+            pointBenefitService.notifyAction(userId, PointBenefitAction.SUCCESSFUL_OFFER_GIVEN);
+            response = getSuccessfulOfferResponse();
+        }else {
+            response = getFailedOfferResponse();
+        }
+
+        return response;
     }
 
-    public PriceOptionsResponse getPriceOptions(UUID lotId) {
+    public PriceOptionsResponse getPriceOptions(UUID lotId, UUID userId) {
         var lot = lotService.getLotById(lotId);
-        var prices = offerInterval.getOfferPrices(lot.getCurrentPrice(), appProperties.offerLimit());
+        var winnerOffer = lot.getWinnerOfferId().map(this::getById);
+
+        var startingPrice = lot.getCurrentPrice();
+        if(winnerOffer.isPresent()){
+            startingPrice = winnerOffer.get().getPrice();
+        }
+
+        var prices = offerInterval.getOfferPrices(startingPrice, appProperties.offerLimit());
 
         return new PriceOptionsResponse(prices);
     }
 
     public UUID getUserId(UUID winnerOfferId) {
         return getById(winnerOfferId).getUserId();
+    }
+
+    public Offer getOfferById(UUID offerId){
+        return getById(offerId);
+    }
+
+    public OfferWithBidsDTO getOfferWithBidsById(UUID offerId){
+        var offer = getById(offerId);
+        var associatedBids = bidService.getAllBidsByOfferId(offerId);
+
+        return OfferWithBidsDTO.builder()
+                .offer(offer)
+                .associatedBids(associatedBids)
+                .build();
     }
 
 
@@ -164,11 +197,11 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
         save(offer);
     }
 
-    private OfferResponse getSuccessfulOfferResponse(){
-        return new OfferResponse(true, SUCCESSFUL_BID_MESSAGE);
+    private SaveOfferResponse getSuccessfulOfferResponse(){
+        return new SaveOfferResponse(true, SUCCESSFUL_BID_MESSAGE);
     }
 
-    private OfferResponse getFailedOfferResponse(){
-        return new OfferResponse(false, UNSUCCESSFUL_BID_MESSAGE);
+    private SaveOfferResponse getFailedOfferResponse(){
+        return new SaveOfferResponse(false, UNSUCCESSFUL_BID_MESSAGE);
     }
 }

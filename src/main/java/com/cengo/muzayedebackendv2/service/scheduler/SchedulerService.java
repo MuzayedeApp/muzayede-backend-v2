@@ -38,12 +38,12 @@ public class SchedulerService {
     }
 
     private void startAuction() {
-        var candidateAuction = auctionService.getReadyAuction();
+        var candidateAuction = auctionService.findReadyAuction();
         candidateAuction.ifPresent(auction -> auctionService.startAuction(auction.getId()));
     }
 
     private void handleCurrentAuction() {
-        var currentAuction = auctionService.getCurrentAuction();
+        var currentAuction = auctionService.findCurrentAuction();
 
         if(currentAuction.isPresent()) {
             var currentAuctionId = currentAuction.get().getId();

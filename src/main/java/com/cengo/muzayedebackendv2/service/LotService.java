@@ -1,12 +1,10 @@
 package com.cengo.muzayedebackendv2.service;
 
 import com.cengo.muzayedebackendv2.config.properties.AppProperties;
-import com.cengo.muzayedebackendv2.domain.dto.LotAuctionResponseDTO;
-import com.cengo.muzayedebackendv2.domain.dto.LotResponseDTO;
-import com.cengo.muzayedebackendv2.domain.dto.LotWatchlistResponseDTO;
-import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
+import com.cengo.muzayedebackendv2.domain.dto.*;
 import com.cengo.muzayedebackendv2.domain.entity.Auction;
 import com.cengo.muzayedebackendv2.domain.entity.Lot;
+import com.cengo.muzayedebackendv2.domain.entity.Offer;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
 import com.cengo.muzayedebackendv2.domain.entity.enums.LotState;
 import com.cengo.muzayedebackendv2.domain.request.LotSaveRequest;
@@ -151,18 +149,24 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     private LotAuctionResponse getLotAuctionResponse(Lot lot, UserPrincipal user, Auction auction) {
         var bids = bidService.getAllBidsByLotId(lot.getId());
 
+        var winnerOfferId = lot.getWinnerOfferId();
+        Offer winnerOffer = null;
+        if(winnerOfferId.isPresent()) winnerOffer = offerService.getOfferById(winnerOfferId.get());
+
         Boolean isWinner = null;
         Boolean isBidPlaced = null;
         String bannerText = null;
         Boolean isInWatchlist = null;
+        OfferWithBidsDTO activeUserOfferWithBids = null;
         if (user != null) {
             var userId = user.getUserId();
-            var winnerUser = !bids.isEmpty() ? bids.getLast().getUserId() : null;
+            var winnerUser = winnerOffer != null ? winnerOffer.getUserId() : null;
 
             isBidPlaced = bids.stream().anyMatch(bid -> bid.getUserId().equals(userId));
             isWinner = winnerUser != null && winnerUser.equals(userId);
             bannerText = lot.getState().getBannerText(isWinner, auction.isCurrentAuction());
             isInWatchlist = watchlistService.existsByUserIdAndLotId(userId, lot.getId());
+            if(isWinner) activeUserOfferWithBids = offerService.getOfferWithBidsById(winnerOffer.getId());
         }
 
         var dto = LotAuctionResponseDTO.builder()
@@ -177,6 +181,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
                 .bidCount(bids.size())
                 .bannerText(bannerText)
                 .saleStartTime(auction.getStartTime())
+                .currentUserOffer(activeUserOfferWithBids)
                 .build();
 
         return lotMapper.convertToLotAuctionResponse(lot, dto, auction.isCurrentAuction());
@@ -187,6 +192,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         var bids = bidService.getAllBidsByLotId(lot.getId());
         var auction = auctionService.getAuctionById(lot.getAuctionId());
 
+        // TODO iyileştirmeler yapılabilir
         var winnerUser = !bids.isEmpty() ? bids.getLast().getUserId() : null;
 
         var isCurrentAuction = auction.isCurrentAuction();

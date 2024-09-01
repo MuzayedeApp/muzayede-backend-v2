@@ -13,6 +13,7 @@ public record UserResponse (
         String address,
         @JsonFormat(pattern = "dd-MM-yyyy")
         LocalDate birthDate,
-        UserRole role
+        UserRole role,
+        Integer point
 ) {
 }

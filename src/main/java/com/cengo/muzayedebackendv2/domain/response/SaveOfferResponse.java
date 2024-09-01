@@ -1,6 +1,6 @@
 package com.cengo.muzayedebackendv2.domain.response;
 
-public record OfferResponse(
+public record SaveOfferResponse(
         Boolean isSuccess,
         String message
 ) {
