@@ -9,6 +9,7 @@ public record NewOfferGivenMessage(
         UUID lotId,
         Integer lotPrice,
         UUID userId,
-        Integer extraTime
+        Integer extraTime,
+        Integer bidCount
 ) {
 }

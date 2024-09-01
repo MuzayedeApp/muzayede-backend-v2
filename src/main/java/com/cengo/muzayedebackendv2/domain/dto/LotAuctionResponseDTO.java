@@ -18,7 +18,6 @@ public record LotAuctionResponseDTO(
         Boolean isInWatchList,
         Integer bidCount,
         String bannerText,
-        LocalDateTime saleStartTime,
-        OfferWithBidsDTO currentUserOffer
+        LocalDateTime saleStartTime
 ) {
 }
