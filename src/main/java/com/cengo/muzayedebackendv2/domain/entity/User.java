@@ -65,6 +65,10 @@ public class User extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private UserRole role = UserRole.USER;
 
+    @NotNull
+    @Column(name = "point", nullable = false)
+    private Integer point;
+
     @Transient
     private Long idNumber;
 

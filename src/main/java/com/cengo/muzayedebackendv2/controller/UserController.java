@@ -8,6 +8,7 @@ import com.cengo.muzayedebackendv2.domain.response.user.UserResponse;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.security.permission.PermitAll;
 import com.cengo.muzayedebackendv2.security.permission.UserRole;
+import com.cengo.muzayedebackendv2.service.PointBenefitService;
 import com.cengo.muzayedebackendv2.service.UserService;
 import com.cengo.muzayedebackendv2.service.WatchlistService;
 import jakarta.validation.Valid;
@@ -26,6 +27,7 @@ public class UserController {
 
     private final UserService userService;
     private final WatchlistService watchlistService;
+    private final PointBenefitService pointBenefitService;
 
     @PermitAll
     @PostMapping
