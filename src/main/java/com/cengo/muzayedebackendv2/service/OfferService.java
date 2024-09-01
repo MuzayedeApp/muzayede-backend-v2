@@ -140,12 +140,12 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
 
     public PriceOptionsResponse getPriceOptions(UUID lotId, UUID userId) {
         var lot = lotService.getLotById(lotId);
-        var winnerOffer = lot.getWinnerOfferId().map(this::getById);
+        var winnerOfferOpt = lot.getWinnerOfferId().map(this::getById);
 
-        var startingPrice = lot.getCurrentPrice();
-        if(winnerOffer.isPresent()){
-            startingPrice = winnerOffer.get().getPrice();
-        }
+        var startingPrice = winnerOfferOpt
+                .filter(winnerOffer -> winnerOffer.getUserId().equals(userId))
+                .map(Offer::getPrice)
+                .orElse(lot.getCurrentPrice());
 
         var prices = offerInterval.getOfferPrices(startingPrice, appProperties.offerLimit());
 

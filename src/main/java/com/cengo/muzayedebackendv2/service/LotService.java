@@ -149,9 +149,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     private LotAuctionResponse getLotAuctionResponse(Lot lot, UserPrincipal user, Auction auction) {
         var bids = bidService.getAllBidsByLotId(lot.getId());
 
-        var winnerOfferId = lot.getWinnerOfferId();
-        Offer winnerOffer = null;
-        if(winnerOfferId.isPresent()) winnerOffer = offerService.getOfferById(winnerOfferId.get());
+        var winnerOffer = lot.getWinnerOfferId().map(offerService::getOfferById);
 
         Boolean isWinner = null;
         Boolean isBidPlaced = null;
@@ -160,13 +158,13 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         OfferWithBidsDTO activeUserOfferWithBids = null;
         if (user != null) {
             var userId = user.getUserId();
-            var winnerUser = winnerOffer != null ? winnerOffer.getUserId() : null;
+            var winnerUserId = winnerOffer.map(Offer::getUserId);
 
             isBidPlaced = bids.stream().anyMatch(bid -> bid.getUserId().equals(userId));
-            isWinner = winnerUser != null && winnerUser.equals(userId);
+            isWinner = winnerUserId.map(it -> it.equals(userId)).orElse(false);
             bannerText = lot.getState().getBannerText(isWinner, auction.isCurrentAuction());
             isInWatchlist = watchlistService.existsByUserIdAndLotId(userId, lot.getId());
-            if(isWinner) activeUserOfferWithBids = offerService.getOfferWithBidsById(winnerOffer.getId());
+            if(isWinner) activeUserOfferWithBids = offerService.getOfferWithBidsById(winnerOffer.get().getId());
         }
 
         var dto = LotAuctionResponseDTO.builder()
