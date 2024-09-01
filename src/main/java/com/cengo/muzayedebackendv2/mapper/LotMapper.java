@@ -9,13 +9,14 @@ import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.lot.*;
+import com.cengo.muzayedebackendv2.mapper.config.DefaultMapperConfiguration;
 import org.mapstruct.*;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-@Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = "spring")
+@Mapper(config = DefaultMapperConfiguration.class, uses = LotOfferResponseMapper.class)
 public interface LotMapper {
 
     Lot convertToLot(LotSaveRequest request);

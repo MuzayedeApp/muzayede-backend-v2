@@ -26,6 +26,10 @@ public class BidService extends BaseEntityService<Bid, BidRepository> {
         saveAll(newBids);
     }
 
+    public int getLotBidCount(UUID lotId){
+        return (int) getRepository().countByLotId(lotId);
+    }
+
     public List<Bid> getAllBidsByLotId(UUID lotId) {
         return getRepository().findAllByLotIdOrderByCreateDate(lotId);
     }

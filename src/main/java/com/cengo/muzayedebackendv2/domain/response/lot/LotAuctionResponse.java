@@ -23,6 +23,5 @@ public record LotAuctionResponse(
         Boolean isInWatchList,
         Integer bidCount,
         Integer currentPrice,
-        String bannerText,
-        LotOfferResponse activeUserOffer
+        String bannerText
 ) { }

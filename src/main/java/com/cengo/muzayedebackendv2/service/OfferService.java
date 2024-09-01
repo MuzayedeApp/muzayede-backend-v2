@@ -125,8 +125,6 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
             mailTemplateService.sendBidInfoMail(mailDto);
         }
 
-        socket.convertAndSend(SOCKET_TOPIC, prepareNewOfferGivenMessage(lot, offerResult.winnerOffer(), extraTime));
-
         SaveOfferResponse response;
         if(offerResult.hasNewOfferWon()){
             pointBenefitService.notifyAction(userId, PointBenefitAction.SUCCESSFUL_OFFER_GIVEN);
@@ -134,6 +132,9 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
         }else {
             response = getFailedOfferResponse();
         }
+
+        // make sure this is always the last step
+        socket.convertAndSend(SOCKET_TOPIC, prepareNewOfferGivenMessage(lot, offerResult.winnerOffer(), extraTime, bidService.getLotBidCount(lot.getId())));
 
         return response;
     }
@@ -171,12 +172,13 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
     }
 
 
-    private NewOfferGivenMessage prepareNewOfferGivenMessage(Lot lot, Offer offer, Integer extraTime){
+    private NewOfferGivenMessage prepareNewOfferGivenMessage(Lot lot, Offer offer, Integer extraTime, Integer bidCount){
         return NewOfferGivenMessage.builder()
                 .lotId(lot.getId())
                 .lotPrice(lot.getCurrentPrice())
                 .userId(offer.getUserId())
                 .extraTime(extraTime)
+                .bidCount(bidCount)
                 .build();
     }
 

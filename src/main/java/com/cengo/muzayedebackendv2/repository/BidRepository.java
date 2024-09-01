@@ -12,4 +12,6 @@ public interface BidRepository extends JpaRepository<Bid, UUID> {
     List<Bid> findAllByLotIdOrderByCreateDate(UUID lotId);
 
     List<Bid> findAllByOfferId(UUID offerId);
+
+    long countByLotId(UUID lotId);
 }
