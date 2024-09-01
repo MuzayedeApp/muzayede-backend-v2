@@ -152,8 +152,6 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     private LotAuctionResponse getLotAuctionResponse(Lot lot, UserPrincipal user, Auction auction) {
         var bids = bidService.getAllBidsByLotId(lot.getId());
 
-        var winnerOffer = lot.getWinnerOfferId().map(offerService::getOfferById);
-
         Boolean isWinner = null;
         Boolean isBidPlaced = null;
         String bannerText = null;
