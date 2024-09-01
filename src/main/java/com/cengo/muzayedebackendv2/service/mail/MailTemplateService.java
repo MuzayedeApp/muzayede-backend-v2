@@ -7,6 +7,7 @@ import com.cengo.muzayedebackendv2.domain.enums.MailTemplate;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 import org.thymeleaf.context.Context;
@@ -29,7 +30,7 @@ public class MailTemplateService {
     private final SpringTemplateEngine thymeleafTemplateEngine;
     private final MailSenderService mailSenderService;
 
-
+    @Async
     public void sendBidInfoMail(@Valid SendBidInfoDTO request) {
         Map<String, Object> variables = new HashMap<>();
         variables.put("NEW_PRICE", request.price());
@@ -47,9 +48,10 @@ public class MailTemplateService {
         mailSenderService.sendEmail(dto);
     }
 
+    @Async
     public void sendVerificationMail(@Valid SendVerificationDTO request, UUID token) {
         Map<String, Object> variables = new HashMap<>();
-        variables.put("NAME", request.fullName());
+        variables.put("NAME", request.name());
         variables.put("URL", baseUrl + "verify/" + request.id() + '/' + token);
 
         MailTemplate template = MailTemplate.VERIFICATION_MAIL;
