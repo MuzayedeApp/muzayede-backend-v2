@@ -5,6 +5,7 @@ import com.cengo.muzayedebackendv2.domain.entity.WatchList;
 import com.cengo.muzayedebackendv2.repository.WatchlistRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.validation.watchlist.WatchListSaveValidation;
+import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -31,6 +32,7 @@ public class WatchlistService extends BaseEntityService<WatchList, WatchlistRepo
         save(watchlist);
     }
 
+    @Transactional
     public void deleteWatchList(UUID userId, UUID lotId) {
         getRepository().deleteByUserIdAndLotId(userId, lotId);
     }

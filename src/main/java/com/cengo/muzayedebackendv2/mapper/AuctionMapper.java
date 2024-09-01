@@ -8,6 +8,7 @@ import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminListRespons
 import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.auction.AuctionListResponse;
 import com.cengo.muzayedebackendv2.domain.response.auction.AuctionResponse;
+import com.cengo.muzayedebackendv2.domain.response.auction.AuctionWinningResponse;
 import com.cengo.muzayedebackendv2.domain.response.lot.LotAuctionResponse;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -23,6 +24,9 @@ public interface AuctionMapper {
 
     @Mapping(target = "id", source = "auction.id")
     AuctionListResponse convertToAuctionListResponse(Auction auction, AssetResponse coverAsset, Integer remainingTime, String infoText);
+
+    @Mapping(target = "id", source = "auction.id")
+    AuctionWinningResponse convertToAuctionWinningResponse(Auction auction, AssetResponse coverAsset);
 
     @Mapping(target = "id", source = "auction.id")
     AuctionAdminResponse convertToAuctionAdminResponse(Auction auction, AssetResponse coverAsset);

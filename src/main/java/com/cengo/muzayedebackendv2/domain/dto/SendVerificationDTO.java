@@ -7,7 +7,7 @@ import java.util.UUID;
 
 public record SendVerificationDTO(
         @NotNull UUID id,
-        @NotBlank String fullName,
+        @NotBlank String name,
         @NotBlank String email
 ) {
 }

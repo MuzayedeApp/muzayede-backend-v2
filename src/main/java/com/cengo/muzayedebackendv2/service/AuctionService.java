@@ -12,6 +12,7 @@ import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.auction.AuctionListResponse;
 import com.cengo.muzayedebackendv2.domain.response.auction.AuctionResponse;
+import com.cengo.muzayedebackendv2.domain.response.auction.AuctionWinningResponse;
 import com.cengo.muzayedebackendv2.exception.ItemNotFoundException;
 import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
 import com.cengo.muzayedebackendv2.mapper.AuctionMapper;
@@ -191,9 +192,17 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
 
     public AuctionResponse getAuctionLots(UUID auctionId, UserPrincipal user, Pageable pageable) {
         var auction = getById(auctionId);
-        var lots = lotService.getLotsByAuctionId(auctionId, user, auction.isCurrentAuction(), pageable);
+        var lots = lotService.getLotsByAuctionId(auction, user, pageable);
 
         return auctionMapper.convertToAuctionListResponse(lots);
+    }
+
+    public List<AuctionWinningResponse> getUserWinnings(UUID userId) {
+        var auctions = getRepository().findAllById(lotService.getAuctionsByUserId(userId));
+        return auctions.stream().map(auction -> {
+            var coverImage = assetService.getAssetByReferenceIdAndType(auction.getId(), AssetDomainType.AUCTION_COVER_IMAGE);
+            return auctionMapper.convertToAuctionWinningResponse(auction, coverImage);
+        }).toList();
     }
 
 

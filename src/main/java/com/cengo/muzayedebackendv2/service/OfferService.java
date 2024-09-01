@@ -118,7 +118,7 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
             var mailDto = SendBidInfoDTO.builder()
                     .lotId(lot.getId())
                     .lotName(lot.getName())
-                    .userName(currentUser.getFullName())
+                    .userName(currentUser.getName())
                     .price(offerResult.updatedPrice())
                     .email(currentUser.getEmail())
                     .build();
