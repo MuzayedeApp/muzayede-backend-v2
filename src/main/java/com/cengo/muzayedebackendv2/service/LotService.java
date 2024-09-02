@@ -4,7 +4,6 @@ import com.cengo.muzayedebackendv2.config.properties.AppProperties;
 import com.cengo.muzayedebackendv2.domain.dto.*;
 import com.cengo.muzayedebackendv2.domain.entity.Auction;
 import com.cengo.muzayedebackendv2.domain.entity.Lot;
-import com.cengo.muzayedebackendv2.domain.entity.Offer;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
 import com.cengo.muzayedebackendv2.domain.entity.enums.LotState;
 import com.cengo.muzayedebackendv2.domain.request.LotSaveRequest;
@@ -126,7 +125,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
             bidResponses = bidService.getAllBidResponsesByLotId(bids, userId);
             isBidPlaced = bids.stream().anyMatch(bid -> bid.getUserId().equals(userId));
             isWinner = winnerUser != null && winnerUser.equals(userId);
-            if(isWinner) userActiveOfferWithBids = lot.getWinnerOfferId().map(offerService::getOfferWithBidsById).orElse(null);
+            if(Boolean.TRUE.equals(isWinner)) userActiveOfferWithBids = lot.getWinnerOfferId().map(offerService::getOfferWithBidsById).orElse(null);
         }
 
         var dto = LotResponseDTO.builder()

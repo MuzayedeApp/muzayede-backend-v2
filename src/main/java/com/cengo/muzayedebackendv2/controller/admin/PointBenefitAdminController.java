@@ -37,7 +37,6 @@ public class PointBenefitAdminController {
 
     @PutMapping
     public ResponseEntity<PointBenefitAdminResponse> update(@RequestBody PointBenefitUpdateRequest pointBenefitUpdateRequest){
-        pointBenefitService.update(pointBenefitUpdateRequest);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(pointBenefitService.update(pointBenefitUpdateRequest));
     }
 }
