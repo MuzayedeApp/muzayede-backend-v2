@@ -126,7 +126,7 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
         }
 
         SaveOfferResponse response;
-        if(offerResult.hasNewOfferWon()){
+        if(Boolean.TRUE.equals(offerResult.hasNewOfferWon())){
             pointBenefitService.notifyAction(userId, PointBenefitAction.SUCCESSFUL_OFFER_GIVEN);
             response = getSuccessfulOfferResponse();
         }else {
@@ -155,10 +155,6 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
 
     public UUID getUserId(UUID winnerOfferId) {
         return getById(winnerOfferId).getUserId();
-    }
-
-    public Offer getOfferById(UUID offerId){
-        return getById(offerId);
     }
 
     public OfferWithBidsDTO getOfferWithBidsById(UUID offerId){

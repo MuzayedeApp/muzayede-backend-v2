@@ -10,7 +10,6 @@ import com.cengo.muzayedebackendv2.domain.response.user.UserResponse;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.security.permission.PermitAll;
 import com.cengo.muzayedebackendv2.security.permission.UserRole;
-import com.cengo.muzayedebackendv2.service.PointBenefitService;
 import com.cengo.muzayedebackendv2.service.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +32,6 @@ public class UserController {
     private final WatchlistService watchlistService;
     private final AuctionService auctionService;
     private final LotService lotService;
-    private final PointBenefitService pointBenefitService;
 
     @PermitAll
     @PostMapping

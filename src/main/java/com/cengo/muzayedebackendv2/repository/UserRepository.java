@@ -17,5 +17,5 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     @Modifying
     @Query("UPDATE User u SET u.point = :point WHERE u.id = :id")
-    int updatePointById(UUID id, Integer point);
+    void updatePointById(UUID id, Integer point);
 }

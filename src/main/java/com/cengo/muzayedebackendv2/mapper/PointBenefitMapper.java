@@ -3,13 +3,10 @@ package com.cengo.muzayedebackendv2.mapper;
 import com.cengo.muzayedebackendv2.domain.entity.PointBenefit;
 import com.cengo.muzayedebackendv2.domain.request.PointBenefitUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.admin.PointBenefitAdminResponse;
-import com.cengo.muzayedebackendv2.domain.response.point.PointEarningOptionsResponse;
 import com.cengo.muzayedebackendv2.mapper.config.DefaultMapperConfiguration;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 
 import java.text.MessageFormat;
-import java.util.List;
 
 @Mapper(config = DefaultMapperConfiguration.class, uses = {PointBenefitActionMapper.class})
 public interface PointBenefitMapper {
