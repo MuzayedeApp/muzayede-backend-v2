@@ -8,19 +8,21 @@ import com.cengo.muzayedebackendv2.domain.request.UserUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.user.UserLoginResponse;
 import com.cengo.muzayedebackendv2.domain.response.user.UserProductResponse;
 import com.cengo.muzayedebackendv2.domain.response.user.UserResponse;
+import com.cengo.muzayedebackendv2.mapper.config.DefaultMapperConfiguration;
 import com.cengo.muzayedebackendv2.mapper.password.EncodedMapping;
 import com.cengo.muzayedebackendv2.mapper.password.PasswordEncoderMapper;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import org.mapstruct.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-
 import java.util.List;
 
 
-@Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = "spring", uses = {PasswordEncoderMapper.class})
+@Mapper(config = DefaultMapperConfiguration.class, uses = {PasswordEncoderMapper.class})
 public interface UserMapper {
+
     @Mapping(target = "password", qualifiedBy = EncodedMapping.class)
+    @Mapping(target = "point", constant = "0")
     User convertToUser(UserSaveRequest request);
 
     UserResponse convertToUserResponse(User user);
