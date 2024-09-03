@@ -1,5 +1,6 @@
 package com.cengo.muzayedebackendv2.domain.response.lot;
 
+import com.cengo.muzayedebackendv2.domain.entity.enums.AuctionState;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 
 import java.time.LocalDateTime;
@@ -23,5 +24,6 @@ public record LotAuctionResponse(
         Boolean isInWatchList,
         Integer bidCount,
         Integer currentPrice,
+        AuctionState auctionState,
         String bannerText
 ) { }
