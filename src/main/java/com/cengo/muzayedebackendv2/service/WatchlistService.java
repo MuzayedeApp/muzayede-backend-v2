@@ -10,7 +10,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
 import java.util.UUID;
+
+import static com.cengo.muzayedebackendv2.util.PageUtils.sortPage;
 
 @Service
 public class WatchlistService extends BaseEntityService<WatchList, WatchlistRepository> {
@@ -39,7 +42,8 @@ public class WatchlistService extends BaseEntityService<WatchList, WatchlistRepo
 
     public Page<LotWatchlistResponse> getUserWatchlist(UUID userId, Pageable pageable) {
         var watchLists = getRepository().findAllByUserId(userId, pageable);
-        return watchLists.map(watchList -> lotService.getLotWatchListResponse(watchList.getLotId(), watchList.getUserId()));
+        var unsortedResponse = watchLists.map(watchList -> lotService.getLotWatchListResponse(watchList.getLotId(), watchList.getUserId()));
+        return sortPage(unsortedResponse, Comparator.comparingInt(LotWatchlistResponse::lotNumber).reversed());
     }
 
     public Boolean existsByUserIdAndLotId(UUID userId, UUID lotId) {
