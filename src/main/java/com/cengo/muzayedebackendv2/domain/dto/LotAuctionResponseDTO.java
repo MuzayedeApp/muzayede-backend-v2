@@ -1,5 +1,6 @@
 package com.cengo.muzayedebackendv2.domain.dto;
 
+import com.cengo.muzayedebackendv2.domain.entity.enums.AuctionState;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import lombok.Builder;
 
@@ -18,6 +19,7 @@ public record LotAuctionResponseDTO(
         Boolean isInWatchList,
         Integer bidCount,
         String bannerText,
-        LocalDateTime saleStartTime
+        LocalDateTime saleStartTime,
+        AuctionState auctionState
 ) {
 }

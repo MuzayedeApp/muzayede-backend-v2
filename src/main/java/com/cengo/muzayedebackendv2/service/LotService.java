@@ -177,6 +177,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
                 .bidCount(bids.size())
                 .bannerText(bannerText)
                 .saleStartTime(auction.getStartTime())
+                .auctionState(auction.getState())
                 .build();
 
         return lotMapper.convertToLotAuctionResponse(lot, dto, auction.isCurrentAuction());
