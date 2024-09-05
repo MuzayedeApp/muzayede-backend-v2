@@ -2,9 +2,7 @@ package com.cengo.muzayedebackendv2.service;
 
 import com.cengo.muzayedebackendv2.config.offer.OfferInterval;
 import com.cengo.muzayedebackendv2.config.properties.AppProperties;
-import com.cengo.muzayedebackendv2.domain.dto.OfferWithBidsDTO;
-import com.cengo.muzayedebackendv2.domain.dto.SendBidInfoDTO;
-import com.cengo.muzayedebackendv2.domain.dto.SendNotificationDTO;
+import com.cengo.muzayedebackendv2.domain.dto.*;
 import com.cengo.muzayedebackendv2.domain.entity.Lot;
 import com.cengo.muzayedebackendv2.domain.entity.Offer;
 import com.cengo.muzayedebackendv2.domain.enums.NotificationType;
@@ -28,6 +26,7 @@ import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -165,6 +164,30 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
                 .offer(offer)
                 .associatedBids(associatedBids)
                 .build();
+    }
+
+    public NextOfferDTO getNextOffer(Optional<UUID> winnerOfferId) {
+        if (winnerOfferId.isPresent()) {
+            Offer offer = getById(winnerOfferId.get());
+            var nextBid = bidService.getNextBid(offer.getLotId(), offer.getUserId());
+            if (nextBid != null) {
+                var nextOffer = getById(nextBid.getOfferId());
+                return new NextOfferDTO(Optional.of(nextOffer), nextBid.getPrice());
+            }
+        }
+        return new NextOfferDTO(Optional.empty(), null);
+    }
+
+    public NextOfferDTO getNextOfferInfo(Optional<UUID> winnerOfferId) {
+        if (winnerOfferId.isPresent()) {
+            Offer offer = getById(winnerOfferId.get());
+            var nextBid = bidService.getNextBidInfo(offer.getLotId(), offer.getUserId());
+            if (nextBid != null) {
+                var nextOffer = getById(nextBid.getOfferId());
+                return new NextOfferDTO(Optional.of(nextOffer), nextBid.getPrice());
+            }
+        }
+        return new NextOfferDTO(Optional.empty(), null);
     }
 
 

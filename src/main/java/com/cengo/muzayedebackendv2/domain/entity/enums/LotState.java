@@ -6,8 +6,7 @@ public enum LotState {
     ON_SALE,
     SOLD,
     NOT_SOLD,
-    WAITING_FOR_APPROVAL,
-    WAITING_FOR_PAYMENT;
+    APPROVED;
 
 
     public Boolean isUpdatable() {
