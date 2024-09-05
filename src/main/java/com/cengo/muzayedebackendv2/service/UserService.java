@@ -106,6 +106,7 @@ public class UserService extends BaseEntityService<User, UserRepository> {
         verificationService.sendVerificationRequest(request);
     }
 
+    // TODO buradaki jargon komple buyer diye değiştirilebilir mi?
     public UserProductResponse getProductUserById(UUID userId) {
         if (userId == null){
             return null;

@@ -40,6 +40,11 @@ public class LotAdminController {
         return ResponseEntity.ok(lotService.transferOwner(lotId));
     }
 
+    @PostMapping("/{lotId}/cancel")
+    public ResponseEntity<LotAdminResponse> cancelSale(@PathVariable UUID lotId) {
+        return ResponseEntity.ok(lotService.cancelSale(lotId));
+    }
+
     @PutMapping("/{lotId}")
     public ResponseEntity<LotAdminResponse> update(@PathVariable UUID lotId,
                                               @RequestBody @Valid LotUpdateRequest lotUpdateRequest) {

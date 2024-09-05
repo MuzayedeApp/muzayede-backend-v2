@@ -13,6 +13,7 @@ import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminTransferResponse;
 import com.cengo.muzayedebackendv2.domain.response.bid.BidLotResponse;
 import com.cengo.muzayedebackendv2.domain.response.lot.*;
+import com.cengo.muzayedebackendv2.domain.response.user.UserProductResponse;
 import com.cengo.muzayedebackendv2.mapper.LotMapper;
 import com.cengo.muzayedebackendv2.repository.LotRepository;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
@@ -44,8 +45,9 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     private final AppProperties appProperties;
     private final WatchlistService watchlistService;
     private final AuctionService auctionService;
+    private final UserService userService;
 
-    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation, BidService bidService, @Lazy OfferService offerService, AppProperties appProperties, @Lazy WatchlistService watchlistService, @Lazy AuctionService auctionService) {
+    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation, BidService bidService, @Lazy OfferService offerService, AppProperties appProperties, @Lazy WatchlistService watchlistService, @Lazy AuctionService auctionService, UserService userService) {
         super(repository);
         this.artistService = artistService;
         this.assetService = assetService;
@@ -57,6 +59,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         this.appProperties = appProperties;
         this.watchlistService = watchlistService;
         this.auctionService = auctionService;
+        this.userService = userService;
     }
 
     @Transactional
@@ -71,19 +74,20 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         var mediaAssets = saveLotMediaImages(images, lot.getId());
         var artistName = artistService.getArtistById(lot.getArtistId()).fullName();
 
-        return lotMapper.convertToLotAdminResponse(lot, coverImageAsset, mediaAssets, artistName);
+        return lotMapper.convertToLotAdminResponse(lot, coverImageAsset, mediaAssets, artistName, null);
     }
 
     @Transactional
     public LotAdminResponse confirmSale(UUID lotId) {
         Lot lot = getById(lotId);
+        var buyer = getBuyer(lot);
 
         //TODO validation check
         //lot state check
 
         lot.setState(LotState.APPROVED);
 
-        return getLotAdminResponse(save(lot));
+        return getLotAdminResponse(save(lot), buyer);
     }
 
     @Transactional
@@ -91,20 +95,31 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         Lot lot = getById(lotId);
 
         //TODO validation check
+        // next offer yoksa zaten isteği kabul etmeyeceğiz ondan dolayı alttakı logic'i kaldırdım
         //lot state check
 
         var nextOfferDTO = offerService.getNextOffer(lot.getWinnerOfferId());
         var nextOffer = nextOfferDTO.offer();
-        if (nextOffer.isPresent()) {
-            var offer = nextOffer.get();
-            lot.setWinnerOfferId(offer.getId());
-            lot.setBuyerId(offer.getUserId());
-            lot.setFinalPrice(nextOfferDTO.price());
-        } else {
-            lot.setState(LotState.NOT_SOLD);
-        }
+        if(nextOffer.isEmpty()) throw new RuntimeException("move this logic to validation");
 
-        return getLotAdminResponse(save(lot));
+        var offer = nextOffer.get();
+        lot.setWinnerOfferId(offer.getId());
+        lot.setBuyerId(offer.getUserId());
+        lot.setFinalPrice(nextOfferDTO.price());
+
+        var buyer = offerService.getBuyer(offer);
+
+        return getLotAdminResponse(save(lot), buyer);
+    }
+
+    public LotAdminResponse cancelSale(UUID lotId){
+        Lot lot = getById(lotId);
+
+        // TODO validation
+
+        lot.setState(LotState.NOT_SOLD);
+        lot.setWinnerOfferId(null);
+        return getLotAdminResponse(save(lot), null);
     }
 
     @Transactional
@@ -126,7 +141,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
 
         lotMapper.updateLot(lot, lotUpdateRequest);
 
-        return getLotAdminResponse(save(lot));
+        return getLotAdminResponse(save(lot), null);
     }
 
     @Transactional
@@ -139,12 +154,12 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     }
 
     public LotAdminResponse adminGetLotById(UUID lotId) {
-        return getLotAdminResponse(getById(lotId));
+        return getLotAdminResponse(getById(lotId), null);
     }
 
     public Page<LotAdminResponse> adminGetLotsByAuctionId(UUID auctionId, Pageable pageable) {
         var lots = getRepository().findAllByAuctionIdOrderByLotNumber(auctionId, pageable);
-        return lots.map(this::getLotAdminResponse);
+        return lots.map(it -> getLotAdminResponse(it, null));
     }
 
     public Lot getLotById(UUID lotId) {
@@ -339,12 +354,12 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     }
 
 
-    private LotAdminResponse getLotAdminResponse(Lot lot) {
+    private LotAdminResponse getLotAdminResponse(Lot lot, UserProductResponse buyer) {
         var coverImageAsset = assetService.getAssetByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_COVER);
         var mediaAssets = assetService.getAssetsByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_MEDIA);
         var artistName = artistService.getArtistById(lot.getArtistId()).fullName();
 
-        return lotMapper.convertToLotAdminResponse(lot, coverImageAsset, mediaAssets, artistName);
+        return lotMapper.convertToLotAdminResponse(lot, coverImageAsset, mediaAssets, artistName, buyer);
     }
 
     private AssetResponse saveLotCoverImage(MultipartFile coverImage, UUID lotId) {
@@ -372,5 +387,8 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         return assetService.saveAssets(assetsToSave);
     }
 
-
+    private UserProductResponse getBuyer(Lot lot){
+        var winnerUserId = lot.getWinnerOfferId().map(offerService::getUserId);
+        return winnerUserId.map(userService::getProductUserById).orElse(null);
+    }
 }

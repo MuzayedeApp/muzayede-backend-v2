@@ -4,11 +4,13 @@ import com.cengo.muzayedebackendv2.domain.dto.LotAuctionResponseDTO;
 import com.cengo.muzayedebackendv2.domain.dto.LotResponseDTO;
 import com.cengo.muzayedebackendv2.domain.dto.LotWatchlistResponseDTO;
 import com.cengo.muzayedebackendv2.domain.entity.Lot;
+import com.cengo.muzayedebackendv2.domain.entity.User;
 import com.cengo.muzayedebackendv2.domain.request.LotSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.lot.*;
+import com.cengo.muzayedebackendv2.domain.response.user.UserProductResponse;
 import com.cengo.muzayedebackendv2.mapper.config.DefaultMapperConfiguration;
 import org.mapstruct.*;
 import java.time.LocalDateTime;
@@ -16,15 +18,17 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-@Mapper(config = DefaultMapperConfiguration.class, uses = LotOfferResponseMapper.class)
+@Mapper(config = DefaultMapperConfiguration.class, uses = {LotOfferResponseMapper.class})
 public interface LotMapper {
 
     Lot convertToLot(LotSaveRequest request);
 
     @Mapping(target = "id", source = "lot.id")
     @Mapping(target = "winnerOfferId", source = "lot.winnerOfferId", qualifiedByName = "mapWinner")
+    @Mapping(target = "name", source = "lot.name")
+    @Mapping(target = "isTransferEnabled", constant = "true")
     LotAdminResponse convertToLotAdminResponse(Lot lot, AssetResponse coverImage,
-                                                List<AssetResponse> mediaAssets, String artistName);
+                                               List<AssetResponse> mediaAssets, String artistName, UserProductResponse buyer);
 
     LotResponse convertToLotResponse(Lot lot, LotResponseDTO dto);
 

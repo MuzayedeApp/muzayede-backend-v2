@@ -2,6 +2,7 @@ package com.cengo.muzayedebackendv2.domain.response.admin;
 
 import com.cengo.muzayedebackendv2.domain.entity.enums.LotState;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
+import com.cengo.muzayedebackendv2.domain.response.user.UserProductResponse;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,6 +24,8 @@ public record LotAdminResponse(
         LocalDateTime extendedEndTime,
         UUID winnerOfferId,
         AssetResponse coverImage,
-        List<AssetResponse> mediaAssets
+        List<AssetResponse> mediaAssets,
+        UserProductResponse buyer,
+        Boolean isTransferEnabled
 ) {
 }

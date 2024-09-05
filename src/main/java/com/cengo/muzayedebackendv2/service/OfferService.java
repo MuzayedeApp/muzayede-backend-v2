@@ -11,6 +11,7 @@ import com.cengo.muzayedebackendv2.domain.message.NewOfferGivenMessage;
 import com.cengo.muzayedebackendv2.domain.request.OfferRequest;
 import com.cengo.muzayedebackendv2.domain.response.SaveOfferResponse;
 import com.cengo.muzayedebackendv2.domain.response.PriceOptionsResponse;
+import com.cengo.muzayedebackendv2.domain.response.user.UserProductResponse;
 import com.cengo.muzayedebackendv2.exception.BidConflictException;
 import com.cengo.muzayedebackendv2.mapper.BidMapper;
 import com.cengo.muzayedebackendv2.mapper.OfferMapper;
@@ -224,5 +225,9 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
 
     private SaveOfferResponse getFailedOfferResponse(){
         return new SaveOfferResponse(false, UNSUCCESSFUL_BID_MESSAGE);
+    }
+
+    public UserProductResponse getBuyer(Offer offer){
+        return userService.getProductUserById(offer.getUserId());
     }
 }

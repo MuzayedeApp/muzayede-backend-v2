@@ -6,6 +6,8 @@ public enum LotState {
     ON_SALE,
     SOLD,
     NOT_SOLD,
+    // TODO bence satış iptallerinde bunu koyabiliriz
+    SALE_CANCELLED,
     APPROVED;
 
 
