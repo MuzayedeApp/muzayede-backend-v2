@@ -10,6 +10,7 @@ import com.cengo.muzayedebackendv2.domain.request.LotSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminTransferResponse;
 import com.cengo.muzayedebackendv2.domain.response.bid.BidLotResponse;
 import com.cengo.muzayedebackendv2.domain.response.lot.*;
 import com.cengo.muzayedebackendv2.mapper.LotMapper;
@@ -71,6 +72,50 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         var artistName = artistService.getArtistById(lot.getArtistId()).fullName();
 
         return lotMapper.convertToLotAdminResponse(lot, coverImageAsset, mediaAssets, artistName);
+    }
+
+    @Transactional
+    public LotAdminResponse confirmSale(UUID lotId) {
+        Lot lot = getById(lotId);
+
+        //TODO validation check
+        //lot state check
+
+        lot.setState(LotState.APPROVED);
+
+        return getLotAdminResponse(save(lot));
+    }
+
+    @Transactional
+    public LotAdminResponse transferOwner(UUID lotId) {
+        Lot lot = getById(lotId);
+
+        //TODO validation check
+        //lot state check
+
+        var nextOfferDTO = offerService.getNextOffer(lot.getWinnerOfferId());
+        var nextOffer = nextOfferDTO.offer();
+        if (nextOffer.isPresent()) {
+            var offer = nextOffer.get();
+            lot.setWinnerOfferId(offer.getId());
+            lot.setBuyerId(offer.getUserId());
+            lot.setFinalPrice(nextOfferDTO.price());
+        } else {
+            lot.setState(LotState.NOT_SOLD);
+        }
+
+        return getLotAdminResponse(save(lot));
+    }
+
+    @Transactional
+    public LotAdminTransferResponse getTransferInfo(UUID lotId) {
+        Lot lot = getById(lotId);
+
+        //TODO validation check
+        //lot state check
+
+        var nextOffer = offerService.getNextOfferInfo(lot.getWinnerOfferId());
+        return new LotAdminTransferResponse(nextOffer.price());
     }
 
     @Transactional

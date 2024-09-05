@@ -48,4 +48,13 @@ public class BidService extends BaseEntityService<Bid, BidRepository> {
                     return bidMapper.convertToBidLotResponse(bid, "******");
                 }).toList();
     }
+
+    public Bid getNextBid(UUID lotId, UUID userId) {
+        getRepository().deleteAllByLotIdAndUserId(lotId, userId);
+        return getRepository().findFirstByLotIdOrderByPriceDesc(lotId);
+    }
+
+    public Bid getNextBidInfo(UUID lotId, UUID userId) {
+        return getRepository().findFirstByLotIdAndUserIdNotOrderByPriceDesc(lotId, userId);
+    }
 }

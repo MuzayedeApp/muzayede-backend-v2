@@ -11,7 +11,14 @@ import java.util.UUID;
 public interface BidRepository extends JpaRepository<Bid, UUID> {
     List<Bid> findAllByLotIdOrderByCreateDate(UUID lotId);
 
+    Bid findFirstByLotIdOrderByPriceDesc(UUID lotId);
+
+    Bid findFirstByLotIdAndUserIdNotOrderByPriceDesc(UUID lotId, UUID userId);
+
     List<Bid> findAllByOfferId(UUID offerId);
 
     long countByLotId(UUID lotId);
+
+    void deleteAllByLotIdAndUserId(UUID lotId, UUID userId);
+
 }
