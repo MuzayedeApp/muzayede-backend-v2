@@ -364,7 +364,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     private LotAdminSaleResponse getLotSaleResponse(Lot lot) {
         var lotAdminResponse = getLotAdminResponse(lot);
         var buyer = getBuyer(lot);
-        var isTransferEnabled = true; //TODO logic ekle
+        var isTransferEnabled = offerService.isNextOfferExists(lot.getWinnerOfferId().get());
 
         return lotMapper.convertToLotAdminSaleResponse(lotAdminResponse, buyer, isTransferEnabled);
     }
