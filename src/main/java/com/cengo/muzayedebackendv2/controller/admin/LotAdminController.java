@@ -4,6 +4,7 @@ import com.cengo.muzayedebackendv2.domain.request.LotSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminTransferResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.LotSaleResponse;
 import com.cengo.muzayedebackendv2.security.permission.AdminRole;
 import com.cengo.muzayedebackendv2.service.LotService;
 import jakarta.validation.Valid;
@@ -31,17 +32,17 @@ public class LotAdminController {
     }
 
     @PostMapping("/{lotId}/confirm")
-    public ResponseEntity<LotAdminResponse> confirmSale(@PathVariable UUID lotId) {
+    public ResponseEntity<LotSaleResponse> confirmSale(@PathVariable UUID lotId) {
         return ResponseEntity.ok(lotService.confirmSale(lotId));
     }
 
     @PostMapping("/{lotId}/transfer")
-    public ResponseEntity<LotAdminResponse> transfer(@PathVariable UUID lotId) {
+    public ResponseEntity<LotSaleResponse> transfer(@PathVariable UUID lotId) {
         return ResponseEntity.ok(lotService.transferOwner(lotId));
     }
 
     @PostMapping("/{lotId}/cancel")
-    public ResponseEntity<LotAdminResponse> cancelSale(@PathVariable UUID lotId) {
+    public ResponseEntity<LotSaleResponse> cancelSale(@PathVariable UUID lotId) {
         return ResponseEntity.ok(lotService.cancelSale(lotId));
     }
 

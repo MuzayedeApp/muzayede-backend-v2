@@ -11,9 +11,10 @@ import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminTransferResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.LotSaleResponse;
 import com.cengo.muzayedebackendv2.domain.response.bid.BidLotResponse;
 import com.cengo.muzayedebackendv2.domain.response.lot.*;
-import com.cengo.muzayedebackendv2.domain.response.user.UserProductResponse;
+import com.cengo.muzayedebackendv2.domain.response.user.UserBuyerResponse;
 import com.cengo.muzayedebackendv2.mapper.LotMapper;
 import com.cengo.muzayedebackendv2.repository.LotRepository;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
@@ -74,24 +75,23 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         var mediaAssets = saveLotMediaImages(images, lot.getId());
         var artistName = artistService.getArtistById(lot.getArtistId()).fullName();
 
-        return lotMapper.convertToLotAdminResponse(lot, coverImageAsset, mediaAssets, artistName, null);
+        return lotMapper.convertToLotAdminResponse(lot, coverImageAsset, mediaAssets, artistName);
     }
 
     @Transactional
-    public LotAdminResponse confirmSale(UUID lotId) {
+    public LotSaleResponse confirmSale(UUID lotId) {
         Lot lot = getById(lotId);
-        var buyer = getBuyer(lot);
 
         //TODO validation check
         //lot state check
 
         lot.setState(LotState.APPROVED);
 
-        return getLotAdminResponse(save(lot), buyer);
+        return getLotSaleResponse(save(lot));
     }
 
     @Transactional
-    public LotAdminResponse transferOwner(UUID lotId) {
+    public LotSaleResponse transferOwner(UUID lotId) {
         Lot lot = getById(lotId);
 
         //TODO validation check
@@ -107,22 +107,20 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         lot.setBuyerId(offer.getUserId());
         lot.setFinalPrice(nextOfferDTO.price());
 
-        var buyer = offerService.getBuyer(offer);
-
-        return getLotAdminResponse(save(lot), buyer);
+        return getLotSaleResponse(save(lot));
     }
 
-    public LotAdminResponse cancelSale(UUID lotId){
+    public LotSaleResponse cancelSale(UUID lotId){
         Lot lot = getById(lotId);
 
         // TODO validation
 
         lot.setState(LotState.NOT_SOLD);
         lot.setWinnerOfferId(null);
-        return getLotAdminResponse(save(lot), null);
+
+        return getLotSaleResponse(save(lot));
     }
 
-    @Transactional
     public LotAdminTransferResponse getTransferInfo(UUID lotId) {
         Lot lot = getById(lotId);
 
@@ -141,7 +139,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
 
         lotMapper.updateLot(lot, lotUpdateRequest);
 
-        return getLotAdminResponse(save(lot), null);
+        return getLotAdminResponse(save(lot));
     }
 
     @Transactional
@@ -154,12 +152,12 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     }
 
     public LotAdminResponse adminGetLotById(UUID lotId) {
-        return getLotAdminResponse(getById(lotId), null);
+        return getLotAdminResponse(getById(lotId));
     }
 
     public Page<LotAdminResponse> adminGetLotsByAuctionId(UUID auctionId, Pageable pageable) {
         var lots = getRepository().findAllByAuctionIdOrderByLotNumber(auctionId, pageable);
-        return lots.map(it -> getLotAdminResponse(it, null));
+        return lots.map(this::getLotAdminResponse);
     }
 
     public Lot getLotById(UUID lotId) {
@@ -354,12 +352,20 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     }
 
 
-    private LotAdminResponse getLotAdminResponse(Lot lot, UserProductResponse buyer) {
+    private LotSaleResponse getLotSaleResponse(Lot lot) {
+        var lotAdminResponse = getLotAdminResponse(lot);
+        var buyer = getBuyer(lot);
+        var isTransferEnabled = true; //TODO logic ekle
+
+        return lotMapper.convertToLotSaleResponse(lotAdminResponse, buyer, isTransferEnabled);
+    }
+
+    private LotAdminResponse getLotAdminResponse(Lot lot) {
         var coverImageAsset = assetService.getAssetByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_COVER);
         var mediaAssets = assetService.getAssetsByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_MEDIA);
         var artistName = artistService.getArtistById(lot.getArtistId()).fullName();
 
-        return lotMapper.convertToLotAdminResponse(lot, coverImageAsset, mediaAssets, artistName, buyer);
+        return lotMapper.convertToLotAdminResponse(lot, coverImageAsset, mediaAssets, artistName);
     }
 
     private AssetResponse saveLotCoverImage(MultipartFile coverImage, UUID lotId) {
@@ -387,8 +393,8 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         return assetService.saveAssets(assetsToSave);
     }
 
-    private UserProductResponse getBuyer(Lot lot){
+    private UserBuyerResponse getBuyer(Lot lot){
         var winnerUserId = lot.getWinnerOfferId().map(offerService::getUserId);
-        return winnerUserId.map(userService::getProductUserById).orElse(null);
+        return winnerUserId.map(userService::getBuyerUserById).orElse(null);
     }
 }
