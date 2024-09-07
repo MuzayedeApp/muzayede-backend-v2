@@ -2,7 +2,7 @@ package com.cengo.muzayedebackendv2.domain.response.admin;
 
 import com.cengo.muzayedebackendv2.domain.entity.enums.ProductState;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
-import com.cengo.muzayedebackendv2.domain.response.user.UserProductResponse;
+import com.cengo.muzayedebackendv2.domain.response.user.UserBuyerResponse;
 
 import java.util.List;
 import java.util.UUID;
@@ -15,8 +15,8 @@ public record ProductAdminResponse(
         ProductState state,
         String category,
         UUID artistId,
-        UserProductResponse requester,
-        UserProductResponse buyer,
+        UserBuyerResponse requester,
+        UserBuyerResponse buyer,
         String artistName,
         AssetResponse coverImage,
         List<AssetResponse> mediaAssets

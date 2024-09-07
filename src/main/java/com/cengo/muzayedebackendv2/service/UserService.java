@@ -7,7 +7,7 @@ import com.cengo.muzayedebackendv2.domain.request.UserSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.UserUpdatePasswordRequest;
 import com.cengo.muzayedebackendv2.domain.request.UserUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.user.UserLoginResponse;
-import com.cengo.muzayedebackendv2.domain.response.user.UserProductResponse;
+import com.cengo.muzayedebackendv2.domain.response.user.UserBuyerResponse;
 import com.cengo.muzayedebackendv2.domain.response.user.UserResponse;
 import com.cengo.muzayedebackendv2.exception.BadRequestException;
 import com.cengo.muzayedebackendv2.exception.message.LoginErrorMessage;
@@ -107,11 +107,11 @@ public class UserService extends BaseEntityService<User, UserRepository> {
     }
 
     // TODO buradaki jargon komple buyer diye değiştirilebilir mi?
-    public UserProductResponse getProductUserById(UUID userId) {
+    public UserBuyerResponse getProductUserById(UUID userId) {
         if (userId == null){
             return null;
         }
-        return userMapper.convertToUserProductResponse(getById(userId));
+        return userMapper.convertToUserBuyerResponse(getById(userId));
     }
 
     public void loadPoint(UUID userId, int pointAmount){

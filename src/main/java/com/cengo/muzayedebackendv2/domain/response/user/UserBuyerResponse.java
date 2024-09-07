@@ -1,6 +1,6 @@
 package com.cengo.muzayedebackendv2.domain.response.user;
 
-public record UserProductResponse(
+public record UserBuyerResponse(
         String name,
         String surname,
         String email,
