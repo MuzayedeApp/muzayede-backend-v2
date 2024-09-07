@@ -8,7 +8,7 @@ import com.cengo.muzayedebackendv2.domain.request.LotSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
-import com.cengo.muzayedebackendv2.domain.response.admin.LotSaleResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminSaleResponse;
 import com.cengo.muzayedebackendv2.domain.response.lot.*;
 import com.cengo.muzayedebackendv2.domain.response.user.UserBuyerResponse;
 import com.cengo.muzayedebackendv2.mapper.config.DefaultMapperConfiguration;
@@ -29,8 +29,8 @@ public interface LotMapper {
     LotAdminResponse convertToLotAdminResponse(Lot lot, AssetResponse coverImage,
                                                List<AssetResponse> mediaAssets, String artistName);
 
-    LotSaleResponse convertToLotSaleResponse(LotAdminResponse lot, UserBuyerResponse buyer,
-                                             Boolean isTransferEnabled);
+    LotAdminSaleResponse convertToLotAdminSaleResponse(LotAdminResponse lot, UserBuyerResponse buyer,
+                                                       Boolean isTransferEnabled);
 
     LotResponse convertToLotResponse(Lot lot, LotResponseDTO dto);
 

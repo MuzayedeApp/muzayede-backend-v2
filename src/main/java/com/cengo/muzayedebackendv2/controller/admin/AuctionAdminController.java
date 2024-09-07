@@ -2,9 +2,7 @@ package com.cengo.muzayedebackendv2.controller.admin;
 
 import com.cengo.muzayedebackendv2.domain.request.AuctionSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.AuctionUpdateRequest;
-import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminListResponse;
-import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminResponse;
-import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.*;
 import com.cengo.muzayedebackendv2.security.permission.AdminRole;
 import com.cengo.muzayedebackendv2.service.AuctionService;
 import jakarta.validation.Valid;
@@ -72,5 +70,10 @@ public class AuctionAdminController {
     @GetMapping("/{auctionId}/lots")
     public ResponseEntity<Page<LotAdminResponse>> getAuctionLots(@PathVariable UUID auctionId, Pageable pageable) {
         return ResponseEntity.ok(auctionService.adminGetAuctionLots(auctionId, pageable));
+    }
+
+    @GetMapping("/{auctionId}/sales")
+    public ResponseEntity<Page<LotAdminSaleResponse>> getAuctionSales(@PathVariable UUID auctionId, Pageable pageable) {
+        return ResponseEntity.ok(auctionService.adminGetAuctionSales(auctionId, pageable));
     }
 }

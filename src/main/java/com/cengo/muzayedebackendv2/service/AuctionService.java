@@ -7,9 +7,7 @@ import com.cengo.muzayedebackendv2.domain.entity.enums.AuctionState;
 import com.cengo.muzayedebackendv2.domain.request.AuctionSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.AuctionUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
-import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminListResponse;
-import com.cengo.muzayedebackendv2.domain.response.admin.AuctionAdminResponse;
-import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.*;
 import com.cengo.muzayedebackendv2.domain.response.auction.AuctionListResponse;
 import com.cengo.muzayedebackendv2.domain.response.auction.AuctionResponse;
 import com.cengo.muzayedebackendv2.domain.response.auction.AuctionWinningResponse;
@@ -169,6 +167,10 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
 
     public Page<LotAdminResponse> adminGetAuctionLots(UUID auctionId, Pageable pageable) {
         return lotService.adminGetLotsByAuctionId(auctionId, pageable);
+    }
+
+    public Page<LotAdminSaleResponse> adminGetAuctionSales(UUID auctionId, Pageable pageable) {
+        return lotService.adminGetSalesByAuctionId(auctionId, pageable);
     }
 
     public AuctionListResponse getCurrentAuctionResponse() {

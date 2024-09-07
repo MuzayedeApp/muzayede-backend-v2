@@ -11,7 +11,7 @@ import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminTransferResponse;
-import com.cengo.muzayedebackendv2.domain.response.admin.LotSaleResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminSaleResponse;
 import com.cengo.muzayedebackendv2.domain.response.bid.BidLotResponse;
 import com.cengo.muzayedebackendv2.domain.response.lot.*;
 import com.cengo.muzayedebackendv2.domain.response.user.UserBuyerResponse;
@@ -79,7 +79,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     }
 
     @Transactional
-    public LotSaleResponse confirmSale(UUID lotId) {
+    public LotAdminSaleResponse confirmSale(UUID lotId) {
         Lot lot = getById(lotId);
 
         //TODO validation check
@@ -91,7 +91,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     }
 
     @Transactional
-    public LotSaleResponse transferOwner(UUID lotId) {
+    public LotAdminSaleResponse transferOwner(UUID lotId) {
         Lot lot = getById(lotId);
 
         //TODO validation check
@@ -110,7 +110,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         return getLotSaleResponse(save(lot));
     }
 
-    public LotSaleResponse cancelSale(UUID lotId){
+    public LotAdminSaleResponse cancelSale(UUID lotId){
         Lot lot = getById(lotId);
 
         // TODO validation
@@ -158,6 +158,11 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     public Page<LotAdminResponse> adminGetLotsByAuctionId(UUID auctionId, Pageable pageable) {
         var lots = getRepository().findAllByAuctionIdOrderByLotNumber(auctionId, pageable);
         return lots.map(this::getLotAdminResponse);
+    }
+
+    public Page<LotAdminSaleResponse> adminGetSalesByAuctionId(UUID auctionId, Pageable pageable) {
+        var lots = getRepository().findAllByAuctionIdOrderByLotNumber(auctionId, pageable);
+        return lots.map(this::getLotSaleResponse);
     }
 
     public Lot getLotById(UUID lotId) {
@@ -352,12 +357,12 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     }
 
 
-    private LotSaleResponse getLotSaleResponse(Lot lot) {
+    private LotAdminSaleResponse getLotSaleResponse(Lot lot) {
         var lotAdminResponse = getLotAdminResponse(lot);
         var buyer = getBuyer(lot);
         var isTransferEnabled = true; //TODO logic ekle
 
-        return lotMapper.convertToLotSaleResponse(lotAdminResponse, buyer, isTransferEnabled);
+        return lotMapper.convertToLotAdminSaleResponse(lotAdminResponse, buyer, isTransferEnabled);
     }
 
     private LotAdminResponse getLotAdminResponse(Lot lot) {
