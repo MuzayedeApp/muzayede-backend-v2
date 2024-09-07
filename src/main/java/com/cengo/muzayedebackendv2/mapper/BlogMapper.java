@@ -18,10 +18,12 @@ public interface BlogMapper {
     @Mapping(target = "content", source = "content", qualifiedByName = "mapStringToByteArray")
     void updateBlog(@MappingTarget Blog blog, BlogUpdateRequest request);
 
-    @Mapping(target = "content", source = "content", qualifiedByName = "mapByteArrayToString")
+    @Mapping(target = "id", source = "blog.id")
+    @Mapping(target = "content", source = "blog.content", qualifiedByName = "mapByteArrayToString")
     BlogResponse convertToBlogResponse(Blog blog, AssetResponse coverImage);
 
-    @Mapping(target = "content", source = "content", qualifiedByName = "mapByteArrayToString")
+    @Mapping(target = "id", source = "blog.id")
+    @Mapping(target = "content", source = "blog.content", qualifiedByName = "mapByteArrayToString")
     BlogAdminResponse convertToBlogAdminResponse(Blog blog, AssetResponse coverImage);
 
     BlogAdminListResponse convertToBlogAdminListResponse(Blog blog);

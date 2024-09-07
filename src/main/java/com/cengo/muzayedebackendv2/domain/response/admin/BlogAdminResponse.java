@@ -5,7 +5,7 @@ import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import java.util.UUID;
 
 public record BlogAdminResponse(
-        UUID blogId,
+        UUID id,
         String content,
         String name,
         String keywords,
