@@ -188,8 +188,8 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
         var coverImageAsset = assetService.getAssetByReferenceIdAndType(product.getId(), AssetDomainType.PRODUCT_COVER);
         var mediaAssets = assetService.getAssetsByReferenceIdAndType(product.getId(), AssetDomainType.PRODUCT_MEDIA);
         var artistName = artistService.getArtistById(product.getArtistId()).fullName();
-        var requester = userService.getProductUserById(product.getRequesterId());
-        var buyer = userService.getProductUserById(product.getBuyerId());
+        var requester = userService.getBuyerUserById(product.getRequesterId());
+        var buyer = userService.getBuyerUserById(product.getBuyerId());
 
         return productMapper.convertToProductAdminResponse(product, coverImageAsset, mediaAssets, artistName, requester, buyer);
     }
