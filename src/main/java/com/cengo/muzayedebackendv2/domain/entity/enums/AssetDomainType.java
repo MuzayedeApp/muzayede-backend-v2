@@ -10,7 +10,8 @@ public enum AssetDomainType {
     LOT_MEDIA(true, AssetMimeType.IMAGE, AssetMimeType.VIDEO),
     PRODUCT_COVER(false, AssetMimeType.IMAGE),
     PRODUCT_MEDIA(true, AssetMimeType.IMAGE, AssetMimeType.VIDEO),
-    AUCTION_COVER_IMAGE(false, AssetMimeType.IMAGE);
+    AUCTION_COVER_IMAGE(false, AssetMimeType.IMAGE),
+    BLOG_COVER(false, AssetMimeType.IMAGE);
 
 
     private final Boolean deletable;

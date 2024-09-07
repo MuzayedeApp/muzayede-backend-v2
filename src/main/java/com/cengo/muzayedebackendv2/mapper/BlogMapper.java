@@ -3,6 +3,7 @@ package com.cengo.muzayedebackendv2.mapper;
 import com.cengo.muzayedebackendv2.domain.entity.Blog;
 import com.cengo.muzayedebackendv2.domain.request.BlogSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.BlogUpdateRequest;
+import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.BlogAdminListResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.BlogAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.blog.BlogResponse;
@@ -18,10 +19,10 @@ public interface BlogMapper {
     void updateBlog(@MappingTarget Blog blog, BlogUpdateRequest request);
 
     @Mapping(target = "content", source = "content", qualifiedByName = "mapByteArrayToString")
-    BlogResponse convertToBlogResponse(Blog blog);
+    BlogResponse convertToBlogResponse(Blog blog, AssetResponse coverImage);
 
     @Mapping(target = "content", source = "content", qualifiedByName = "mapByteArrayToString")
-    BlogAdminResponse convertToBlogAdminResponse(Blog blog);
+    BlogAdminResponse convertToBlogAdminResponse(Blog blog, AssetResponse coverImage);
 
     BlogAdminListResponse convertToBlogAdminListResponse(Blog blog);
 

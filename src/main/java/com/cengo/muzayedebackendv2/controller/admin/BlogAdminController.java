@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.UUID;
 
@@ -23,8 +24,9 @@ public class BlogAdminController {
     private final BlogService blogService;
 
     @PostMapping
-    public ResponseEntity<BlogAdminResponse> save(@RequestBody BlogSaveRequest blogSaveRequest) {
-        return ResponseEntity.ok(blogService.saveBlog(blogSaveRequest));
+    public ResponseEntity<BlogAdminResponse> save(@RequestPart @Valid BlogSaveRequest blogSaveRequest,
+                                                  @RequestPart(required = false) MultipartFile coverImage) {
+        return ResponseEntity.ok(blogService.saveBlog(blogSaveRequest, coverImage));
     }
 
     @PutMapping("/{blogId}")

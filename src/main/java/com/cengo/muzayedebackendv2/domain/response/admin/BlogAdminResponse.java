@@ -1,5 +1,7 @@
 package com.cengo.muzayedebackendv2.domain.response.admin;
 
+import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
+
 import java.util.UUID;
 
 public record BlogAdminResponse(
@@ -8,6 +10,7 @@ public record BlogAdminResponse(
         String name,
         String keywords,
         String metaDescription,
-        String pageTitle
+        String pageTitle,
+        AssetResponse coverImage
 ) {
 }
