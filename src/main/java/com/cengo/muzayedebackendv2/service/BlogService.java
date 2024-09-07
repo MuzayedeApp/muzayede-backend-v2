@@ -66,7 +66,10 @@ public class BlogService extends BaseEntityService<Blog, BlogRepository> {
 
     public Page<BlogAdminListResponse> adminGetAllBlogs(Pageable pageable) {
         Page<Blog> blogs = findAll(pageable);
-        return blogs.map(blogMapper::convertToBlogAdminListResponse);
+        return blogs.map(blog -> {
+            var coverImage = assetService.getAssetByReferenceIdAndType(blog.getId(), AssetDomainType.BLOG_COVER);
+            return blogMapper.convertToBlogAdminListResponse(blog, coverImage);
+        });
     }
 
     public Page<BlogResponse> getAllBlogs(Pageable pageable) {

@@ -6,6 +6,7 @@ import com.cengo.muzayedebackendv2.domain.request.UserSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.UserUpdatePasswordRequest;
 import com.cengo.muzayedebackendv2.domain.request.UserUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.lot.LotWinningResponse;
+import com.cengo.muzayedebackendv2.domain.response.product.ProductOrderResponse;
 import com.cengo.muzayedebackendv2.domain.response.user.UserResponse;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.security.permission.PermitAll;
@@ -32,6 +33,7 @@ public class UserController {
     private final WatchlistService watchlistService;
     private final AuctionService auctionService;
     private final LotService lotService;
+    private final ProductService productService;
 
     @PermitAll
     @PostMapping
@@ -69,6 +71,12 @@ public class UserController {
     @GetMapping("/winnings")
     public ResponseEntity<List<AuctionWinningResponse>> getWinnings(@AuthenticationPrincipal UserPrincipal user){
         return ResponseEntity.ok(auctionService.getUserWinnings(user.getUserId()));
+    }
+
+    @UserRole
+    @GetMapping("/orders")
+    public ResponseEntity<List<ProductOrderResponse>> getOrders(@AuthenticationPrincipal UserPrincipal user){
+        return ResponseEntity.ok(productService.getUserOrders(user.getUserId()));
     }
 
     @UserRole
