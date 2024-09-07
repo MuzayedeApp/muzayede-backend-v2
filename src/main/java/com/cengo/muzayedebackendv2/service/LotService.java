@@ -211,6 +211,10 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         return lots.map(lot -> getLotAuctionResponse(lot, user, auction));
     }
 
+    public List<Lot> getLotEntitiesByAuctionId(UUID auctionId){
+        return getRepository().findAllByAuctionId(auctionId);
+    }
+
     private LotAuctionResponse getLotAuctionResponse(Lot lot, UserPrincipal user, Auction auction) {
         var bids = bidService.getAllBidsByLotId(lot.getId());
 

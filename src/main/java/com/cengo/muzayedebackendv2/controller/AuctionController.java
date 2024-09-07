@@ -1,5 +1,6 @@
 package com.cengo.muzayedebackendv2.controller;
 
+import com.cengo.muzayedebackendv2.domain.response.artist.ArtistListAuctionResponse;
 import com.cengo.muzayedebackendv2.domain.response.auction.AuctionListResponse;
 import com.cengo.muzayedebackendv2.domain.response.auction.AuctionResponse;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
@@ -12,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 
@@ -46,5 +48,11 @@ public class AuctionController {
                                                           @PathVariable UUID auctionId,
                                                           Pageable pageable) {
         return ResponseEntity.ok(auctionService.getAuctionLots(auctionId, user, pageable));
+    }
+
+    @PermitAll
+    @GetMapping("/{auctionId}/artists")
+    public ResponseEntity<List<ArtistListAuctionResponse>> getAuctionArtists(UUID auctionId){
+        return ResponseEntity.ok(auctionService.getArtistsOfAuction(auctionId));
     }
 }

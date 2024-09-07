@@ -1,5 +1,6 @@
 package com.cengo.muzayedebackendv2.service;
 
+import com.cengo.muzayedebackendv2.domain.dto.ArtistNameDTO;
 import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
 import com.cengo.muzayedebackendv2.domain.dto.SaveVideoDTO;
 import com.cengo.muzayedebackendv2.domain.entity.Artist;
@@ -11,10 +12,7 @@ import com.cengo.muzayedebackendv2.domain.response.*;
 import com.cengo.muzayedebackendv2.domain.response.admin.ArtistAdminListResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.ArtistAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.ArtistAdminNameResponse;
-import com.cengo.muzayedebackendv2.domain.response.artist.ArtistListResponse;
-import com.cengo.muzayedebackendv2.domain.response.artist.ArtistLotResponse;
-import com.cengo.muzayedebackendv2.domain.response.artist.ArtistResponse;
-import com.cengo.muzayedebackendv2.domain.response.artist.ArtistVideoResponse;
+import com.cengo.muzayedebackendv2.domain.response.artist.*;
 import com.cengo.muzayedebackendv2.mapper.ArtistMapper;
 import com.cengo.muzayedebackendv2.repository.ArtistRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
@@ -114,6 +112,7 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
 
     @Transactional
     public List<ArtistAdminNameResponse> adminGetArtistNames() {
+        // TODO bunu dto'dan alalım
         var artists = getRepository().findAllByOrderByFullName();
         return artists.stream().map(artistMapper::convertToArtistNameResponse).toList();
     }
@@ -134,6 +133,10 @@ public class ArtistService extends BaseEntityService<Artist, ArtistRepository> {
                     var profileImageAsset = assetService.getAssetByReferenceIdAndType(artist.getId(), AssetDomainType.ARTIST_PROFILE);
                     return artistMapper.convertToArtistListResponse(artist, profileImageAsset);
                 });
+    }
+
+    public List<ArtistNameDTO> getArtistNameInfo(Iterable<UUID> artistIds){
+        return getRepository().findNameInfoByIdsOrderByName(artistIds);
     }
 
     public ArtistLotResponse getArtistInfo(UUID artistId) {

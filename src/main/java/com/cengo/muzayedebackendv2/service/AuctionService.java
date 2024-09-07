@@ -2,12 +2,14 @@ package com.cengo.muzayedebackendv2.service;
 
 import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
 import com.cengo.muzayedebackendv2.domain.entity.Auction;
+import com.cengo.muzayedebackendv2.domain.entity.Lot;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AuctionState;
 import com.cengo.muzayedebackendv2.domain.request.AuctionSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.AuctionUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.*;
+import com.cengo.muzayedebackendv2.domain.response.artist.ArtistListAuctionResponse;
 import com.cengo.muzayedebackendv2.domain.response.auction.AuctionListResponse;
 import com.cengo.muzayedebackendv2.domain.response.auction.AuctionResponse;
 import com.cengo.muzayedebackendv2.domain.response.auction.AuctionWinningResponse;
@@ -31,6 +33,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 @Service
@@ -40,17 +43,19 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
 
     private final AssetService assetService;
     private final LotService lotService;
+    private final ArtistService artistService;
     private final AuctionMapper auctionMapper;
     private final AuctionSetReadyValidation auctionSetReadyValidation;
     private final AuctionSetDraftValidation auctionSetDraftValidation;
     private final AuctionUpdateValidation auctionIsUpdatableValidation;
 
 
-    protected AuctionService(AuctionRepository repository, AssetService assetService, AuctionMapper auctionMapper, LotService lotService, AuctionSetReadyValidation auctionSetReadyValidation, AuctionSetDraftValidation auctionSetDraftValidation, AuctionUpdateValidation auctionIsUpdatableValidation) {
+    protected AuctionService(AuctionRepository repository, AssetService assetService, AuctionMapper auctionMapper, LotService lotService, ArtistService artistService, AuctionSetReadyValidation auctionSetReadyValidation, AuctionSetDraftValidation auctionSetDraftValidation, AuctionUpdateValidation auctionIsUpdatableValidation) {
         super(repository);
         this.assetService = assetService;
         this.lotService = lotService;
         this.auctionMapper = auctionMapper;
+        this.artistService = artistService;
         this.auctionSetReadyValidation = auctionSetReadyValidation;
         this.auctionSetDraftValidation = auctionSetDraftValidation;
         this.auctionIsUpdatableValidation = auctionIsUpdatableValidation;
@@ -197,6 +202,23 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
         var lots = lotService.getLotsByAuctionId(auction, user, pageable);
 
         return auctionMapper.convertToAuctionListResponse(lots);
+    }
+
+    public List<ArtistListAuctionResponse> getArtistsOfAuction(UUID auctionId){
+        var lots = lotService.getLotEntitiesByAuctionId(auctionId);
+        var lotCountByArtistId = lots.stream()
+                .collect(Collectors.groupingBy(
+                        Lot::getArtistId,
+                        Collectors.summingInt(lot -> 1)
+                ));
+        var artistNames = artistService.getArtistNameInfo(lotCountByArtistId.keySet());
+        return artistNames.stream().map( artistNameDTO ->
+                new ArtistListAuctionResponse(
+                        artistNameDTO.getId(),
+                        artistNameDTO.getFullName(),
+                        lotCountByArtistId.get(artistNameDTO.getId())
+                )
+        ).toList();
     }
 
     public List<AuctionWinningResponse> getUserWinnings(UUID userId) {
