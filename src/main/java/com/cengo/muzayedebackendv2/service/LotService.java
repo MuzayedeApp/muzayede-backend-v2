@@ -282,8 +282,8 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         return lots.stream().map(lot -> {
             var coverImageAsset = assetService.getAssetByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_COVER);
             var mediaAssets = assetService.getAssetsByReferenceIdAndType(lot.getId(), AssetDomainType.LOT_MEDIA);
-            var artistName = artistService.getArtistById(lot.getArtistId()).fullName();
-            return lotMapper.convertToLotWinningResponse(lot, coverImageAsset, mediaAssets, artistName);
+            var artistInfo = artistService.getArtistInfo(lot.getArtistId());
+            return lotMapper.convertToLotWinningResponse(lot, coverImageAsset, mediaAssets, artistInfo);
         }).toList();
     }
 
@@ -403,7 +403,11 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     }
 
     private UserBuyerResponse getBuyer(Lot lot){
-        var winnerUserId = lot.getWinnerOfferId().map(offerService::getUserId);
-        return winnerUserId.map(userService::getBuyerUserById).orElse(null);
+        var winnerOfferId = lot.getWinnerOfferId();
+        if (winnerOfferId.isPresent()){
+            var winnerUserId = lot.getWinnerOfferId().map(offerService::getUserId);
+            return winnerUserId.map(userService::getBuyerUserById).orElse(null);
+        }
+        return null;
     }
 }

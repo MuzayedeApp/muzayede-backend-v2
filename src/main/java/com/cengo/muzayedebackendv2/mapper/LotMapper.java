@@ -9,6 +9,7 @@ import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminSaleResponse;
+import com.cengo.muzayedebackendv2.domain.response.artist.ArtistLotResponse;
 import com.cengo.muzayedebackendv2.domain.response.lot.*;
 import com.cengo.muzayedebackendv2.domain.response.user.UserBuyerResponse;
 import com.cengo.muzayedebackendv2.mapper.config.DefaultMapperConfiguration;
@@ -47,7 +48,7 @@ public interface LotMapper {
     LotWatchlistResponse convertToLotWatchlistResponse(Lot lot, LotWatchlistResponseDTO dto, @Context boolean isCurrent);
 
     LotWinningResponse convertToLotWinningResponse(Lot lot, AssetResponse coverImage,
-                                                   List<AssetResponse> mediaAssets, String artistName);
+                                                   List<AssetResponse> mediaAssets, ArtistLotResponse artistInfo);
 
     void updateLot(@MappingTarget Lot lot, LotUpdateRequest lotUpdateRequest);
 
