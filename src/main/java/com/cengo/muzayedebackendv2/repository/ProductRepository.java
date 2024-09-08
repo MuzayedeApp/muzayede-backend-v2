@@ -15,4 +15,6 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
     List<Product> findAllByState(ProductState productState);
 
     List<Product> findAllByRequesterId(UUID userId);
+
+    List<Product> findAllByBuyerId(UUID userId);
 }

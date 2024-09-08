@@ -170,7 +170,10 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
     }
 
     public List<ProductOrderResponse> getUserOrders(UUID userId) {
-        var orders = getRepository().findAllByRequesterId(userId);
+        var orders = Stream.concat(
+                getRepository().findAllByRequesterId(userId).stream(),
+                getRepository().findAllByBuyerId(userId).stream()
+        ).toList();
 
         return orders.stream().map(this::getProductOrderResponse).toList();
     }
