@@ -126,8 +126,8 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
 
         SaveOfferResponse response;
         if(Boolean.TRUE.equals(offerResult.hasNewOfferWon())){
-            pointBenefitService.notifyAction(userId, PointBenefitAction.SUCCESSFUL_OFFER_GIVEN);
             response = getSuccessfulOfferResponse();
+            pointBenefitService.notifyAction(userId, PointBenefitAction.SUCCESSFUL_OFFER_GIVEN);
         }else {
             response = getFailedOfferResponse();
         }
@@ -213,7 +213,7 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
                 offer.getTime()
         );
 
-        if(extraTime > 0) lot.setExtendedEndTime(lot.getEndTime().plusMinutes(extraTime));
+        if(extraTime > 0) lot.setExtendedEndTime(lot.getSaleEndTime().plusMinutes(extraTime));
 
         return extraTime;
     }
