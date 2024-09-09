@@ -14,7 +14,7 @@ public class LotTimeManager {
     private final AppProperties appProperties;
 
     public int getAuctionExtraTime(LocalDateTime endTime, LocalDateTime extendedEndTime, LocalDateTime offerTime){
-        if(extendedEndTime == null && offerTime.until(endTime, ChronoUnit.MINUTES) <= 3){
+        if(extendedEndTime == null && offerTime.until(endTime, ChronoUnit.MINUTES) < 3){
             return appProperties.defaultExtraTime();
         }
 
@@ -22,7 +22,7 @@ public class LotTimeManager {
             throw new RuntimeException("i18n");
         }
 
-        if (offerTime.until(extendedEndTime, ChronoUnit.MINUTES) <= 1){
+        if (offerTime.until(extendedEndTime, ChronoUnit.MINUTES) < 1){
             return 1;
         }
 

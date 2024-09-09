@@ -166,11 +166,6 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
                 .build();
     }
 
-    public boolean isNextOfferExists(UUID offerId){
-        var currentOffer = getById(offerId);
-        return getRepository().existsByIdNotAndPriceLessThan(currentOffer.getId(), currentOffer.getPrice());
-    }
-
     public NextOfferDTO getNextOffer(Optional<UUID> winnerOfferId) {
         if (winnerOfferId.isPresent()) {
             Offer offer = getById(winnerOfferId.get());

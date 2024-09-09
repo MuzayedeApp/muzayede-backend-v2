@@ -363,8 +363,15 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
 
     private LotAdminSaleResponse getLotSaleResponse(Lot lot) {
         var lotAdminResponse = getLotAdminResponse(lot);
-        var buyer = getBuyer(lot);
-        var isTransferEnabled = offerService.isNextOfferExists(lot.getWinnerOfferId().get());
+
+        // TODO burada optionallarla falan bu kadar dikkatli olmamızı gerektirecek ne var anlamadım zaten satış olmuş winnerUser falan hep olmalı gibi gibi
+        var winnerUserId = lot.getWinnerOfferId()
+                .map(offerService::getUserId);
+        var buyer = winnerUserId.map(userService::getBuyerUserById).orElse(null);
+
+        var isTransferEnabled = winnerUserId.map( buyerId ->
+                bidService.isNextBidExists(lot.getId(), buyerId, lot.getCurrentPrice())
+        ).orElse(null);
 
         return lotMapper.convertToLotAdminSaleResponse(lotAdminResponse, buyer, isTransferEnabled);
     }

@@ -15,6 +15,8 @@ public interface BidRepository extends JpaRepository<Bid, UUID> {
 
     Bid findFirstByLotIdAndUserIdNotOrderByPriceDesc(UUID lotId, UUID userId);
 
+    boolean existsByLotIdAndUserIdNotAndPriceLessThan(UUID lotId, UUID userId, Integer price);
+
     List<Bid> findAllByOfferId(UUID offerId);
 
     long countByLotId(UUID lotId);

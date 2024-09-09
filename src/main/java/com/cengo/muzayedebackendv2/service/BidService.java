@@ -1,6 +1,7 @@
 package com.cengo.muzayedebackendv2.service;
 
 import com.cengo.muzayedebackendv2.domain.entity.Bid;
+import com.cengo.muzayedebackendv2.domain.entity.Lot;
 import com.cengo.muzayedebackendv2.domain.response.bid.BidLotResponse;
 import com.cengo.muzayedebackendv2.mapper.BidMapper;
 import com.cengo.muzayedebackendv2.repository.BidRepository;
@@ -56,5 +57,9 @@ public class BidService extends BaseEntityService<Bid, BidRepository> {
 
     public Bid getNextBidInfo(UUID lotId, UUID userId) {
         return getRepository().findFirstByLotIdAndUserIdNotOrderByPriceDesc(lotId, userId);
+    }
+
+    public boolean isNextBidExists(UUID lotId, UUID userId, Integer currentLotPrice){
+        return getRepository().existsByLotIdAndUserIdNotAndPriceLessThan(lotId, userId, currentLotPrice);
     }
 }
