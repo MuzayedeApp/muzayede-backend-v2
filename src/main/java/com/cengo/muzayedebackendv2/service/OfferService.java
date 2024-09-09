@@ -168,7 +168,7 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
 
     public boolean isNextOfferExists(UUID offerId){
         var currentOffer = getById(offerId);
-        return getRepository().existByIdNotAndPriceLessThan(currentOffer.getId(), currentOffer.getPrice());
+        return getRepository().existsByIdNotAndPriceLessThan(currentOffer.getId(), currentOffer.getPrice());
     }
 
     public NextOfferDTO getNextOffer(Optional<UUID> winnerOfferId) {
@@ -207,7 +207,7 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
     }
 
     private int extendLotEndTimeIfNecessary(Lot lot, Offer offer){
-        var extraTime =  lotTimeManager.getAuctionExtraTime(
+        var extraTime = lotTimeManager.getAuctionExtraTime(
                 lot.getEndTime(),
                 lot.getExtendedEndTime(),
                 offer.getTime()

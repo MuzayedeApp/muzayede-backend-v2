@@ -9,5 +9,5 @@ import java.util.UUID;
 @Repository
 public interface OfferRepository extends JpaRepository<Offer, UUID> {
 
-    boolean existByIdNotAndPriceLessThan(UUID offerId, Integer price);
+    boolean existsByIdNotAndPriceLessThan(UUID offerId, Integer price);
 }
