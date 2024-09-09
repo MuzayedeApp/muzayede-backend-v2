@@ -9,6 +9,8 @@ import com.cengo.muzayedebackendv2.exception.message.BaseErrorMessage;
 import com.cengo.muzayedebackendv2.exception.message.ErrorMessage;
 import com.cengo.muzayedebackendv2.exception.message.LoginErrorMessage;
 import jakarta.validation.ConstraintViolationException;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,6 +29,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @ControllerAdvice
+@Order(Ordered.HIGHEST_PRECEDENCE)
 public class GlobalExceptionController {
 
     @ExceptionHandler({BaseException.class})

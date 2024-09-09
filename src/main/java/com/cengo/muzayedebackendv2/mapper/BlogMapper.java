@@ -26,7 +26,8 @@ public interface BlogMapper {
     @Mapping(target = "content", source = "blog.content", qualifiedByName = "mapByteArrayToString")
     BlogAdminResponse convertToBlogAdminResponse(Blog blog, AssetResponse coverImage);
 
-    BlogAdminListResponse convertToBlogAdminListResponse(Blog blog);
+    @Mapping(target = "id", source = "blog.id")
+    BlogAdminListResponse convertToBlogAdminListResponse(Blog blog, AssetResponse coverImage);
 
 
     @Named("mapByteArrayToString")
