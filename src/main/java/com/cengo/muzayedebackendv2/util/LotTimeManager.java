@@ -18,11 +18,7 @@ public class LotTimeManager {
             return appProperties.defaultExtraTime();
         }
 
-        if (extendedEndTime == null){
-            throw new RuntimeException("i18n");
-        }
-
-        if (offerTime.until(extendedEndTime, ChronoUnit.MINUTES) < 1){
+        if (extendedEndTime != null && offerTime.until(extendedEndTime, ChronoUnit.MINUTES) < 1){
             return 1;
         }
 
