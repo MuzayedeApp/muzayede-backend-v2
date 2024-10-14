@@ -108,7 +108,7 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
             var notificationDto = SendNotificationDTO.builder()
                     .userId(currentUserId)
                     .type(NotificationType.BID)
-                    .productName(lot.getName())
+                    .productName(String.valueOf(lot.getLotNumber()))
                     .link(NotificationType.BID.getLink(lot.getId()))
                     .build();
             notificationService.saveNotification(notificationDto);
@@ -116,7 +116,7 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
             var currentUser = userService.getUserById(currentUserId);
             var mailDto = SendBidInfoDTO.builder()
                     .lotId(lot.getId())
-                    .lotName(lot.getName())
+                    .lotName(String.valueOf(lot.getLotNumber()))
                     .userName(currentUser.getName())
                     .price(offerResult.updatedPrice())
                     .email(currentUser.getEmail())

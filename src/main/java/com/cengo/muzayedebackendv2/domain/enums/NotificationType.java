@@ -11,7 +11,7 @@ import java.util.UUID;
 
 public enum NotificationType {
     PRODUCT(" ürününe ait satın alımınız onaylandı."), //TODO link location
-    BID("Teklifiniz geçildi.");
+    BID(" teklifiniz geçildi.");
 
     @Setter
     private String baseUrl;
