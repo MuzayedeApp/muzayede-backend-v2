@@ -36,7 +36,7 @@ public class MailTemplateService {
         variables.put("NEW_PRICE", request.price());
         variables.put("LOT", request.lotName());
         variables.put("NAME", request.userName());
-        variables.put("URL", baseUrl + "lots/" + request.lotId());
+        variables.put("URL", baseUrl + "auctions/auction/product_details/" + request.lotId());
 
         MailTemplate template = MailTemplate.BID_INFO_MAIL;
 
