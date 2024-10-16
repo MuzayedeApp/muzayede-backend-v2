@@ -23,6 +23,7 @@ import com.cengo.muzayedebackendv2.validation.product.ProductUpdateValidation;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -31,6 +32,8 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+
+import static com.cengo.muzayedebackendv2.repository.spec.RSQLSpecification.convertToSpec;
 
 @Service
 public class ProductService extends BaseEntityService<Product, ProductRepository> {
@@ -143,8 +146,9 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
         return getRepository().findAllByArtistId(artistId);
     }
 
-    public Page<ProductListResponse> getAllProducts(Pageable pageable) {
-        Page<Product> products = findAll(pageable);
+    public Page<ProductListResponse> getAllProducts(Pageable pageable, String productFilter) {
+        Specification<Product> rsqlSpec = convertToSpec(productFilter);
+        Page<Product> products = getRepository().findAll(rsqlSpec, pageable);
         return products.map(this::getProductListResponse);
     }
 
