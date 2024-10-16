@@ -22,7 +22,7 @@ public class S3Config {
 
 
     @Bean
-    @Profile("local")
+    @Profile("default")
     public AmazonS3 s3clientDefault() {
         AWSCredentials credentials = new BasicAWSCredentials(awsAccessKey, awsSecretKey);
         var awsRegion = Regions.EU_CENTRAL_1;
