@@ -219,8 +219,9 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     }
 
     public Page<LotAuctionResponse> getLotsByAuctionIdV2(UUID auctionId, UserPrincipal user, String filter, Pageable pageable){
+        var userId = user != null ? user.getUserId() : appProperties.observerUserId();
         var defaultSpec = auctionIdEquals(auctionId)
-                .and(userIdEquals(user.getUserId()));
+                .and(userIdEquals(userId));
         var rsqlSpec = RSQLSpecification.<LotAuctionDetail>convertToSpec(filter);
         var finalSpec = defaultSpec.and(rsqlSpec);
         var lotNumberSorting = Sort.sort(LotAuctionDetail.class).by(LotAuctionDetail::getLotNumber).ascending();
