@@ -51,8 +51,18 @@ public class AuctionController {
     }
 
     @PermitAll
+    @GetMapping("/{auctionId}/lots/new")
+    public ResponseEntity<AuctionResponse> getAuctionLotsV2(@AuthenticationPrincipal UserPrincipal user,
+                                                          @PathVariable UUID auctionId,
+                                                          @RequestParam(required = false) String filter,
+                                                          Pageable pageable) {
+        return ResponseEntity.ok(auctionService.getAuctionLotsV2(auctionId, user,filter, pageable));
+    }
+
+
+    @PermitAll
     @GetMapping("/{auctionId}/artists")
-    public ResponseEntity<List<ArtistListAuctionResponse>> getAuctionArtists(UUID auctionId){
+    public ResponseEntity<List<ArtistListAuctionResponse>> getAuctionArtists(@PathVariable UUID auctionId){
         return ResponseEntity.ok(auctionService.getArtistsOfAuction(auctionId));
     }
 }
