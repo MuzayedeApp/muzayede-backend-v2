@@ -5,7 +5,8 @@ import lombok.Getter;
 @Getter
 public enum UserRole {
     USER,
-    ADMIN;
+    ADMIN,
+    OBSERVER;
 
     @Override
     public String toString() {
