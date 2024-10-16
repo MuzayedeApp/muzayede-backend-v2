@@ -24,8 +24,9 @@ public class OfferInterval {
 
     public List<Integer> getOfferPrices(Integer currentPrice, Integer limit) {
         List<Integer> offerPrices = new ArrayList<>();
+        offerPrices.add(currentPrice);
         var nextPrice = currentPrice;
-        for (var i = 0; i < limit; i++) {
+        for (var i = 0; i < limit-1; i++) {
             nextPrice = getNextOfferPrice(nextPrice);
             offerPrices.add(nextPrice);
         }
