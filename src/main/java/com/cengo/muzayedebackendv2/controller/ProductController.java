@@ -24,7 +24,7 @@ public class ProductController {
 
     @PermitAll
     @GetMapping
-    public ResponseEntity<Page<ProductListResponse>> getAllProducts(@RequestParam String filter, Pageable pageable) {
+    public ResponseEntity<Page<ProductListResponse>> getAllProducts(@RequestParam(required = false) String filter, Pageable pageable) {
         return ResponseEntity.ok(productService.getAllProducts(pageable, filter));
     }
 
