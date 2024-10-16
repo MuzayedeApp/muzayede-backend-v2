@@ -15,15 +15,20 @@ import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminSaleResponse;
 import com.cengo.muzayedebackendv2.domain.response.bid.BidLotResponse;
 import com.cengo.muzayedebackendv2.domain.response.lot.*;
 import com.cengo.muzayedebackendv2.domain.response.user.UserBuyerResponse;
+import com.cengo.muzayedebackendv2.domain.view.LotAuctionDetail;
 import com.cengo.muzayedebackendv2.mapper.LotMapper;
+import com.cengo.muzayedebackendv2.repository.LotAuctionDetailRepository;
 import com.cengo.muzayedebackendv2.repository.LotRepository;
+import com.cengo.muzayedebackendv2.repository.spec.RSQLSpecification;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.validation.lot.LotUpdateValidation;
 import com.cengo.muzayedebackendv2.validation.lot.LotSaveValidation;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -32,6 +37,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import static com.cengo.muzayedebackendv2.repository.spec.LotAuctionDetailSpecs.auctionIdEquals;
+import static com.cengo.muzayedebackendv2.repository.spec.LotAuctionDetailSpecs.userIdEquals;
 
 @Service
 public class LotService extends BaseEntityService<Lot, LotRepository> {
@@ -47,8 +54,9 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     private final WatchlistService watchlistService;
     private final AuctionService auctionService;
     private final UserService userService;
+    private final LotAuctionDetailRepository lotAuctionDetailRepository;
 
-    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation, BidService bidService, @Lazy OfferService offerService, AppProperties appProperties, @Lazy WatchlistService watchlistService, @Lazy AuctionService auctionService, UserService userService) {
+    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation, BidService bidService, @Lazy OfferService offerService, AppProperties appProperties, @Lazy WatchlistService watchlistService, @Lazy AuctionService auctionService, UserService userService, LotAuctionDetailRepository lotAuctionDetailRepository) {
         super(repository);
         this.artistService = artistService;
         this.assetService = assetService;
@@ -61,6 +69,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         this.watchlistService = watchlistService;
         this.auctionService = auctionService;
         this.userService = userService;
+        this.lotAuctionDetailRepository = lotAuctionDetailRepository;
     }
 
     @Transactional
@@ -205,14 +214,54 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         return lotMapper.convertToLotResponse(lot, dto);
     }
 
+    public List<Lot> getLotEntitiesByAuctionId(UUID auctionId){
+        return getRepository().findAllByAuctionId(auctionId);
+    }
+
+    public Page<LotAuctionResponse> getLotsByAuctionIdV2(UUID auctionId, UserPrincipal user, String filter, Pageable pageable){
+        var defaultSpec = auctionIdEquals(auctionId)
+                .and(userIdEquals(user.getUserId()));
+        var rsqlSpec = RSQLSpecification.<LotAuctionDetail>convertToSpec(filter);
+        var finalSpec = defaultSpec.and(rsqlSpec);
+        var lotNumberSorting = Sort.sort(LotAuctionDetail.class).by(LotAuctionDetail::getLotNumber).ascending();
+        var modifiedSort = pageable.getSort().and(lotNumberSorting);
+        var modifiedPageRequest = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), modifiedSort);
+        var details = lotAuctionDetailRepository.findAll(finalSpec, modifiedPageRequest);
+
+        return details.map(this::getLotAuctionResponseV2);
+    }
+
+    public LotAuctionResponse getLotAuctionResponseV2(LotAuctionDetail detail){
+        var isCurrentAuction = detail.getAuctionState().isStarted();
+        var isWinner = detail.getIsWinner();
+        var lotState = detail.getState();
+        var bannerText = lotState.getBannerText(isWinner, isCurrentAuction);
+
+        return LotAuctionResponse.builder()
+                .id(isCurrentAuction ? detail.getId().getLotId() : null)
+                .lotNumber(detail.getLotNumber())
+                .name(detail.getName())
+                .description(detail.getDescription())
+                .artistName(artistService.getArtistById(detail.getArtistId()).fullName())
+                .coverImage(assetService.getAssetByReferenceIdAndType(detail.getId().getLotId(), AssetDomainType.LOT_COVER))
+                .assets(assetService.getAssetsByReferenceIdAndType(detail.getId().getLotId(), AssetDomainType.LOT_MEDIA))
+                .saleStartTime(detail.getAuctionStartTime())
+                .saleEndTime(isCurrentAuction ? detail.getSaleEndTime() : null)
+                .isBiddingEnabled(lotState.isStarted())
+                .isCurrentAuction(isCurrentAuction)
+                .isBidPlaced(detail.getIsWinner())
+                .isWinner(isWinner)
+                .isInWatchList(detail.getIsInWatchlist())
+                .bidCount(isCurrentAuction ? detail.getBidCount() : null)
+                .currentPrice(isCurrentAuction ? detail.getCurrentPrice() : null)
+                .bannerText(bannerText)
+                .build();
+    }
+
     public Page<LotAuctionResponse> getLotsByAuctionId(Auction auction, UserPrincipal user, Pageable pageable) {
         var lots = getRepository().findAllByAuctionIdOrderByLotNumber(auction.getId(), pageable);
 
         return lots.map(lot -> getLotAuctionResponse(lot, user, auction));
-    }
-
-    public List<Lot> getLotEntitiesByAuctionId(UUID auctionId){
-        return getRepository().findAllByAuctionId(auctionId);
     }
 
     private LotAuctionResponse getLotAuctionResponse(Lot lot, UserPrincipal user, Auction auction) {

@@ -1,27 +1,29 @@
 package com.cengo.muzayedebackendv2.domain.response.lot;
 
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
+import lombok.Builder;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+@Builder
 public record LotAuctionResponse(
         UUID id,
-        Integer lotNumber,
+        Integer lotNumber, // filter
         String name,
         String description,
-        String artistName,
+        String artistName, // filter
         AssetResponse coverImage,
         List<AssetResponse> assets,
         LocalDateTime saleStartTime,
         LocalDateTime saleEndTime,
         Boolean isBiddingEnabled,
         Boolean isCurrentAuction,
-        Boolean isBidPlaced,
-        Boolean isWinner,
-        Boolean isInWatchList,
+        Boolean isBidPlaced, // filter
+        Boolean isWinner, // filter
+        Boolean isInWatchList, // filter
         Integer bidCount,
-        Integer currentPrice,
+        Integer currentPrice, // filter
         String bannerText
 ) { }
