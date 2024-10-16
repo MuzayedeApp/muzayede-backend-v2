@@ -8,10 +8,9 @@ import jakarta.persistence.metamodel.Attribute;
 import org.springframework.core.convert.ConversionService;
 import org.springframework.core.convert.support.DefaultConversionService;
 import cz.jirutka.rsql.parser.ast.*;
-
 import java.util.List;
-
 import static cz.jirutka.rsql.parser.ast.RSQLOperators.*;
+
 
 @SuppressWarnings({"unchecked", "rawtypes"})
 public class JpaRSQLConverter implements RSQLVisitor<Predicate, Root> {
@@ -39,9 +38,10 @@ public class JpaRSQLConverter implements RSQLVisitor<Predicate, Root> {
 
         ComparisonOperator op = node.getOperator();
         Path attrPath = root.get(node.getSelector());
+        var attrType = attrPath.getJavaType();
 
         // RSQL guarantees that node has at least one argument
-        Object argument = node.getArguments().getFirst();
+        var argument = conversionService.convert(node.getArguments().getFirst(), attrType);
 
         if (op.equals(EQUAL)) {
             return builder.equal(attrPath, argument);
