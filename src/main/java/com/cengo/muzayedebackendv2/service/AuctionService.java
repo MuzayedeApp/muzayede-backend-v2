@@ -204,6 +204,12 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
         return auctionMapper.convertToAuctionListResponse(lots);
     }
 
+    public AuctionResponse getAuctionLotsV2(UUID auctionId, UserPrincipal user, String filter, Pageable pageable) {
+        var lots = lotService.getLotsByAuctionIdV2(auctionId, user, filter, pageable);
+
+        return auctionMapper.convertToAuctionListResponse(lots);
+    }
+
     public List<ArtistListAuctionResponse> getArtistsOfAuction(UUID auctionId){
         var lots = lotService.getLotEntitiesByAuctionId(auctionId);
         var lotCountByArtistId = lots.stream()
