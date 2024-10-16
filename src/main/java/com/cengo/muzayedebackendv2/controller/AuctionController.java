@@ -62,7 +62,7 @@ public class AuctionController {
 
     @PermitAll
     @GetMapping("/{auctionId}/artists")
-    public ResponseEntity<List<ArtistListAuctionResponse>> getAuctionArtists(UUID auctionId){
+    public ResponseEntity<List<ArtistListAuctionResponse>> getAuctionArtists(@PathVariable UUID auctionId){
         return ResponseEntity.ok(auctionService.getArtistsOfAuction(auctionId));
     }
 }
