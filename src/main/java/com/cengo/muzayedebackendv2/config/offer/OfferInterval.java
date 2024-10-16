@@ -3,9 +3,7 @@ package com.cengo.muzayedebackendv2.config.offer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.NoSuchElementException;
+import java.util.*;
 
 public class OfferInterval {
 
@@ -34,6 +32,9 @@ public class OfferInterval {
     }
 
     public Boolean isOfferInLimit(Integer offerPrice, Integer currentPrice, Integer limit) {
+        if (Objects.equals(offerPrice, currentPrice)) {
+            return true;
+        }
         var nextPrice = currentPrice;
         for (var i = 0; i < limit; i++) {
             nextPrice = getNextOfferPrice(nextPrice);
