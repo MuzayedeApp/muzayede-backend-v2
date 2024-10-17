@@ -19,7 +19,7 @@ public record LotResponse(
         Boolean isWinner,
         Integer bidCount,
         Integer currentPrice,
-        LotOfferResponse userActiveOffer,
+        LotUserOfferResponse userActiveOffer,
         List<BidLotResponse> givenBids
 ) {
 }
