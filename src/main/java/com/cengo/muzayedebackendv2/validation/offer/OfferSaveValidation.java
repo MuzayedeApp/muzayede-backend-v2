@@ -77,7 +77,10 @@ public class OfferSaveValidation implements Validation<OfferSaveValidation.Conte
     private static class PriceValidationStep extends ValidationStep<Context> {
         @Override
         public void validate(Context context) {
-            checkCondition(context.offer.getPrice() > context.lot.getCurrentPrice(), BidErrorMessage.OFFER_NOT_GRATER_THAN_LOT_PRICE);
+            var offer = context.offer;
+            var lot = context.lot;
+            var isFirstOffer = lot.getWinnerOfferId().isEmpty();
+            checkCondition((isFirstOffer && offer.getPrice().equals(lot.getCurrentPrice())) || offer.getPrice() > lot.getCurrentPrice(), BidErrorMessage.OFFER_NOT_GRATER_THAN_LOT_PRICE);
             checkNext(context);
         }
     }
