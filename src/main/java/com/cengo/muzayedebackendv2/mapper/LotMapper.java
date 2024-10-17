@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-@Mapper(config = DefaultMapperConfiguration.class, uses = {LotOfferResponseMapper.class})
+@Mapper(config = DefaultMapperConfiguration.class, uses = {LotUserOfferResponseMapper.class})
 public interface LotMapper {
 
     Lot convertToLot(LotSaveRequest request);

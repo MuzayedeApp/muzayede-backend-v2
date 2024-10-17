@@ -10,20 +10,20 @@ import java.util.UUID;
 @Builder
 public record LotAuctionResponse(
         UUID id,
-        Integer lotNumber, // filter
+        Integer lotNumber,
         String name,
         String description,
-        String artistName, // filter
+        String artistName,
         AssetResponse coverImage,
         List<AssetResponse> assets,
         LocalDateTime saleStartTime,
         LocalDateTime saleEndTime,
         Boolean isBiddingEnabled,
         Boolean isCurrentAuction,
-        Boolean isBidPlaced, // filter
-        Boolean isWinner, // filter
-        Boolean isInWatchList, // filter
+        Boolean isBidPlaced,
+        Boolean isWinner,
+        Boolean isInWatchList,
         Integer bidCount,
-        Integer currentPrice, // filter
+        Integer currentPrice,
         String bannerText
 ) { }

@@ -20,11 +20,17 @@ public class OfferInterval {
         this.raiseAmount = raiseAmount;
     }
 
-    public List<Integer> getOfferPrices(Integer currentPrice, Integer limit) {
+    public List<Integer> getOfferPrices(Integer currentPrice, Integer limit, boolean includeCurrentPrice) {
         List<Integer> offerPrices = new ArrayList<>();
-        offerPrices.add(currentPrice);
+
+        var desiredNumberOfPrices = limit;
+        if(includeCurrentPrice){
+            offerPrices.add(currentPrice);
+            desiredNumberOfPrices--;
+        }
+
         var nextPrice = currentPrice;
-        for (var i = 0; i < limit-1; i++) {
+        for (var i = 0; i < desiredNumberOfPrices; i++) {
             nextPrice = getNextOfferPrice(nextPrice);
             offerPrices.add(nextPrice);
         }

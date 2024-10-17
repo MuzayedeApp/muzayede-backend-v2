@@ -148,7 +148,8 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
                 .map(Offer::getPrice)
                 .orElse(lot.getCurrentPrice());
 
-        var prices = offerInterval.getOfferPrices(startingPrice, appProperties.offerLimit());
+        // if no offer given yet, include current price by sending 3rd param true
+        var prices = offerInterval.getOfferPrices(startingPrice, appProperties.offerLimit(),  winnerOfferOpt.isPresent());
 
         return new PriceOptionsResponse(prices);
     }
