@@ -211,6 +211,7 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
     }
 
     public List<ArtistListAuctionResponse> getArtistsOfAuction(UUID auctionId){
+        // TODO bütün lotları memory'e getirmek günah
         var lots = lotService.getLotEntitiesByAuctionId(auctionId);
         var lotCountByArtistId = lots.stream()
                 .collect(Collectors.groupingBy(
