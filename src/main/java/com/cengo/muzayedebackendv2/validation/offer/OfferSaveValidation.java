@@ -80,7 +80,10 @@ public class OfferSaveValidation implements Validation<OfferSaveValidation.Conte
             var offer = context.offer;
             var lot = context.lot;
             var isFirstOffer = lot.getWinnerOfferId().isEmpty();
-            checkCondition((isFirstOffer && offer.getPrice().equals(lot.getCurrentPrice())) || offer.getPrice() > lot.getCurrentPrice(), BidErrorMessage.OFFER_NOT_GRATER_THAN_LOT_PRICE);
+            checkCondition(
+                    (isFirstOffer && offer.getPrice().equals(lot.getCurrentPrice())) || offer.getPrice() > lot.getCurrentPrice(),
+                    BidErrorMessage.OFFER_NOT_GRATER_THAN_LOT_PRICE
+            );
             checkNext(context);
         }
     }
