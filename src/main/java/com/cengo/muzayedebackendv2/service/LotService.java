@@ -250,7 +250,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
                 .saleEndTime(isCurrentAuction ? detail.getSaleEndTime() : null)
                 .isBiddingEnabled(lotState.isStarted())
                 .isCurrentAuction(isCurrentAuction)
-                .isBidPlaced(detail.getIsWinner())
+                .isBidPlaced(detail.getIsBidPlaced())
                 .isWinner(isWinner)
                 .isInWatchList(detail.getIsInWatchlist())
                 .bidCount(isCurrentAuction ? detail.getBidCount() : null)

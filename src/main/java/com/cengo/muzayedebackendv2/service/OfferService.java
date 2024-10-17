@@ -102,6 +102,7 @@ public class OfferService extends BaseEntityService<Offer, OfferRepository> {
         }catch (OptimisticLockingFailureException e){
             throw new BidConflictException();
         }
+        // TODO retryable ve transactional birlikte çalışabilityor mu
 
         if (currentOffer.isPresent() && Boolean.TRUE.equals(offerResult.isBuyerReplaced())){
             var currentUserId = currentOffer.get().getUserId();
