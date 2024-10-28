@@ -160,15 +160,15 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
         var productCountByArtistId = products.stream()
                 .collect(Collectors.groupingBy(
                         Product::getArtistId,
-                        Collectors.summingInt(it -> 1)
+                        Collectors.counting()
                 ));
 
         var artistNames = artistService.getArtistNameInfo(productCountByArtistId.keySet());
-        return artistNames.stream().map( artistNameDTO ->
+        return artistNames.stream().map(artistNameDTO ->
                 new ArtistListProductResponse(
                         artistNameDTO.getId(),
                         artistNameDTO.getFullName(),
-                        productCountByArtistId.get(artistNameDTO.getId())
+                        productCountByArtistId.get(artistNameDTO.getId()).intValue()
                 )
         ).toList();
     }
