@@ -10,6 +10,7 @@ import com.cengo.muzayedebackendv2.domain.request.ProductSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.ProductUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.ProductAdminResponse;
+import com.cengo.muzayedebackendv2.domain.response.artist.ArtistListProductResponse;
 import com.cengo.muzayedebackendv2.domain.response.product.ProductListResponse;
 import com.cengo.muzayedebackendv2.domain.response.product.ProductOrderResponse;
 import com.cengo.muzayedebackendv2.domain.response.product.ProductResponse;
@@ -30,6 +31,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -150,6 +152,25 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
         Specification<Product> rsqlSpec = convertToSpec(productFilter);
         Page<Product> products = getRepository().findAll(rsqlSpec, pageable);
         return products.map(this::getProductListResponse);
+    }
+
+    public List<ArtistListProductResponse> getArtistsOfProducts() {
+        // TODO bütün productları memmory'e getirmek günah
+        var products = getRepository().findAll();
+        var productCountByArtistId = products.stream()
+                .collect(Collectors.groupingBy(
+                        Product::getArtistId,
+                        Collectors.summingInt(it -> 1)
+                ));
+
+        var artistNames = artistService.getArtistNameInfo(productCountByArtistId.keySet());
+        return artistNames.stream().map( artistNameDTO ->
+                new ArtistListProductResponse(
+                        artistNameDTO.getId(),
+                        artistNameDTO.getFullName(),
+                        productCountByArtistId.get(artistNameDTO.getId())
+                )
+        ).toList();
     }
 
     public ProductResponse getProductById(UUID productId) {

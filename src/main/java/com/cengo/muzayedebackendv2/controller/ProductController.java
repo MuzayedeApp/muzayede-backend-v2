@@ -1,5 +1,6 @@
 package com.cengo.muzayedebackendv2.controller;
 
+import com.cengo.muzayedebackendv2.domain.response.artist.ArtistListProductResponse;
 import com.cengo.muzayedebackendv2.domain.response.product.ProductListResponse;
 import com.cengo.muzayedebackendv2.domain.response.product.ProductResponse;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
@@ -13,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 
@@ -26,6 +28,12 @@ public class ProductController {
     @GetMapping
     public ResponseEntity<Page<ProductListResponse>> getAllProducts(@RequestParam(required = false) String filter, Pageable pageable) {
         return ResponseEntity.ok(productService.getAllProducts(pageable, filter));
+    }
+
+    @PermitAll
+    @GetMapping("/artists")
+    public ResponseEntity<List<ArtistListProductResponse>> getAllProductArtists() {
+        return ResponseEntity.ok(productService.getArtistsOfProducts());
     }
 
     @PermitAll
