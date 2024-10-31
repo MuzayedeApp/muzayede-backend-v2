@@ -39,12 +39,11 @@ public class SchedulerService {
         handleCurrentAuction();
     }
 
-    @Scheduled(cron = "0 * * * * *")
+    @Scheduled(cron = "0 30 3 * * *")
     public void watchlistHandler() {
         clearWatchlist();
     }
 
-    @Scheduled(cron = "0 30 3 * * *")
     private void clearWatchlist(){
         auctionService.findCurrentAuction()
                 .ifPresent(currentAuction -> watchlistService.deleteBefore(currentAuction.getStartTime()));
