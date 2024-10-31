@@ -21,8 +21,8 @@ public class ArtistController {
 
     @PermitAll
     @GetMapping
-    public ResponseEntity<Page<ArtistListResponse>> getAllArtists(Pageable pageable) {
-        return ResponseEntity.ok(artistService.getAllArtists(pageable));
+    public ResponseEntity<Page<ArtistListResponse>> getAllArtists(Pageable pageable, @RequestParam(required = false) String filter) {
+        return ResponseEntity.ok(artistService.getAllArtists(pageable, filter));
     }
 
     @PermitAll

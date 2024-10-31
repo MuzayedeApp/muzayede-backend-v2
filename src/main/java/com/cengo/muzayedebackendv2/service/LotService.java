@@ -1,7 +1,11 @@
 package com.cengo.muzayedebackendv2.service;
 
 import com.cengo.muzayedebackendv2.config.properties.AppProperties;
-import com.cengo.muzayedebackendv2.domain.dto.*;
+import com.cengo.muzayedebackendv2.domain.dto.LotAuctionResponseDTO;
+import com.cengo.muzayedebackendv2.domain.dto.LotResponseDTO;
+import com.cengo.muzayedebackendv2.domain.dto.LotWatchlistResponseDTO;
+import com.cengo.muzayedebackendv2.domain.dto.OfferWithBidsDTO;
+import com.cengo.muzayedebackendv2.domain.dto.SaveAssetDTO;
 import com.cengo.muzayedebackendv2.domain.entity.Auction;
 import com.cengo.muzayedebackendv2.domain.entity.Lot;
 import com.cengo.muzayedebackendv2.domain.entity.enums.AssetDomainType;
@@ -10,33 +14,42 @@ import com.cengo.muzayedebackendv2.domain.request.LotSaveRequest;
 import com.cengo.muzayedebackendv2.domain.request.LotUpdateRequest;
 import com.cengo.muzayedebackendv2.domain.response.AssetResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminResponse;
-import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminTransferResponse;
 import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminSaleResponse;
+import com.cengo.muzayedebackendv2.domain.response.admin.LotAdminTransferResponse;
 import com.cengo.muzayedebackendv2.domain.response.bid.BidLotResponse;
-import com.cengo.muzayedebackendv2.domain.response.lot.*;
+import com.cengo.muzayedebackendv2.domain.response.lot.LotAuctionResponse;
+import com.cengo.muzayedebackendv2.domain.response.lot.LotResponse;
+import com.cengo.muzayedebackendv2.domain.response.lot.LotWatchlistResponse;
+import com.cengo.muzayedebackendv2.domain.response.lot.LotWinningResponse;
 import com.cengo.muzayedebackendv2.domain.response.user.UserBuyerResponse;
 import com.cengo.muzayedebackendv2.domain.view.LotAuctionDetail;
 import com.cengo.muzayedebackendv2.mapper.LotMapper;
 import com.cengo.muzayedebackendv2.repository.LotAuctionDetailRepository;
 import com.cengo.muzayedebackendv2.repository.LotRepository;
-import com.cengo.muzayedebackendv2.repository.spec.RSQLSpecification;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
-import com.cengo.muzayedebackendv2.validation.lot.LotUpdateValidation;
+import com.cengo.muzayedebackendv2.util.rsql.RSQLSpecificationConverter;
 import com.cengo.muzayedebackendv2.validation.lot.LotSaveValidation;
+import com.cengo.muzayedebackendv2.validation.lot.LotUpdateValidation;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+
 import static com.cengo.muzayedebackendv2.repository.spec.LotAuctionDetailSpecs.auctionIdEquals;
 import static com.cengo.muzayedebackendv2.repository.spec.LotAuctionDetailSpecs.userIdEquals;
 
@@ -55,8 +68,10 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     private final AuctionService auctionService;
     private final UserService userService;
     private final LotAuctionDetailRepository lotAuctionDetailRepository;
+    private final RSQLSpecificationConverter rsqlConverter;
 
-    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation, BidService bidService, @Lazy OfferService offerService, AppProperties appProperties, @Lazy WatchlistService watchlistService, @Lazy AuctionService auctionService, UserService userService, LotAuctionDetailRepository lotAuctionDetailRepository) {
+
+    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation, BidService bidService, @Lazy OfferService offerService, AppProperties appProperties, @Lazy WatchlistService watchlistService, @Lazy AuctionService auctionService, UserService userService, LotAuctionDetailRepository lotAuctionDetailRepository, RSQLSpecificationConverter rsqlConverter) {
         super(repository);
         this.artistService = artistService;
         this.assetService = assetService;
@@ -70,6 +85,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         this.auctionService = auctionService;
         this.userService = userService;
         this.lotAuctionDetailRepository = lotAuctionDetailRepository;
+        this.rsqlConverter = rsqlConverter;
     }
 
     @Transactional
@@ -109,7 +125,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
 
         var nextOfferDTO = offerService.getNextOffer(lot.getWinnerOfferId());
         var nextOffer = nextOfferDTO.offer();
-        if(nextOffer.isEmpty()) throw new RuntimeException("move this logic to validation");
+        if (nextOffer.isEmpty()) throw new RuntimeException("move this logic to validation");
 
         var offer = nextOffer.get();
         lot.setWinnerOfferId(offer.getId());
@@ -119,7 +135,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         return getLotSaleResponse(save(lot));
     }
 
-    public LotAdminSaleResponse cancelSale(UUID lotId){
+    public LotAdminSaleResponse cancelSale(UUID lotId) {
         Lot lot = getById(lotId);
 
         // TODO validation
@@ -197,7 +213,8 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
             bidResponses = bidService.getAllBidResponsesByLotId(bids, userId);
             isBidPlaced = bids.stream().anyMatch(bid -> bid.getUserId().equals(userId));
             isWinner = winnerUser != null && winnerUser.equals(userId);
-            if(Boolean.TRUE.equals(isWinner)) userActiveOfferWithBids = lot.getWinnerOfferId().map(offerService::getOfferWithBidsById).orElse(null);
+            if (Boolean.TRUE.equals(isWinner))
+                userActiveOfferWithBids = lot.getWinnerOfferId().map(offerService::getOfferWithBidsById).orElse(null);
         }
 
         var dto = LotResponseDTO.builder()
@@ -214,25 +231,27 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         return lotMapper.convertToLotResponse(lot, dto);
     }
 
-    public List<Lot> getLotEntitiesByAuctionId(UUID auctionId){
+    public List<Lot> getLotEntitiesByAuctionId(UUID auctionId) {
         return getRepository().findAllByAuctionId(auctionId);
     }
 
-    public Page<LotAuctionResponse> getLotsByAuctionIdV2(UUID auctionId, UserPrincipal user, String filter, Pageable pageable){
+    public Page<LotAuctionResponse> getLotsByAuctionIdV2(UUID auctionId, UserPrincipal user, String filter, Pageable pageable) {
         var userId = user != null ? user.getUserId() : appProperties.observerUserId();
-        var defaultSpec = auctionIdEquals(auctionId)
-                .and(userIdEquals(userId));
-        var rsqlSpec = RSQLSpecification.<LotAuctionDetail>convertToSpec(filter);
+
+        Specification<LotAuctionDetail> defaultSpec = auctionIdEquals(auctionId).and(userIdEquals(userId));
+        Specification<LotAuctionDetail> rsqlSpec = rsqlConverter.convertToSpec(filter);
         var finalSpec = defaultSpec.and(rsqlSpec);
+
         var lotNumberSorting = Sort.sort(LotAuctionDetail.class).by(LotAuctionDetail::getLotNumber).ascending();
         var modifiedSort = pageable.getSort().and(lotNumberSorting);
-        var modifiedPageRequest = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), modifiedSort);
-        var details = lotAuctionDetailRepository.findAll(finalSpec, modifiedPageRequest);
 
+        var modifiedPageRequest = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), modifiedSort);
+
+        var details = lotAuctionDetailRepository.findAll(finalSpec, modifiedPageRequest);
         return details.map(this::getLotAuctionResponseV2);
     }
 
-    public LotAuctionResponse getLotAuctionResponseV2(LotAuctionDetail detail){
+    public LotAuctionResponse getLotAuctionResponseV2(LotAuctionDetail detail) {
         var isCurrentAuction = detail.getAuctionState().isStarted();
         var isWinner = detail.getIsWinner();
         var lotState = detail.getState();
@@ -419,7 +438,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
                 .map(offerService::getUserId);
         var buyer = winnerUserId.map(userService::getBuyerUserById).orElse(null);
 
-        var isTransferEnabled = winnerUserId.map( buyerId ->
+        var isTransferEnabled = winnerUserId.map(buyerId ->
                 bidService.isNextBidExists(lot.getId(), buyerId, lot.getCurrentPrice())
         ).orElse(null);
 
@@ -459,9 +478,9 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         return assetService.saveAssets(assetsToSave);
     }
 
-    private UserBuyerResponse getBuyer(Lot lot){
+    private UserBuyerResponse getBuyer(Lot lot) {
         var winnerOfferId = lot.getWinnerOfferId();
-        if (winnerOfferId.isPresent()){
+        if (winnerOfferId.isPresent()) {
             var winnerUserId = lot.getWinnerOfferId().map(offerService::getUserId);
             return winnerUserId.map(userService::getBuyerUserById).orElse(null);
         }

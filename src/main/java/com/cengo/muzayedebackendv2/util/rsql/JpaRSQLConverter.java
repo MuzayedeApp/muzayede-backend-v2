@@ -1,5 +1,11 @@
 package com.cengo.muzayedebackendv2.util.rsql;
 
+import cz.jirutka.rsql.parser.ast.AndNode;
+import cz.jirutka.rsql.parser.ast.ComparisonNode;
+import cz.jirutka.rsql.parser.ast.ComparisonOperator;
+import cz.jirutka.rsql.parser.ast.Node;
+import cz.jirutka.rsql.parser.ast.OrNode;
+import cz.jirutka.rsql.parser.ast.RSQLVisitor;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Predicate;
@@ -7,9 +13,18 @@ import jakarta.persistence.criteria.Root;
 import jakarta.persistence.metamodel.Attribute;
 import org.springframework.core.convert.ConversionService;
 import org.springframework.core.convert.support.DefaultConversionService;
-import cz.jirutka.rsql.parser.ast.*;
+
 import java.util.List;
-import static cz.jirutka.rsql.parser.ast.RSQLOperators.*;
+
+import static com.cengo.muzayedebackendv2.config.rsql.RSQLConfig.ILIKE;
+import static com.cengo.muzayedebackendv2.config.rsql.RSQLConfig.LIKE;
+import static com.cengo.muzayedebackendv2.config.rsql.RSQLConfig.SILIKE;
+import static cz.jirutka.rsql.parser.ast.RSQLOperators.EQUAL;
+import static cz.jirutka.rsql.parser.ast.RSQLOperators.GREATER_THAN;
+import static cz.jirutka.rsql.parser.ast.RSQLOperators.GREATER_THAN_OR_EQUAL;
+import static cz.jirutka.rsql.parser.ast.RSQLOperators.LESS_THAN;
+import static cz.jirutka.rsql.parser.ast.RSQLOperators.LESS_THAN_OR_EQUAL;
+import static cz.jirutka.rsql.parser.ast.RSQLOperators.NOT_EQUAL;
 
 
 @SuppressWarnings({"unchecked", "rawtypes"})
@@ -42,6 +57,7 @@ public class JpaRSQLConverter implements RSQLVisitor<Predicate, Root> {
 
         // RSQL guarantees that node has at least one argument
         var argument = conversionService.convert(node.getArguments().getFirst(), attrType);
+        assert argument != null;
 
         if (op.equals(EQUAL)) {
             return builder.equal(attrPath, argument);
@@ -72,6 +88,19 @@ public class JpaRSQLConverter implements RSQLVisitor<Predicate, Root> {
             return builder.lessThanOrEqualTo(attrPath, comparable);
         }
 
+        if(op.equals(LIKE) || op.equals(ILIKE) || op.equals(SILIKE)){
+            if(argument instanceof String strArg){
+                if(op.equals(LIKE)){
+                    return builder.like(attrPath, "%" + strArg + "%");
+                }else if (op.equals(ILIKE)){
+                    return builder.like(builder.lower(attrPath), "%" + strArg.toLowerCase() + "%");
+                }else if (op.equals(SILIKE)){
+                    return builder.like(builder.lower(attrPath), strArg.toLowerCase() + "%");
+                }
+            }else {
+                throw new IllegalArgumentException("In order to use LIKE family operators compared attributes both must be String");
+            }
+        }
         throw new IllegalArgumentException("Unknown operator: " + op);
     }
 
