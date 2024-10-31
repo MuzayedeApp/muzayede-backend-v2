@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -16,4 +17,6 @@ public interface WatchlistRepository extends JpaRepository<WatchList, UUID> {
     void deleteByUserIdAndLotId(UUID userId, UUID lotId);
 
     Page<WatchList> findAllByUserId(UUID userId, Pageable pageable);
+
+    void deleteByCreateDateBefore(LocalDateTime createDate);
 }
