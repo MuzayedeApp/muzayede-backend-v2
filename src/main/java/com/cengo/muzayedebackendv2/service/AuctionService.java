@@ -144,7 +144,6 @@ public class AuctionService extends BaseEntityService<Auction, AuctionRepository
         return getById(auctionId);
     }
 
-    // Optional dönenler find bulamadığı zaman exception atanlar find diye isimlendiriliyor bu yorum kendini imha edecektir
     public Optional<Auction> findReadyAuction() {
         return getRepository().findByStateAndStartTimeIsBefore(AuctionState.READY, LocalDateTime.now());
     }

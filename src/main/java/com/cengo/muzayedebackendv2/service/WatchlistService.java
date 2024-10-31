@@ -1,7 +1,7 @@
 package com.cengo.muzayedebackendv2.service;
 
-import com.cengo.muzayedebackendv2.domain.response.lot.LotWatchlistResponse;
 import com.cengo.muzayedebackendv2.domain.entity.WatchList;
+import com.cengo.muzayedebackendv2.domain.response.lot.LotWatchlistResponse;
 import com.cengo.muzayedebackendv2.repository.WatchlistRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
 import com.cengo.muzayedebackendv2.validation.watchlist.WatchListSaveValidation;
@@ -10,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.UUID;
 
@@ -48,6 +49,10 @@ public class WatchlistService extends BaseEntityService<WatchList, WatchlistRepo
 
     public Boolean existsByUserIdAndLotId(UUID userId, UUID lotId) {
         return getRepository().findByUserIdAndLotId(userId, lotId).isPresent();
+    }
+
+    public void deleteBefore(LocalDateTime time) {
+        getRepository().deleteByCreateDateBefore(time);
     }
 }
 

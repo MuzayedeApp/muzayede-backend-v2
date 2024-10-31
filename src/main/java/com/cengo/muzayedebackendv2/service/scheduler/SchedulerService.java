@@ -4,6 +4,7 @@ import com.cengo.muzayedebackendv2.domain.entity.Lot;
 import com.cengo.muzayedebackendv2.domain.entity.verification.VerificationToken;
 import com.cengo.muzayedebackendv2.service.AuctionService;
 import com.cengo.muzayedebackendv2.service.LotService;
+import com.cengo.muzayedebackendv2.service.WatchlistService;
 import com.cengo.muzayedebackendv2.service.verification.VerificationService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -22,6 +23,7 @@ public class SchedulerService {
     private final VerificationService verificationService;
     private final AuctionService auctionService;
     private final LotService lotService;
+    private final WatchlistService watchlistService;
 
 
     @Scheduled(fixedDelay = 10*60*1000)
@@ -37,6 +39,17 @@ public class SchedulerService {
         handleCurrentAuction();
     }
 
+    @Scheduled(cron = "0 * * * * *")
+    public void watchlistHandler() {
+        clearWatchlist();
+    }
+
+    @Scheduled(cron = "0 30 3 * * *")
+    private void clearWatchlist(){
+        auctionService.findCurrentAuction()
+                .ifPresent(currentAuction -> watchlistService.deleteBefore(currentAuction.getStartTime()));
+    }
+
     private void startAuction() {
         var candidateAuction = auctionService.findReadyAuction();
         candidateAuction.ifPresent(auction -> auctionService.startAuction(auction.getId()));
@@ -48,7 +61,7 @@ public class SchedulerService {
         if(currentAuction.isPresent()) {
             var currentAuctionId = currentAuction.get().getId();
             var lots = handleCurrentLots(currentAuctionId);
-            endAuction(currentAuctionId, lots);
+            endAuctionIfNecessary(currentAuctionId, lots);
         }
     }
 
@@ -56,7 +69,7 @@ public class SchedulerService {
         return lotService.endLots(auctionId);
     }
 
-    private void endAuction(UUID auctionId, List<Lot> lots) {
+    private void endAuctionIfNecessary(UUID auctionId, List<Lot> lots) {
         var isLotsEnd = lots.stream().allMatch(lot -> lot.getState().isEnded());
 
         if (isLotsEnd) {
