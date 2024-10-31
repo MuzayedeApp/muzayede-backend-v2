@@ -28,6 +28,7 @@ import com.cengo.muzayedebackendv2.repository.LotAuctionDetailRepository;
 import com.cengo.muzayedebackendv2.repository.LotRepository;
 import com.cengo.muzayedebackendv2.security.UserPrincipal;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
+import com.cengo.muzayedebackendv2.util.rsql.RSQLSpecificationConverter;
 import com.cengo.muzayedebackendv2.validation.lot.LotSaveValidation;
 import com.cengo.muzayedebackendv2.validation.lot.LotUpdateValidation;
 import org.springframework.context.annotation.Lazy;
@@ -51,7 +52,6 @@ import java.util.stream.Stream;
 
 import static com.cengo.muzayedebackendv2.repository.spec.LotAuctionDetailSpecs.auctionIdEquals;
 import static com.cengo.muzayedebackendv2.repository.spec.LotAuctionDetailSpecs.userIdEquals;
-import static com.cengo.muzayedebackendv2.repository.spec.RSQLSpecification.convertToSpec;
 
 @Service
 public class LotService extends BaseEntityService<Lot, LotRepository> {
@@ -68,8 +68,10 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
     private final AuctionService auctionService;
     private final UserService userService;
     private final LotAuctionDetailRepository lotAuctionDetailRepository;
+    private final RSQLSpecificationConverter rsqlConverter;
 
-    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation, BidService bidService, @Lazy OfferService offerService, AppProperties appProperties, @Lazy WatchlistService watchlistService, @Lazy AuctionService auctionService, UserService userService, LotAuctionDetailRepository lotAuctionDetailRepository) {
+
+    protected LotService(LotRepository repository, AssetService assetService, LotMapper lotMapper, @Lazy ArtistService artistService, LotSaveValidation lotSaveValidation, LotUpdateValidation lotIsUpdatableValidation, BidService bidService, @Lazy OfferService offerService, AppProperties appProperties, @Lazy WatchlistService watchlistService, @Lazy AuctionService auctionService, UserService userService, LotAuctionDetailRepository lotAuctionDetailRepository, RSQLSpecificationConverter rsqlConverter) {
         super(repository);
         this.artistService = artistService;
         this.assetService = assetService;
@@ -83,6 +85,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         this.auctionService = auctionService;
         this.userService = userService;
         this.lotAuctionDetailRepository = lotAuctionDetailRepository;
+        this.rsqlConverter = rsqlConverter;
     }
 
     @Transactional
@@ -236,7 +239,7 @@ public class LotService extends BaseEntityService<Lot, LotRepository> {
         var userId = user != null ? user.getUserId() : appProperties.observerUserId();
 
         Specification<LotAuctionDetail> defaultSpec = auctionIdEquals(auctionId).and(userIdEquals(userId));
-        Specification<LotAuctionDetail> rsqlSpec = convertToSpec(filter);
+        Specification<LotAuctionDetail> rsqlSpec = rsqlConverter.convertToSpec(filter);
         var finalSpec = defaultSpec.and(rsqlSpec);
 
         var lotNumberSorting = Sort.sort(LotAuctionDetail.class).by(LotAuctionDetail::getLotNumber).ascending();

@@ -17,6 +17,7 @@ import com.cengo.muzayedebackendv2.domain.response.product.ProductResponse;
 import com.cengo.muzayedebackendv2.mapper.ProductMapper;
 import com.cengo.muzayedebackendv2.repository.ProductRepository;
 import com.cengo.muzayedebackendv2.service.base.BaseEntityService;
+import com.cengo.muzayedebackendv2.util.rsql.RSQLSpecificationConverter;
 import com.cengo.muzayedebackendv2.validation.product.ProductBuyValidation;
 import com.cengo.muzayedebackendv2.validation.product.ProductSaleDecisionValidation;
 import com.cengo.muzayedebackendv2.validation.product.ProductSaveValidation;
@@ -35,8 +36,6 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-import static com.cengo.muzayedebackendv2.repository.spec.RSQLSpecification.convertToSpec;
-
 @Service
 public class ProductService extends BaseEntityService<Product, ProductRepository> {
 
@@ -49,8 +48,9 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
     private final ProductSaleDecisionValidation productSaleDecisionValidation;
     private final UserService userService;
     private final NotificationService notificationService;
+    private final RSQLSpecificationConverter rsqlConverter;
 
-    protected ProductService(ProductRepository repository, ProductMapper productMapper, @Lazy ArtistService artistService, AssetService assetService, ProductUpdateValidation productUpdateValidation, ProductSaveValidation productSaveValidation, ProductBuyValidation productBuyValidation, ProductSaleDecisionValidation productSaleDecisionValidation, UserService userService, NotificationService notificationService) {
+    protected ProductService(ProductRepository repository, ProductMapper productMapper, @Lazy ArtistService artistService, AssetService assetService, ProductUpdateValidation productUpdateValidation, ProductSaveValidation productSaveValidation, ProductBuyValidation productBuyValidation, ProductSaleDecisionValidation productSaleDecisionValidation, UserService userService, NotificationService notificationService, RSQLSpecificationConverter rsqlConverter) {
         super(repository);
         this.productMapper = productMapper;
         this.artistService = artistService;
@@ -61,6 +61,7 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
         this.productSaleDecisionValidation = productSaleDecisionValidation;
         this.userService = userService;
         this.notificationService = notificationService;
+        this.rsqlConverter = rsqlConverter;
     }
 
     @Transactional
@@ -149,7 +150,7 @@ public class ProductService extends BaseEntityService<Product, ProductRepository
     }
 
     public Page<ProductListResponse> getAllProducts(Pageable pageable, String productFilter) {
-        Specification<Product> rsqlSpec = convertToSpec(productFilter);
+        Specification<Product> rsqlSpec = rsqlConverter.convertToSpec(productFilter);
         Page<Product> products = getRepository().findAll(rsqlSpec, pageable);
         return products.map(this::getProductListResponse);
     }
