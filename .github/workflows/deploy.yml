@@ -15,6 +15,6 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
       - name: Deploy the stack
-        run: stacktape deploy --stage dev --region eu-central-1 --projectName muzayede-backend
+        run: stacktape delete --projectName muzayede-backend --stage dev --region eu-central-1
         env:
           STACKTAPE_API_KEY: ${{ secrets.STACKTAPE_API_KEY }}
