@@ -13,7 +13,7 @@ jobs:
       - name: Install Stacktape
         run: curl -L https://installs.stacktape.com/linux.sh | bash
       - name: Checkout repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - name: Deploy the stack
         run: stacktape delete --projectName muzayede-backend --stage dev --region eu-central-1 --aco
         env:
